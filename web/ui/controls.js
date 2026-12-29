@@ -337,8 +337,10 @@ export function ProgressBar({ value, max = 1, label = 'Progress', class: cls }) 
   ><div class="st-progress__bar" style=${indeterminate ? undefined : { width: `${pct}%` }}></div></div>`;
 }
 
-export function Badge({ kind = 'neutral', class: cls, children }) {
-  return html`<span class=${cx('st-badge', `st-badge--${kind}`, cls)}>${children}</span>`;
+// <Badge inline> sits in the text flow (list rows, tabs, headings). Without it the badge keeps the
+// shell's corner placement (position: absolute at the top right of its positioned parent).
+export function Badge({ kind = 'neutral', inline = false, class: cls, children }) {
+  return html`<span class=${cx('st-badge', `st-badge--${kind}`, inline && 'st-badge--inline', cls)}>${children}</span>`;
 }
 
 export function pigmentFor(name = '') {

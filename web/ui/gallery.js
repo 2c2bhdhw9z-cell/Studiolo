@@ -290,6 +290,7 @@ function Gallery() {
         <div class="g-row"><${Spinner} size="s" /><${Spinner} /><${Spinner} size="l" /><span style="flex:1"><${ProgressBar} value=${0.62} label="Upload" /></span></div>
         <div class="g-row"><span style="flex:1"><${ProgressBar} label="Working" /></span></div>
         <div class="g-row"><${Badge}>12<//><${Badge} kind="accent">New<//><${Badge} kind="ok">Done<//><${Badge} kind="warn">Due today<//><${Badge} kind="danger">Overdue<//><${Badge} kind="info">Shared<//></div>
+        <div class="g-row" style="position: relative; padding: 6px 0"><span>Inline in a row: Federico's letters</span> <${Badge} inline kind="accent">3 new<//> <${Badge} inline>12<//></div>
         <div class="g-row">${['Ana Ferrara', 'Lorenzo de Medici', 'Isabella', 'Piero della Francesca', 'demo', 'Giulia Bianchi'].map((n) => html`<${Avatar} key=${n} name=${n} />`)}<${Avatar} name="Federico" size=${44} /></div>
         <div class="g-row">Search anything: <${Kbd}>Ctrl+K<//> · Close window: <${Kbd}>Ctrl+W<//> · <${Kbd}>Esc<//></div>
       </section>

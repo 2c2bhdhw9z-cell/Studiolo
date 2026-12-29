@@ -195,6 +195,18 @@ function FileDialog({ mode, title, startIn, accept, multiple, suggestedName, don
     }
   }
 
+  // After New folder, the keyboard goes where the next thing is typed: the file name field
+  // in the save dialog (base name selected), the list in the open dialog.
+  function focusMain() {
+    const el = saving ? nameRef.current : listRef.current;
+    if (!el || !el.isConnected) return;
+    el.focus({ preventScroll: true });
+    if (saving) {
+      const dot = el.value.lastIndexOf('.');
+      el.setSelectionRange(0, dot > 0 ? dot : el.value.length);
+    }
+  }
+
   async function newFolder() {
     const taken = new Set(entries.map((e) => e.name.toLowerCase()));
     let suggestion = 'New folder';
@@ -206,13 +218,15 @@ function FileDialog({ mode, title, startIn, accept, multiple, suggestedName, don
       confirmLabel: 'Create',
       validate: (v) => nameError(v.trim()) || (taken.has(v.trim().toLowerCase()) ? 'Something here already has that name.' : null),
     });
-    if (folder == null) return;
+    if (folder == null) return; // Escape or Cancel: nothing made, focus back on New folder
     const target = join(path, folder.trim());
     try {
       await api.post('/api/fs/mkdir', { path: target });
       if (path === '/') setPlaces((p) => [...p, { name: folder.trim(), path: target, type: 'dir' }].sort((a, b) => a.name.localeCompare(b.name)));
       if (saving) await load(target);
       else await load(path, { select: target });
+      focusMain();
+      setTimeout(focusMain, 0); // after the re-render that shows the new folder
     } catch (err) {
       setError(null);
       await confirm({ title: 'Could not create the folder', message: err.message, confirmLabel: 'OK', cancelLabel: 'Close' });
