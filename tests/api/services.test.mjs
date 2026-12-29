@@ -135,6 +135,7 @@ async function openEvents(c) {
 const demo = client();
 const bob = client();
 let demoId = '';
+let bobId = '';
 let live = null;
 
 before(async () => {
@@ -144,6 +145,7 @@ before(async () => {
   demoId = r.data.user.id;
   const b = await bob.post('/api/auth/register', { username: 'bob', password: 'bobsecret', displayName: 'Bob' });
   assert.equal(b.status, 200);
+  bobId = b.data.user.id;
   live = await openEvents(demo);
 });
 
@@ -398,6 +400,12 @@ test('stats, history and presence report real numbers', async () => {
   assert.equal(d.users.online, 1, 'demo has an open event stream');
   assert.equal(d.storage.bytes, 1234);
   assert.equal(d.storage.files, 1);
+  assert.equal(d.storage.trashBytes, 0);
+  assert.equal(d.storage.totalBytes, 1234);
+  // Asking for stats must not create the files folder (the files API seeds it when it is missing).
+  const bobStats = await bob.get('/api/stats');
+  assert.equal(bobStats.data.storage.bytes, 0);
+  assert.equal(fs.existsSync(path.join(DATA_DIR, 'users', bobId, 'files')), false);
 
   const h = await demo.get('/api/stats/history');
   assert.equal(h.data.intervalSeconds, 10);

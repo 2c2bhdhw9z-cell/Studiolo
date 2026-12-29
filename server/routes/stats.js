@@ -115,20 +115,25 @@ export default function statsRoutes(router, s) {
   setTimeout(sample, 1000).unref();
   setInterval(sample, SAMPLE_MS).unref();
 
-  // ---- Storage of one user's files, cached for 10 s (concurrent requests share one walk).
+  // ---- Storage of one user's files (and trash, which also counts toward the quota), cached for 10 s.
+  // The folders are only read, never created: the files API seeds a user's starter folders the first
+  // time data/users/<id>/files is missing, so creating it here would skip that seeding.
   const storage = new Map(); // userId -> { at, value, pending }
   async function storageOf(userId) {
     const hit = storage.get(userId);
     if (hit?.value && Date.now() - hit.at < STORAGE_CACHE_MS) return hit.value;
     if (hit?.pending) return hit.pending;
-    const pending = walk(s.store.userDir(userId, 'files')).then((v) => {
-      const value = { ...v, measuredAt: new Date().toISOString() };
-      storage.set(userId, { at: Date.now(), value });
-      return value;
-    }).catch((err) => {
-      storage.delete(userId);
-      throw err;
-    });
+    const base = s.store.userDir(userId); // validates the id
+    const pending = Promise.all([walk(path.join(base, 'files')), walk(path.join(base, 'trash'))])
+      .then(([files, trash]) => {
+        const value = { ...files, trashBytes: trash.bytes, totalBytes: files.bytes + trash.bytes, measuredAt: new Date().toISOString() };
+        storage.set(userId, { at: Date.now(), value });
+        return value;
+      })
+      .catch((err) => {
+        storage.delete(userId);
+        throw err;
+      });
     storage.set(userId, { ...hit, pending });
     return pending;
   }
