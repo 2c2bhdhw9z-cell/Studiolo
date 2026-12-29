@@ -22,10 +22,18 @@ const wallList = fetch('/theme/walls/walls.json').then((r) => (r.ok ? r.json() :
 function keyWindow(code) {
   const s = desk.get();
   const w = s.wins.find((x) => x.id === s.focused && x.room === s.room && !x.min);
-  if (code === 'Backquote') {
+  if (code === 'Backquote' || code === 'BackquoteBack') {
     const here = s.wins.filter((x) => x.room === s.room && !x.min).sort((a, b) => a.z - b.z);
-    if (here.length > 1) focusWindow(here[0].id);
-    return here.length > 1;
+    if (here.length < 2) return false;
+    if (code === 'Backquote') {
+      focusWindow(here[0].id);
+      return true;
+    }
+    // Backwards: the front window goes to the back; the one behind it gets the focus.
+    const order = [here[here.length - 1], ...here.slice(0, -1)];
+    const zOf = new Map(order.map((x, i) => [x.id, s.z + 1 + i]));
+    desk.set({ ...s, z: s.z + order.length, focused: here[here.length - 2].id, wins: s.wins.map((x) => (zOf.has(x.id) ? { ...x, z: zOf.get(x.id) } : x)) });
+    return true;
   }
   if (!w) return false;
   if (code === 'ArrowLeft') patchWin(w.id, { snap: w.snap === 'right' ? null : 'left', max: false });
@@ -139,10 +147,10 @@ export function Desktop({ user, onLock, onSignOut }) {
     }
     // Window keys belong to the shell, like a window manager's: take them before an app's own arrow handling.
     function onWinKey(e) {
-      if (overlay || e.repeat || e.metaKey || e.shiftKey || (e.getModifierState && e.getModifierState('AltGraph'))) return;
-      const snap = e.ctrlKey && e.altKey && /^Arrow(Left|Right|Up|Down)$/.test(e.code);
+      if (overlay || e.repeat || e.metaKey || (e.getModifierState && e.getModifierState('AltGraph'))) return;
+      const snap = e.ctrlKey && e.altKey && !e.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(e.code);
       const cycle = e.altKey && !e.ctrlKey && e.code === 'Backquote';
-      if ((snap || cycle) && keyWindow(e.code)) {
+      if ((snap || cycle) && keyWindow(cycle && e.shiftKey ? 'BackquoteBack' : e.code)) {
         e.preventDefault();
         e.stopPropagation();
       }

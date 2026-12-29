@@ -36,7 +36,7 @@ By os-frontend-1, branch `os-frontend-1/w3`. All P1 items and both P2 items are 
 7. **Desk on the wall** (`deskicons.js`, `fileicon.js`, new). Everything in `/Desk` shows as a 40 px file-type icon with its name on a `--st-shelf` plate. Icons are laid out in columns from the top-left of the room, below the cornice and clear of the shelf. Click selects, double-click or Enter opens, arrow keys move between icons along the columns, and the icons follow `fs.changed`.
 8. **Welcome** (`web/apps/welcome/`). The icon is now `/theme/icons/apps/welcome.svg`. The app is a guide covering what Studiolo is, rooms, the shelf, Ctrl+K and capture, the desk and window keys, with a button for every installed app. It opens once for every new account. The server remembers this in `/api/data/shell/state/welcome`, and the check reads the collection so there is no 404 in the console.
 9. **Invisible context menus (found while testing; also broken on `main`).** The UI kit's `ui.css` sets `.st-menu { visibility: hidden }` and reveals its own menus from JS. The shell's context menu used the same class, so after any app loaded the kit, every shell right-click menu (title bar, shelf, room tabs) was invisible and clicks fell through to the wall. The shell menu is now `.st-shell-menu`, it is placed from a size estimate so it is never left hidden, and it follows LOOK.md (28 px items, accent fill on hover, small-caps headings, line ring with shadow-2). Checked with real right-clicks on the shelf and on a title bar (`w3-14-shelf-menu.png`, `w3-27-title-menu.png`).
-P2: Ctrl+Alt+Left/Right snap the focused window to a half, Ctrl+Alt+Up maximizes, and Ctrl+Alt+Down restores (or minimizes). Alt+` brings the room's next window to the front. The shell takes these keys in the capture phase, before an app sees them (checked with the focus in an Abacus cell editor, which otherwise swallowed the arrows). Both are listed on the shortcuts card (Ctrl+/).
+P2: Ctrl+Alt+Left/Right snap the focused window to a half, Ctrl+Alt+Up maximizes, and Ctrl+Alt+Down restores (or minimizes). Alt+` brings the room's next window to the front, and Alt+Shift+` goes backwards. The shell takes these keys in the capture phase, before an app sees them (checked with the focus in an Abacus cell editor, which otherwise swallowed the arrows). Both are listed on the shortcuts card (Ctrl+/).
 
 Screenshots are in `/projects/sandbox/ops/shots/os-frontend-1/`: `w3-01-window.png` (glyphs), `w3-03-bar-capture.png`, `w3-10-search-task.png`, `w3-11-docket-task.png`, `w3-12-new-note.png`, `w3-13-recents.png`, `w3-16-day-bar.png`, `w3-05-firstrun.png` (Welcome, shelf, desk icon), `w3-06-desk.png`, `w3-08-snapleft.png`, `w3-14-shelf-menu.png`, `w3-17-shelf-dragging.png`, `w3-20-signin.png`, `w3-21-cabinet-lamplight.png`, `w3-22-lock-lamplight.png` (spina wall), `w3-23-lock-day.png`, `w3-24-desktop-day.png`, `w3-25-new-account.png`, `w3-27-title-menu.png`, `w3-29-cornice-lamplight.png`, `w3-30-bar-stable.png`, `w3-31-signin-day.png`.
 
@@ -60,13 +60,15 @@ Screenshots are in `/projects/sandbox/ops/shots/os-frontend-1/`: `w3-01-window.p
 - Desk from the keyboard: click the first icon on the wall, press the Down arrow to move to the next icon, and press Enter to open it.
 - Welcome on first sign-in: create a new account; Welcome opens by itself with a guide and a button for each app; close it, sign out and in again, and it does not open by itself.
 - Keyboard snapping: click a window and press Ctrl+Alt+Left; it fills the left half; Ctrl+Alt+Up maximizes it; Ctrl+Alt+Down restores it.
-- Window switcher: with two windows open in a room, press Alt+`; the window behind comes to the front.
+- Window switcher: with three windows open in a room, press Alt+`; the window at the back comes to the front; press Alt+Shift+` and the previous order is back.
 
 ### Credits
 No outside code or assets added.
 
 ### Independent review
 A clean-context code review of this diff found four bugs. Fixed: (1) `openFile` could focus a window that had moved on to another file, so reuse is now opt-in through `setArgs`; (2) "Add task" dropped `@List`, and the task now goes into that Docket list, which is made if missing (checked: "Buy stamps friday @Errands" lands in Errands, due 1 Jan); (3) the highlighted row could change under the cursor when file results arrived, so the selection now follows the item's key. Not fixable in my layer: (4) picking the same task again after closing its detail does not reopen it, because Docket only reacts when `args.task` changes (request below).
+
+A second review of the later changes found that `openFile` window reuse waits for apps to call `setArgs`. That is intended: until an app keeps its args current, a window may show another file, and the shell opens a new window as `main` does. Alt+Shift+` had stopped working, and it now cycles backwards.
 
 ### Decisions
 - I moved the shelf from the left rail to the bottom because LOOK.md describes it there. The desk measures its height minus the 52 px shelf, so maximize, snap and resize stop above it.

@@ -9,7 +9,7 @@ const SHORTCUTS = [
   ['Ctrl+Alt+L', 'Lock the screen'],
   ['Ctrl+Alt+← / →', 'Snap the focused window to the left or right half'],
   ['Ctrl+Alt+↑ / ↓', 'Maximize the focused window / restore it (or minimize it)'],
-  ['Alt+`', 'Bring the next window of this room to the front'],
+  ['Alt+` (Shift: backwards)', 'Bring the next window of this room to the front'],
   ['Ctrl+/', 'Show this list of shortcuts'],
   ['Double-click a title bar', 'Maximize or restore the window'],
   ['Drag a title bar to an edge', 'Left or right: half the screen. Top: maximized'],
