@@ -926,7 +926,7 @@ function Reader({ os, win, path, onShelf }) {
     <//>
     <${Popover} open=${aa} anchor=${aaRef} onClose=${() => setAa(false)} placement="bottom-end" label="Text and page">
       <div class="lec-aapanel">
-        <${Segmented} label="Layout" value=${prefs.view} onChange=${(v) => setPref('view', v)} options=${VIEWS} />
+        <${Segmented} label="Layout" value=${prefs.view} onChange=${(v) => { setPref('view', v); setAa(false); frameRef.current?.focus({ preventScroll: true }); }} options=${VIEWS} />
         <${Segmented} label="Theme" value=${prefs.theme} onChange=${(v) => setPref('theme', v)} options=${THEMES} />
         <${Slider} label="Font size" value=${prefs.size} min=${14} max=${32} step=${1} onChange=${(v) => setPref('size', v)} format=${(v) => `${v} px`} />
         <${Slider} label="Line spacing" value=${prefs.leading} min=${1.2} max=${2.2} step=${0.1} onChange=${(v) => setPref('leading', Math.round(v * 10) / 10)} format=${(v) => Number(v).toFixed(1)} />
