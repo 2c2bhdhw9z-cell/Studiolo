@@ -332,8 +332,8 @@ export const SHORTCUTS = [
   { keys: 'Ctrl+/', what: 'Show the desktop shortcuts', app: null },
   { keys: 'Ctrl+Alt+1 … 9', what: 'Switch to room 1 to 9', app: null },
   { keys: 'Ctrl+Alt+L', what: 'Lock the screen', app: null },
-  { keys: 'Ctrl+Alt+Left / Right', what: 'Snap the focused window to the left or right half', app: null },
-  { keys: 'Ctrl+Alt+Up / Down', what: 'Maximize the focused window, or restore it', app: null },
+  { keys: 'Ctrl+Alt+Left / Ctrl+Alt+Right', what: 'Snap the focused window to the left or right half', app: null },
+  { keys: 'Ctrl+Alt+Up / Ctrl+Alt+Down', what: 'Maximize the focused window, or restore it', app: null },
   { keys: 'Alt+`', what: 'Bring the next window of this room to the front (Shift goes backwards)', app: null },
   { keys: 'Escape', what: 'Close the command bar, the App Cabinet, menus and cards', app: null },
   // Docket
@@ -376,7 +376,7 @@ export const SHORTCUTS = [
   // Folio
   { keys: 'Ctrl+B / Ctrl+I / Ctrl+U', what: 'Bold / italic / underline', app: 'folio' },
   { keys: 'Ctrl+Shift+X', what: 'Strike through', app: 'folio' },
-  { keys: 'Ctrl+Shift+8 / 7 / 9', what: 'Bulleted / numbered / check list', app: 'folio' },
+  { keys: 'Ctrl+Shift+8 / Ctrl+Shift+7 / Ctrl+Shift+9', what: 'Bulleted / numbered / check list', app: 'folio' },
   { keys: 'Ctrl+Shift+K', what: 'Make or edit a link', app: 'folio' },
   { keys: 'Ctrl+F', what: 'Find and replace', app: 'folio' },
   { keys: 'Ctrl+S', what: 'Save a named version', app: 'folio' },

@@ -38,6 +38,11 @@ function snippet(text, terms) {
   return `${from > 0 ? '…' : ''}${text.slice(from, to).trim()}${to < text.length ? '…' : ''}`;
 }
 
+/** "Ctrl+C / Ctrl+V" as separate key caps joined by a slash. */
+function Keys({ keys }) {
+  return html`<span class="vade-kbds">${keys.split(' / ').map((k, i) => html`${i > 0 && html`<span class="vade-kbds__or">/</span>`}<${Kbd}>${k}<//>`)}</span>`;
+}
+
 function shortcutsFor(appId) {
   return SHORTCUTS.filter((s) => s.app === appId);
 }
@@ -67,7 +72,7 @@ function AppPage({ app, os }) {
       <p>${app.fileTypes.map((t, i) => html`${i ? ', ' : ''}<code>${t}</code>`)}. Double-click such a file in Cabinet to open it here.</p>`}
     ${keys.length > 0 && html`<h2>Keyboard</h2>
       <table class="vade-keys">
-        <tbody>${keys.map((k) => html`<tr><td class="vade-keys__k"><${Kbd}>${k.keys}<//></td><td>${k.what}</td></tr>`)}</tbody>
+        <tbody>${keys.map((k) => html`<tr><td class="vade-keys__k"><${Keys} keys=${k.keys} /></td><td>${k.what}</td></tr>`)}</tbody>
       </table>`}
   </article>`;
 }
@@ -111,7 +116,7 @@ function ShortcutsPage({ apps, onOpen }) {
       ? html`<table class="vade-keys vade-keys--all">
           <thead><tr><th>Keys</th><th>What it does</th><th>Where</th></tr></thead>
           <tbody>${rows.map((s) => html`<tr key=${s.i}>
-            <td class="vade-keys__k"><${Kbd}>${s.keys}<//></td>
+            <td class="vade-keys__k"><${Keys} keys=${s.keys} /></td>
             <td><${Marked} text=${s.what} terms=${terms} /></td>
             <td>${s.app ? html`<a href="#" class="vade-link" onClick=${(e) => { e.preventDefault(); onOpen(s.app); }}>${s.where}</a>` : 'Desktop'}</td>
           </tr>`)}</tbody>

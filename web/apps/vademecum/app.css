@@ -218,3 +218,12 @@
   color: var(--st-danger);
   margin: 0 0 var(--st-space-3);
 }
+.vade-kbds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+.vade-kbds__or {
+  color: var(--st-ink-3);
+}
