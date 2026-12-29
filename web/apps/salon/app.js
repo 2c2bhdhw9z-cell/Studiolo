@@ -782,7 +782,7 @@ export default function Salon({ win, os, args }) {
   function roomItem(r) {
     const active = r.id === currentId;
     const unread = active && atBottom && win.focused ? 0 : r.unread || 0;
-    return html`<button key=${r.id} class=${cx('salon-room', active && 'is-active', unread && 'is-unread')} aria-current=${active ? 'true' : undefined}
+    return html`<button key=${r.id} data-room=${r.id} class=${cx('salon-room', active && 'is-active', unread && 'is-unread')} aria-current=${active ? 'true' : undefined}
         onClick=${() => { setQuery(''); openRoom(r.id); }}>
       <span class="salon-room-icon">${r.kind === 'dm' ? html`<${Person} user=${r.other} size=${30} online=${online.has(r.other?.id)} />` : html`<span class="salon-hash" aria-hidden="true">#</span>`}</span>
       <span class="salon-room-body">
@@ -945,11 +945,11 @@ export default function Salon({ win, os, args }) {
         : rooms == null ? html`<div class="salon-center"><${Spinner} /></div>` : html`
           <div class="salon-side-heading">Rooms</div>
           ${roomList.map(roomItem)}
-          <button class="salon-side-action" onClick=${() => setDialog('browse')}><${Icon} name="hash" size=${16} /> Browse rooms</button>
-          <button class="salon-side-action" onClick=${() => setDialog('room')}><${Icon} name="plus" size=${16} /> New room</button>
+          <button class="salon-side-action" data-action="browse" onClick=${() => setDialog('browse')}><${Icon} name="hash" size=${16} /> Browse rooms</button>
+          <button class="salon-side-action" data-action="new-room" onClick=${() => setDialog('room')}><${Icon} name="plus" size=${16} /> New room</button>
           <div class="salon-side-heading">Direct messages</div>
           ${dmList.map(roomItem)}
-          <button class="salon-side-action" onClick=${() => setDialog('dm')}><${Icon} name="user-plus" size=${16} /> New message</button>`}
+          <button class="salon-side-action" data-action="new-dm" onClick=${() => setDialog('dm')}><${Icon} name="user-plus" size=${16} /> New message</button>`}
       </nav>
     </aside>
     ${conversation}

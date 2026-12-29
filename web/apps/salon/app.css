@@ -72,7 +72,9 @@
   text-align: center;
 }
 .salon-room.is-active .salon-count { background: var(--st-accent-ink); color: var(--st-accent); }
+.salon-room, .salon-side-action, .salon-hit, .salon-member, .salon-people-row { justify-content: flex-start; }
 .salon-side-action { padding: 6px var(--st-space-2); color: var(--st-ink-2); min-height: 30px; }
+.salon-react-emoji, .salon-tool-emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', var(--st-font-ui); }
 .salon-side-action .st-icon, .salon-side-action svg, .salon-side-action img { flex: none; }
 .salon-hit { flex-direction: column; align-items: stretch; gap: 2px; padding: var(--st-space-2); }
 .salon-hit-head { display: flex; justify-content: space-between; gap: var(--st-space-2); }
