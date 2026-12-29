@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# More Loggia checks: tests/e2e/loggia-more.sh <port> [shots-dir]
+# Upload through the toolbar's file input, Replace original after the confirm (a rotated JPG),
+# the viewer coming back after a reload (args.path), and a double-click on a picture in Cabinet
+# opening it in Loggia. Exits non-zero on any failure or page error.
+set -u
+[ -w "${HOME:-/nonexistent}" ] || { [ -d /projects/sandbox/.home ] && export HOME=/projects/sandbox/.home; }
+PORT="${1:?usage: tests/e2e/loggia-more.sh <port> [shots-dir]}"
+SHOTS="${2:-$(dirname "$0")/../artifacts}"
+mkdir -p "$SHOTS"
+BASE="http://127.0.0.1:$PORT"
+AB="agent-browser --session loggiamore-$PORT"
+fail=0
+bad() { echo "FAIL: $*"; fail=1; }
+ok() { echo "ok: $*"; }
+js() { $AB eval "$1" 2>/dev/null | sed -e 's/^"//' -e 's/"$//'; }
+refof() { $AB snapshot -i 2>/dev/null | grep -m1 -- "$1" | grep -o 'ref=e[0-9]*' | cut -d= -f2; }
+clickref() { local r; r=$(refof "$1"); [ -n "$r" ] && $AB click "@$r" >/dev/null || bad "no element matching $1"; }
+TITLES="[...document.querySelectorAll('.st-window')].map(w=>w.innerText.split('\\n')[0]).join(' / ')"
+SIZE() { js "fetch('/api/fs/read?path='+encodeURIComponent('$1')).then(r=>r.blob()).then(createImageBitmap).then(b=>b.width+'x'+b.height).catch(e=>'none')"; }
+
+# A small real PNG on disk for the upload.
+UP="$(mktemp -d /projects/sandbox/ops/loggia-up.XXXX)/Upload test.png"
+python3 - "$UP" <<'PY'
+import struct, sys, zlib
+w, h = 64, 48
+raw = b''.join(b'\x00' + bytes([200, 60 + y, 40]) * w for y in range(h))
+def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+open(sys.argv[1], 'wb').write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+PY
+
+$AB open "$BASE/" >/dev/null && $AB set viewport 1440 900 >/dev/null; sleep 1
+$AB fill "input[name=username]" demo >/dev/null && $AB fill "input[name=password]" demo >/dev/null && $AB click "button[type=submit]" >/dev/null
+for i in $(seq 1 30); do [ -n "$(refof 'button "App Cabinet')" ] && break; sleep 0.5; done
+sleep 4
+js "import('/os/shell/store.js').then(m=>{for(const w of m.desk.get().wins)m.closeNow(w.id);return 'ok'})" >/dev/null; sleep 1
+js "(async()=>{const cv=document.createElement('canvas');cv.width=1200;cv.height=800;const g=cv.getContext('2d');g.fillStyle='#7a3b2e';g.fillRect(0,0,1200,800);g.fillStyle='#e8c070';g.fillRect(0,0,300,800);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));return (await fetch('/api/fs/write?path='+encodeURIComponent('/Pictures/Replace me.jpg')+'&overwrite=1',{method:'PUT',headers:{'X-Requested-With':'studiolo'},body:b})).status})()" >/dev/null
+
+clickref 'button "App Cabinet'; sleep 1
+t=$($AB snapshot -i 2>/dev/null | grep -E 'button "Loggia' | tail -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2); $AB click "@$t" >/dev/null; sleep 3
+
+# Upload through the toolbar.
+$AB upload ".lg-app input[type=file]" "$UP" >/dev/null; sleep 2
+[ "$(js "!!document.querySelector(\".lg-tile[data-path='/Pictures/Upload test.png']\")")" = "true" ] && ok "upload puts the picture in Pictures and the Library" || bad "uploaded picture not in the grid"
+[ "$(SIZE '/Pictures/Upload test.png')" = "64x48" ] && ok "uploaded file is intact (64x48)" || bad "uploaded size: $(SIZE '/Pictures/Upload test.png')"
+
+# Replace original after the confirm.
+$AB click ".lg-tile[data-path='/Pictures/Replace me.jpg']" >/dev/null; sleep 1
+$AB press e >/dev/null; sleep 1; $AB press r >/dev/null; sleep 0.5
+clickref 'button "Replace original'; sleep 0.6
+$AB screenshot "$SHOTS/loggia-20-replace-confirm.png" >/dev/null 2>&1
+js "[...document.querySelectorAll('[aria-modal=true] h2, [role=dialog] h2, [aria-modal=true] .st-dialog__title')].map(x=>x.textContent).join('|')" | grep -q "Replace “Replace me.jpg”?" && ok "Replace asks first" || bad "no Replace confirm"
+r=$($AB snapshot -i 2>/dev/null | grep -E 'button "Replace"' | tail -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2); [ -n "$r" ] && $AB click "@$r" >/dev/null; sleep 2.5
+[ "$(SIZE '/Pictures/Replace me.jpg')" = "800x1200" ] && ok "Replace overwrote the original with the rotated picture (800x1200)" || bad "after Replace: $(SIZE '/Pictures/Replace me.jpg')"
+[ "$(js "(document.querySelector('.lg-v-name')||{}).textContent")" = "Replace me.jpg" ] && ok "viewer shows the replaced picture" || bad "viewer: $(js "(document.querySelector('.lg-v-name')||{}).textContent")"
+
+# The viewer comes back after a reload.
+$AB open "$BASE/" >/dev/null; sleep 6
+case "$(js "$TITLES")" in *"Loggia — Replace me.jpg"*) ok "after a reload the viewer is back on Replace me.jpg" ;; *) bad "after reload: $(js "$TITLES")" ;; esac
+[ "$(js "!!document.querySelector('.lg-viewer')")" = "true" ] && ok "viewer open after reload" || bad "no viewer after reload"
+
+# Double-click a picture in Cabinet: it opens in Loggia.
+js "import('/os/shell/store.js').then(m=>{for(const w of m.desk.get().wins)m.closeNow(w.id);return 'ok'})" >/dev/null; sleep 1
+clickref 'button "App Cabinet'; sleep 1
+t=$($AB snapshot -i 2>/dev/null | grep -E 'button "Cabinet' | tail -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2); $AB click "@$t" >/dev/null; sleep 2
+p=$($AB snapshot -i 2>/dev/null | grep -m1 'Pictures' | grep -o 'ref=e[0-9]*' | cut -d= -f2); [ -n "$p" ] && $AB click "@$p" >/dev/null; sleep 1.5
+js "(()=>{const el=[...document.querySelectorAll('.st-window *')].find(x=>x.children.length===0&&x.textContent.trim()==='Lute.svg');if(!el)return 'none';(el.closest('.cab-item')||el).id='lute-row';return 'ok'})()" >/dev/null
+$AB dblclick "#lute-row" >/dev/null 2>&1; sleep 2.5
+case "$(js "$TITLES")" in *"Loggia — Lute.svg"*) ok "double-click in Cabinet opens Lute.svg in Loggia" ;; *) bad "windows: $(js "$TITLES")" ;; esac
+$AB screenshot "$SHOTS/loggia-21-from-cabinet.png" >/dev/null 2>&1
+
+errs=$($AB errors 2>&1 | grep -v -E '^\s*$|No (page )?errors')
+[ -z "$errs" ] || { bad "page errors:"; echo "$errs"; }
+$AB close >/dev/null 2>&1
+rm -rf "$(dirname "$UP")"
+[ $fail = 0 ] && echo "PASS: loggia-more" || echo "FAILED: loggia-more"
+exit $fail
