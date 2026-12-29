@@ -122,6 +122,27 @@ $AB mouse down >/dev/null; $AB mouse move $(at 400 270) >/dev/null; $AB mouse mo
 W1=$(saved "d.items[0].w")
 [ "${W1%.*}" -gt "${W0%.*}" ] && ok "handle resize ($W0 -> $W1)" || bad "resize $W0 -> $W1"
 
+# Marquee selection, then align left.
+$AB press Escape >/dev/null
+drag 60 380 300 520 580 640; sleep 0.4
+NSEL=$(js "document.querySelectorAll('.tv-selbox').length")
+[ "${NSEL:-0}" -ge 3 ] && ok "marquee selects $NSEL items" || bad "marquee selected ${NSEL:-0}"
+clickref 'button "Left"'; sleep 1.5
+[ "$(saved "new Set(d.items.filter(i=>i.type==='pen'||i.type==='diamond').map(i=>Math.round(i.x))).size")" = "1" ] && ok "Arrange Left lines up the pen and diamonds" || bad "align left: $(saved "d.items.map(i=>i.type+':'+Math.round(i.x)).join(' ')")"
+
+# Escape in the middle of drawing a rectangle leaves nothing behind.
+N2=$(saved "d.items.length")
+$AB press Escape >/dev/null; $AB press r >/dev/null
+$AB mouse move $(at 600 630) >/dev/null; $AB mouse down >/dev/null; $AB mouse move $(at 640 650) >/dev/null; $AB mouse move $(at 680 670) >/dev/null
+$AB press Escape >/dev/null; $AB mouse up >/dev/null; sleep 1.5
+[ "$(saved "d.items.length")" = "$N2" ] && ok "Escape cancels a rectangle being drawn" || bad "items after Escape-drag: $(saved "d.items.length") (was $N2)"
+
+# Label on the arrow: double-click it, type, Enter.
+$AB press v >/dev/null
+$AB dblclick ".tv-svg line[data-hit='$(saved "d.connectors[0].id")']" >/dev/null; sleep 0.4
+$AB keyboard type "next" >/dev/null; $AB press Enter >/dev/null; sleep 1.5
+[ "$(saved "d.connectors[0].label")" = "next" ] && ok "arrow label edited in place" || bad "label: '$(saved "d.connectors[0].label")'"
+
 # Image from the files.
 $AB press i >/dev/null; sleep 1.2
 r=$($AB snapshot -i 2>/dev/null | grep -m1 -E '"Lute|Lute.svg' | grep -o 'ref=e[0-9]*' | cut -d= -f2)
@@ -131,6 +152,10 @@ if [ -n "$r" ]; then $AB dblclick "@$r" >/dev/null; sleep 1.8; else bad "no Lute
 # Frame, then present it.
 $AB press Escape >/dev/null
 $AB press f >/dev/null; drag 40 40 300 200 520 320; sleep 1
+RY0=$(saved "Math.round(d.items[0].y)")
+drag 41 200 41 230 41 260; sleep 1.5
+RY1=$(saved "Math.round(d.items[0].y)")
+[ "$RY1" = "$((RY0 + 60))" ] && ok "moving the frame carries the rectangle inside it ($RY0 -> $RY1)" || bad "frame carry: $RY0 -> $RY1"
 clickref 'button "Present'; sleep 0.8
 [ "$(js "document.querySelector('.tv-present__label')?.textContent")" = "1 of 1" ] && ok "presenting frame 1 of 1" || bad "present: $(js "document.querySelector('.tv-present__label')?.textContent")"
 shot 05-present

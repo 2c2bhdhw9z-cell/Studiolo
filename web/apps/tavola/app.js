@@ -282,8 +282,6 @@ export default function Tavola({ win, os, args }) {
       Object.assign(S, { doc, mtime: st.mtime, conflict: false, force: false, edit: null, drag: null });
       S.sel = new Set([...S.sel].filter((id) => doc.items.some((i) => i.id === id) || doc.connectors.some((c) => c.id === id)));
       S.savedKey = keyOf();
-      if (view) S.savedKey = null; // our view differs; harmless to write it back later
-      S.savedKey = keyOf();
       setExternal(null);
       show('saved');
       bump();
@@ -301,7 +299,6 @@ export default function Tavola({ win, os, args }) {
 
   // ---------- model helpers ----------
   const doc = S.doc;
-  const index = useMemo(() => new Map((doc?.items || []).map((i) => [i.id, i])), [doc, doc?.items.length, S.tickItems]);
   const idx = () => new Map(S.doc.items.map((i) => [i.id, i]));
   const view = () => S.doc.view;
   const snapOn = () => !!S.doc?.view.grid;
@@ -964,7 +961,8 @@ export default function Tavola({ win, os, args }) {
     if (!S.doc) return;
     const tag = e.target.tagName;
     if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || e.target.isContentEditable) return;
-    if (e.target.closest?.('.tv-panel, .tv-bar') && (e.key === 'Enter' || e.key === ' ')) return;
+    // Buttons, swatches and segmented controls keep their own Enter, Space and arrow keys.
+    if (e.target.closest?.('.tv-panel, .tv-bar, .tv-mini, .tv-present') && /^(Enter| |Arrow|Home|End|Delete|Backspace)/.test(e.key)) return;
     const k = e.key.toLowerCase();
     const mod = e.ctrlKey || e.metaKey;
     if (S.present) {
@@ -1001,8 +999,11 @@ export default function Tavola({ win, os, args }) {
     else if (k === 'delete' || k === 'backspace') deleteSel();
     else if (k === 'escape') {
       if (S.drag) {
+        // Escape while drawing or dragging puts the board back as it was before the drag.
+        const d0 = S.drag;
         S.drag = null;
-        undoDraft();
+        S.hover = null;
+        if (d0.before && d0.before !== snapshot()) restore(d0.before);
       } else if (S.sel.size) S.sel = new Set();
       else S.tool = 'select';
       bump();
@@ -1021,10 +1022,6 @@ export default function Tavola({ win, os, args }) {
       else done = false;
     }
     if (done) e.preventDefault();
-  }
-  function undoDraft() {
-    // Escape while drawing: put the board back as it was before the drag.
-    bump();
   }
   function onKeyUp(e) {
     if (e.key === ' ' && S.space) {
