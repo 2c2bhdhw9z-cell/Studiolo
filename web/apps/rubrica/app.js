@@ -3,7 +3,7 @@
 import { html, useEffect, useRef, useState } from '/os/lib.js';
 import { clientId } from '/os/api.js';
 import {
-  Button, IconButton, Icon, Avatar, Badge, SearchField, TextField, TextArea, Select, DateField, TagInput, Checkbox, Spinner,
+  Button, IconButton, Icon, Avatar, SearchField, TextField, TextArea, Select, DateField, TagInput, Checkbox, Spinner,
   EmptyState, MenuButton, toast, confirm, openFileDialog, saveFileDialog, pigmentFor,
 } from '/ui/index.js';
 import { toVcard, toVcards, parseVcards } from './vcard.js';
@@ -36,7 +36,7 @@ function nextBirthday(c, now = new Date()) {
   let next = new Date(today.getFullYear(), m - 1, d);
   if (next < today) next = new Date(today.getFullYear() + 1, m - 1, d);
   const days = Math.round((next - today) / 86400000);
-  const age = y < today.getFullYear() ? next.getFullYear() - y : null;
+  const age = y < today.getFullYear() && next.getFullYear() - y < 130 ? next.getFullYear() - y : null;
   return { date: next, days, age };
 }
 const whenText = (days) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`);
@@ -299,7 +299,7 @@ export default function Rubrica({ win, os, args }) {
       ${upcoming.length ? html`<ul>${upcoming.map(({ c, nb }) => html`<li><button type="button" class="rb-item rb-bday" onClick=${() => { setView('all'); setSel(c.id); }}>
         <${Face} name=${c.name} emblem=${c.emblem} size=${36} />
         <span class="rb-item__text"><span class="rb-item__name">${c.name}</span><span class="rb-item__sub">${nb.date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}${nb.age ? ` · turns ${nb.age}` : ''}</span></span>
-        <${Badge} kind=${nb.days <= 7 ? 'accent' : 'neutral'}>${whenText(nb.days)}<//>
+        <span class=${`rb-when${nb.days <= 7 ? ' is-soon' : ''}`}>${whenText(nb.days)}</span>
       </button></li>`)}</ul>` : html`<${EmptyState} icon="cake" title="No birthdays in the next 60 days" text="Add a birthday to a contact and it shows here." />`}
     </div>`;
   } else {

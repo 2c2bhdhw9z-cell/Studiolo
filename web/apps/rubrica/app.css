@@ -57,3 +57,5 @@
 .rb-emblem-choice:hover { background: var(--st-surface-3); }
 .rb-emblem-choice.is-on { box-shadow: 0 0 0 2px var(--st-ink); }
 .rb-you { font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); font-weight: 400; color: var(--st-ink-3); }
+.rb-when { flex: none; height: 20px; padding: 0 var(--st-space-2); border-radius: 10px; background: var(--st-surface-2); color: var(--st-ink-2); font-size: var(--st-text-xs); font-weight: 700; line-height: 20px; }
+.rb-when.is-soon { background: var(--st-accent); color: var(--st-accent-ink); }
