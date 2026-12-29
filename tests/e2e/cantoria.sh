@@ -131,7 +131,8 @@ clicksel ".cant-side button[data-t=pl]"
 PL=$(js "[...document.querySelectorAll('.cant-dlist .cant-q-title')].map(e=>e.innerText.trim()).join(' > ')")
 [ "$PL" = "Gagliarda del Duca > Pavana La Studiola" ] && ok "playlist holds $PL" || bad "playlist holds $PL"
 $AB screenshot "$SHOTS/playlist.png" >/dev/null
-$AB eval "document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'day' ? 'lamplight' : 'day'" >/dev/null; sleep 0.5
+$AB eval "(()=>{const t=document.documentElement.dataset.theme==='day'?'lamplight':'day';fetch('/api/settings',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'studiolo'},body:JSON.stringify({theme:t})});return t})()" >/dev/null; sleep 1.2
+TH=$(js "document.documentElement.dataset.theme"); echo "theme now $TH"
 $AB screenshot "$SHOTS/playlist-other-theme.png" >/dev/null
 
 ERR=$($AB errors 2>&1)

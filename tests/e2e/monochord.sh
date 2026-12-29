@@ -109,7 +109,8 @@ clicksel "[data-t=tplay]"; sleep 2.5
 CT=$(js "(()=>{const a=document.querySelector('audio.cant-audio');return a?[a.currentTime.toFixed(1),document.querySelector('.cant-bar__title').innerText].join('|'):'none'})()")
 case "$CT" in 0.0*|none) bad "Cantoria did not play the export ($CT)";; *"|Test Tune") ok "Cantoria plays the export ($CT)";; *) bad "Cantoria shows $CT";; esac
 $AB screenshot "$SHOTS/cantoria-plays-export.png" >/dev/null
-$AB eval "document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'day' ? 'lamplight' : 'day'" >/dev/null; sleep 0.5
+$AB eval "(()=>{const t=document.documentElement.dataset.theme==='day'?'lamplight':'day';fetch('/api/settings',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'studiolo'},body:JSON.stringify({theme:t})});return t})()" >/dev/null; sleep 1.2
+TH=$(js "document.documentElement.dataset.theme"); echo "theme now $TH"
 $AB screenshot "$SHOTS/other-theme.png" >/dev/null
 
 ERR=$($AB errors 2>&1)
