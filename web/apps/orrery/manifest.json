@@ -1,0 +1,14 @@
+{
+  "id": "orrery",
+  "name": "Orrery",
+  "subtitle": "System",
+  "icon": "/theme/icons/apps/orrery.svg",
+  "entry": "/apps/orrery/app.js",
+  "css": "/apps/orrery/app.css",
+  "fileTypes": [],
+  "size": { "w": 900, "h": 620 },
+  "minSize": { "w": 540, "h": 380 },
+  "single": true,
+  "category": "system",
+  "order": 810
+}
