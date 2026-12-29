@@ -11,7 +11,7 @@ const when = (n) => Date.parse(n.createdAt || n.at || n.time || 0) || 0;
 export async function refreshNotes() {
   try {
     const r = await api.get('/api/notifications');
-    const items = [...(r.items || [])].sort((a, b) => when(b) - when(a));
+    const items = [...(Array.isArray(r.items) ? r.items : [])].filter((n) => n && n.title).sort((a, b) => when(b) - when(a));
     notes.set({ items, unread: typeof r.unread === 'number' ? r.unread : items.filter((n) => !n.read).length, available: true });
   } catch {
     notes.set({ items: [], unread: 0, available: false });
@@ -49,8 +49,9 @@ export function startNotes() {
   stopNotes();
   refreshNotes();
   offs = [
-    events.on('notification', (n) => {
-      if (n && !n.silent && !settings.get('dnd')) showToast({ title: n.title, body: n.body, note: n });
+    events.on('notification', (data) => {
+      const n = data?.notification || data?.item || data;
+      if (n && n.title && !n.silent && !settings.get('dnd')) showToast({ title: n.title, body: n.body, note: n });
       refreshNotes();
     }),
     events.on('notifications.changed', (d) => {
