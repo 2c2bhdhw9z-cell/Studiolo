@@ -3,7 +3,7 @@
 `main` at 99d0158, `PORT=18115 ./start.sh` with a fresh `DATA_DIR`, Chrome 1440×900 through agent-browser, signed in as demo / demo. Real clicks and keys. Numbers are the order of `- ` lines in FEATURES.md (1 = line 6, 181 = line 206). Screenshots: `/projects/sandbox/ops/shots/os-tester-2-w10/`.
 
 ## Summary
-89 of my 181 lines tried, chosen for the areas later work touched (shell and command bar, Cabinet, file opening, search, Letters, Folio), plus a few from each other section. **1 FAIL, 2 REWORD, 86 PASS.** Lines not listed below were not tried.
+93 of my 181 lines tried, chosen for the areas later work touched (shell and command bar, Cabinet, file opening, search, Letters, Folio), plus a few from each other section. **1 FAIL, 2 REWORD, 90 PASS.** Lines not listed below were not tried.
 
 ## Lines that FAIL or need REWORD (exact current text)
 
@@ -133,6 +133,10 @@ REWORD (140, line 159): - File dialogs: in Proscenio choose Export ▸ HTML file
 - 156 Folio, Never loses a word: PASS (three sentences, "Saved" after the first two, window closed at once after the third: all three are in the saved file).
 - 157 Folio, New from a template: PASS (Letter, "New document" name prompt, Enter: Letter.folio with Demo, December 29, 2026, "Dear …"; listed in Documents).
 - 170 Almanac, Calendar views: PASS for A (Agenda "Tue, Dec 29 – Fri, Feb 26") and still Agenda after a reload. M, W, D, Y not tried.
+- 171 Almanac, Move through time: PASS for K, J and T (week before, two weeks on, back to this week). Arrows and the small month not tried.
+- 172 Almanac, Current time line: PASS (the now marker is drawn in Week and in Day view).
+- 175 Almanac, Escape keeps your typing: PASS (N, "Draft title", Escape: "Discard this event?" with Keep editing and Discard; Escape again: the title is still there).
+- 176 Almanac, Event details with Undo: PASS ("Lunch with Lucia": 13:00 – 14:00, Trattoria del Ponte, Personal, Delete and Edit; Delete: "Deleted “Lunch with Lucia”. Undo"; Undo brings it back).
 
 ### Not a FEATURES line, but seen
 - Letters: in a new letter, after "bia" + Enter made the Bianca chip, pressing Tab did not move to Subject; the next typed text became a To chip and lost its first letter ("Test w10" became "est w10"). Clicking Subject works, so line 76 passes. Not isolated further.
