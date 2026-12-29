@@ -124,6 +124,7 @@ export default function Commonplace({ win, os, args }) {
   const [titleDraft, setTitleDraft] = useState('');
   const [saveState, setSaveState] = useState('saved'); // saved | unsaved | saving | error | conflict
   const [saveError, setSaveError] = useState('');
+  const [panel, setPanel] = useState('backlinks'); // backlinks | graph
 
   // Each window has its own origin, so two Commonplace windows in one tab still see each other's changes.
   const origin = useMemo(() => `${clientId}.${win.id}`.slice(0, 100), []);
@@ -984,6 +985,51 @@ export default function Commonplace({ win, os, args }) {
     return out.sort((a, b) => a.note.name.localeCompare(b.note.name));
   }, [notes, openPath, resolve]);
 
+  // A small graph: this note, the notes it links to, the notes that link here, and links among them.
+  const graph = useMemo(() => {
+    if (!openPath || panel !== 'graph') return null;
+    const nodes = new Map();
+    const add = (key, label, kind) => {
+      if (!nodes.has(key) && nodes.size < 17) nodes.set(key, { key, label, kind });
+      return nodes.has(key);
+    };
+    add(openPath, titleOf(openPath), 'self');
+    for (const t of wikiTargets(text)) {
+      const n = resolve(t);
+      if (n) add(n.path, n.name, 'out');
+      else add('missing:' + t.toLowerCase(), t, 'missing');
+    }
+    for (const b of backlinks) {
+      if (nodes.has(b.note.path)) nodes.get(b.note.path).kind = nodes.get(b.note.path).kind === 'out' ? 'both' : nodes.get(b.note.path).kind;
+      else add(b.note.path, b.note.name, 'in');
+    }
+    const list = [...nodes.values()];
+    const W = 640;
+    const H = 230;
+    const others = list.slice(1);
+    const rx = W / 2 - 90; // room for a label on each side
+    const ry = H / 2 - 30;
+    list[0].x = W / 2;
+    list[0].y = H / 2;
+    others.forEach((n, i) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / Math.max(1, others.length);
+      n.x = W / 2 + Math.cos(a) * rx;
+      n.y = H / 2 + Math.sin(a) * ry;
+    });
+    const edges = others.map((n) => ({ a: list[0], b: n, kind: n.kind }));
+    const byPath = new Map(others.filter((n) => !n.key.startsWith('missing:')).map((n) => [n.key, n]));
+    for (const n of others) {
+      const note = notes.find((x) => x.path === n.key);
+      if (!note) continue;
+      for (const t of note.links) {
+        const m = resolve(t);
+        const other = m && byPath.get(m.path);
+        if (other && other !== n && other.key > n.key) edges.push({ a: n, b: other, kind: 'side' });
+      }
+    }
+    return { nodes: list, edges, W, H };
+  }, [openPath, panel, text, resolve, backlinks, notes]);
+
   // ---------- menus ----------
   const bookTargets = [ROOT, ...books];
   function moveItems(n) {
@@ -1253,9 +1299,35 @@ export default function Commonplace({ win, os, args }) {
             ? html`<div class="cp-preview" aria-label="Preview" onClick=${onPreviewClick} dangerouslySetInnerHTML=${{ __html: previewHtml }} />`
             : null}
         </div>
-        <div class="cp-backlinks">
-          <h3>Linked from</h3>
-          ${backlinks.length
+        <div class=${'cp-backlinks' + (panel === 'graph' ? ' cp-backlinks--graph' : '')}>
+          <div class="cp-panel-tabs" role="tablist" aria-label="Links">
+            <button type="button" role="tab" aria-selected=${panel === 'backlinks'} class=${'cp-panel-tab' + (panel === 'backlinks' ? ' is-on' : '')} onClick=${() => setPanel('backlinks')}>Linked from</button>
+            <button type="button" role="tab" aria-selected=${panel === 'graph'} class=${'cp-panel-tab' + (panel === 'graph' ? ' is-on' : '')} onClick=${() => setPanel('graph')}>Graph</button>
+          </div>
+          ${panel === 'graph' && graph
+            ? graph.nodes.length < 2
+              ? html`<p class="cp-hint">This note has no links yet. Link another note with [[its name]].</p>`
+              : html`<svg class="cp-graph" viewBox=${`0 0 ${graph.W} ${graph.H}`} role="img" aria-label=${`Links of ${titleOf(openPath)}`}>
+                  ${graph.edges.map((e, i) => html`<line key=${'e' + i} class=${'cp-graph__edge cp-graph__edge--' + e.kind} x1=${e.a.x} y1=${e.a.y} x2=${e.b.x} y2=${e.b.y} />`)}
+                  ${graph.nodes.map(
+                    (n) => html`<g
+                      key=${n.key}
+                      class=${'cp-graph__node cp-graph__node--' + n.kind}
+                      transform=${`translate(${n.x} ${n.y})`}
+                      tabindex=${n.kind === 'self' ? undefined : '0'}
+                      role=${n.kind === 'self' ? undefined : 'link'}
+                      aria-label=${n.label}
+                      onClick=${() => (n.kind === 'self' ? null : n.kind === 'missing' ? followLink(n.label) : openNote(n.key))}
+                      onKeyDown=${(e) => {
+                        if (e.key === 'Enter' && n.kind !== 'self') (n.kind === 'missing' ? followLink(n.label) : openNote(n.key));
+                      }}
+                    >
+                      <circle r=${n.kind === 'self' ? 9 : 6} />
+                      <text y=${n.kind === 'self' ? -15 : 19} text-anchor="middle">${n.label.length > 26 ? n.label.slice(0, 25) + '…' : n.label}</text>
+                    </g>`,
+                  )}
+                </svg>`
+            : backlinks.length
             ? html`<ul>
                 ${backlinks.map(
                   (b) => html`<li key=${b.note.path}>

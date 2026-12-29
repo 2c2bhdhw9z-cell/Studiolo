@@ -185,13 +185,6 @@
 
 /* Backlinks and status */
 .cp-backlinks { max-height: 30%; padding: var(--st-space-2) var(--st-space-3); overflow: auto; border-top: 1px solid var(--st-line); background: var(--st-surface-2); }
-.cp-backlinks h3 {
-  margin: 0 0 var(--st-space-1);
-  color: var(--st-ink-2);
-  font: 500 var(--st-text-s) var(--st-font-display);
-  font-variant-caps: all-small-caps;
-  letter-spacing: var(--st-tracking-caps);
-}
 .cp-backlinks ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .cp-backlinks li { display: flex; gap: var(--st-space-2); align-items: baseline; min-width: 0; }
 .cp-backlinks a { flex: none; color: var(--st-accent); font-weight: 600; }
@@ -202,3 +195,33 @@
 .cp-save--saving, .cp-save--unsaved { color: var(--st-ink-2); }
 .cp-save--error, .cp-save--conflict { color: var(--st-danger); font-weight: 600; }
 .cp-link { padding: 0; border: 0; background: none; color: var(--st-accent); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Links panel tabs and the graph */
+.cp-panel-tabs { display: flex; gap: var(--st-space-3); margin-bottom: var(--st-space-1); }
+.cp-panel-tab {
+  padding: 0 0 2px;
+  border: 0;
+  background: none;
+  color: var(--st-ink-3);
+  font: 500 var(--st-text-s) var(--st-font-display);
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--st-tracking-caps);
+  cursor: pointer;
+}
+.cp-panel-tab:hover { color: var(--st-ink); }
+.cp-panel-tab.is-on { color: var(--st-ink); box-shadow: inset 0 -2px 0 var(--st-accent); }
+.cp-backlinks--graph { max-height: 46%; }
+.cp-graph { display: block; width: 100%; height: 190px; }
+.cp-graph__edge { stroke: var(--st-line-strong); stroke-width: 1.2; }
+.cp-graph__edge--in { stroke-dasharray: 4 3; }
+.cp-graph__edge--missing { stroke: var(--st-line); stroke-dasharray: 2 3; }
+.cp-graph__edge--side { stroke: var(--st-line); }
+.cp-graph__node circle { fill: var(--st-surface-3); stroke: var(--st-accent); stroke-width: 1.5; }
+.cp-graph__node--self circle { fill: var(--st-accent); }
+.cp-graph__node--missing circle { stroke: var(--st-ink-3); stroke-dasharray: 2 2; fill: var(--st-surface-2); }
+.cp-graph__node text { fill: var(--st-ink-2); font: var(--st-text-xs) var(--st-font-ui); }
+.cp-graph__node--self text { fill: var(--st-ink); font-weight: 700; }
+.cp-graph__node:not(.cp-graph__node--self) { cursor: pointer; outline: none; }
+.cp-graph__node:not(.cp-graph__node--self):hover circle,
+.cp-graph__node:focus-visible circle { fill: var(--st-accent-soft); stroke-width: 2.5; }
+.cp-graph__node:focus-visible text, .cp-graph__node:hover text { fill: var(--st-ink); }
