@@ -35,7 +35,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - `os.openApp('console', { cwd: '/Documents' })` opens Console in that folder (a missing folder is reported and Console starts at home).
 
 ### Verified
-- `node --test tests/unit/console-shell.test.mjs`: **20/20 pass** (tokenizer, parser errors, globs, ls/cd/cat/head/tail/wc/grep/find/tree/mkdir/touch/cp/mv/rm/sort/uniq/history/calc/cal/who/uptime/df/theme/notify/open/apps, redirection, `; && ||`, `$?`, Tab completion, two accounts).
+- `node --test tests/unit/console-shell.test.mjs`: **21/21 pass** (tokenizer, parser errors, globs, ls/cd/cat/head/tail/wc/grep/find/tree/mkdir/touch/cp/mv/rm/sort/uniq/history/calc/cal/who/uptime/df/theme/notify/open/apps, redirection, `; && ||`, `$?`, Tab completion, two accounts).
 - Real browser, port 18111, 1440×900, real key presses (agent-browser `keyboard type` / `press`), fresh data dir:
   - `ls -l`, `cd Documents`, `cat "Welcome to Studiolo.md" | grep -i studiolo | wc -l` → 4, `echo hello > note.txt`, `cat note.txt` → hello, `ls *.txt` → note.txt and Reading list.txt: `/projects/sandbox/ops/shots/os-frontend-6/c2-commands.png` (lamplight).
   - Tab: `cat Wel` + Tab → `cat Welcome\ to\ Studiolo.md `; `c` + Tab Tab lists cabinet cal calc cat cd clear commonplace console cp; `calc (2 + 3) * 4 ^ 2` → 80; `cal 3 2027`; `tree ~`: `c3-tab-calc.png`.
@@ -44,7 +44,9 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
   - `open "Welcome to Studiolo.md"` opened Commonplace on it (`c6-cabinet-trash.png` shows that window); clicking "Household budget.abacus" in `ls` output opened Abacus (`c7-click-link.png`); clicking `Desk/` ran `cd /Desk && ls`; `open ~/Pictures` opened "Cabinet — Pictures" (`c12-open-folder.png`).
   - `uptime`, `df`, `who`, `notify "Tea is ready" "The pot is on the stove"` (found in `/api/notifications` and the bell shows 1): `c11-system.png`. Selecting output and pressing Ctrl+C copied and did not abandon the line. Ctrl+L left 0 blocks. `help`: `c10-help.png` (long output scrolls).
   - Second account `ana` (registered in a second browser session): `whoami` → ana, `ls Documents` shows only her seeded files, `cat Documents/secret.txt` (demo's file) → "there is no file or folder called…", `find / -name "secret*"` → nothing, `history` shows only her five commands, `who` → Ana Ferrara (you): `c9-second-account.png`.
+  - The feature lines below were run as written on a fresh account (`mkdir -p Projects/2027`, `cp -r Notes Projects/2027`, `mv …`, `tree Projects`, `ls "*.txt"`, `rm Notes`, `calc 1/0`, `find . -name "*.md"`, `grep -n -i`, `head`, `wc -w`, `cal` with today marked, `open Documents/"Welcome to Studiolo.md"`): `c13-lines.png`. Console also opens from the shelf icon.
   - `agent-browser errors` was empty in every run.
+- Independent review (semantic_reviewer, 5 minutes) found four bugs, all fixed with tests: `tail -n +2` showed the last 2 lines; `mv a.txt NewFolder/` renamed the file when the folder did not exist; `rm -r .` trashed the folder you were in; `mkdir -p file/sub` reported success. A bug found by hand is fixed too: the shell focused the window frame after opening, so the command line had no focus until clicked.
 
 ### Proposed feature lines
 ## Console
@@ -80,7 +82,6 @@ None. Own code only.
 - Scrollback lives as long as the window; after a page reload only the history comes back (no user content in localStorage).
 - Ctrl+C stops waiting for a command but cannot cancel a request already sent (a `cp -r` in progress still finishes on the server).
 - `grep -r` silently skips files that are not text.
-- In my agent-browser runs a click on the shelf's Console icon did not open a window, while the Welcome card and Ctrl+K did; I did not dig into it (shelf layer).
 
 ### Requests
 - Cabinet (os-frontend-3 seat or whoever owns it): add "Open in Console" to a folder's menu, calling `os.openApp('console', { cwd: folder.path })`.
