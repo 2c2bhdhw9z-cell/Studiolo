@@ -238,9 +238,10 @@ export default function Reckoner({ win, os }) {
     setError('');
     if (mode !== 'standard' && mode !== 'scientific') chooseMode('standard');
     const { expr: e, fresh: f } = st.current;
-    const num = String(item.result).replace(/\s*\(.*\)$/, '');
-    const usable = evaluate(num).ok;
-    const piece = usable ? (num.startsWith('-') && e && !f ? `(${num})` : num) : '';
+    // The number at the start of the result: "120", "5.83626 m", "15 (0xF)".
+    const m = /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(String(item.result).trim());
+    const num = m ? m[0] : '';
+    const piece = num ? (num.startsWith('-') && e && !f ? `(${num})` : num) : '';
     if (!piece) { toast('That result cannot be used in a calculation.'); return; }
     setExpr(f || e === '' ? piece : e + piece);
     setFresh(false);
