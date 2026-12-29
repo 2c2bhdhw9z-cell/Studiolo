@@ -141,9 +141,11 @@ ul.fo-check > li[data-checked="true"] { text-decoration: line-through; }
 .fo-comment { background: rgba(217, 166, 80, 0.25); }`;
 }
 
-export function standaloneHtml(title, body, page, fonts) {
+export function standaloneHtml(title, body, page, fonts, { base = '' } = {}) {
+  // For printing inside Studiolo, base points at the server so pictures and the theme fonts load.
+  const head = base ? `<base href="${esc(base)}"><link rel="stylesheet" href="${esc(base)}theme/fonts.css">` : '';
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>${head}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${pageCss(page, fonts)}</style></head>
 <body>${body}</body></html>`;

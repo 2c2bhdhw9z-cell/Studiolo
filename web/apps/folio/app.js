@@ -599,13 +599,14 @@ export default function Folio({ win, os, args }) {
     const frame = document.createElement('iframe');
     frame.className = 'fo-print-frame';
     frame.setAttribute('aria-hidden', 'true');
-    frame.srcdoc = standaloneHtml(stem(baseName(d.path)), exportBody(), pageRef.current, tokenFonts());
+    frame.srcdoc = standaloneHtml(stem(baseName(d.path)), exportBody(), pageRef.current, tokenFonts(), { base: location.origin + '/' });
     frame.onload = () => {
       const w = frame.contentWindow;
       const done = () => setTimeout(() => frame.remove(), 500);
       w.addEventListener('afterprint', done);
       const imgs = [...w.document.images].filter((i) => !i.complete);
-      Promise.all(imgs.map((i) => new Promise((ok) => (i.onload = i.onerror = ok)))).then(() => {
+      const fonts = w.document.fonts ? w.document.fonts.ready.catch(() => {}) : Promise.resolve();
+      Promise.all([fonts, ...imgs.map((i) => new Promise((ok) => (i.onload = i.onerror = ok)))]).then(() => {
         w.focus();
         w.print();
       });
@@ -1202,7 +1203,7 @@ export default function Folio({ win, os, args }) {
     else if (k === 'i' && !shift) cmd('italic');
     else if (k === 'u' && !shift) cmd('underline');
     else if (k === 'x' && shift) cmd('strikeThrough');
-    else if (k === 'k' && !shift) openLink();
+    else if (k === 'k' && shift) openLink();
     else if (e.code === 'Digit7' && shift) setList('number');
     else if (e.code === 'Digit8' && shift) setList('bullet');
     else if (e.code === 'Digit9' && shift) setList('check');
@@ -1320,7 +1321,7 @@ export default function Folio({ win, os, args }) {
   ];
   const markMenu = [{ label: 'No highlight', onClick: () => setMark(null) }, ...PIGMENTS.map((p) => ({ label: PIGMENT_LABEL[p], onClick: () => setMark(p) }))];
   const insertMenu = [
-    { label: 'Link…', shortcut: 'Ctrl+K', onClick: openLink },
+    { label: 'Link…', shortcut: 'Ctrl+Shift+K', onClick: openLink },
     { label: 'Picture from your files…', onClick: insertImage },
     { label: 'Table…', onClick: () => setTableDlg({ rows: 3, cols: 3 }) },
     { label: 'Horizontal line', onClick: () => cmd('insertHorizontalRule') },
@@ -1367,7 +1368,7 @@ export default function Folio({ win, os, args }) {
       ${tb('arrow-left', 'Outdent (Ctrl+[)', () => cmd('outdent'))}
       ${tb('arrow-right', 'Indent (Ctrl+])', () => cmd('indent'))}
       <span class="fo-sep"></span>
-      ${tb('link', fmt.link ? 'Edit link (Ctrl+K)' : 'Link (Ctrl+K)', openLink, fmt.link)}
+      ${tb('link', fmt.link ? 'Edit link (Ctrl+Shift+K)' : 'Link (Ctrl+Shift+K)', openLink, fmt.link)}
       ${tb('image', 'Picture', insertImage)}
       ${tb('table', 'Insert table', () => setTableDlg({ rows: 3, cols: 3 }))}
       ${tb('line', 'Horizontal line', () => cmd('insertHorizontalRule'))}
