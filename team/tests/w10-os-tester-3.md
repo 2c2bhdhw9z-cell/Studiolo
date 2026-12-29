@@ -8,7 +8,9 @@
 ## Lines that FAIL or need REWORD
 
 ```
-(none so far)
+- New board: in Tavola choose Board > New board…, type "Ideas" and press Enter; the title reads "Tavola — Ideas.tavola" and Cabinet shows Ideas.tavola in Documents.
+  REWORD (no Board menu on Tavola's start screen) to:
+- New board: in Tavola click New board (or Board > New board… when a board is open), type "Ideas" and press Enter; the title reads "Tavola — Ideas.tavola" and Cabinet shows Ideas.tavola in Documents.
 ```
 
 ## Results
@@ -41,6 +43,16 @@
 | 328 | Upcoming birthdays | PASS | "The next 60 days": Caterina Sforza Tomorrow, Isabella d'Este In 5 days, then Jan 17, Jan 31, Feb 15 (D03). |
 | 329 | People on this Studiolo | PASS (letter half) | Bianca Visconti, Demo (you), Lorenzo Ghiberti listed; "Write a letter" next to Lorenzo opened Letters with NEW LETTER To "Lorenzo Ghiberti @lorenzo" (D05). |
 | 349 | New deck (Proscenio) | PASS | New deck, "Talk", Enter: "Proscenio — Talk.deck". |
+| 216 | Group and sort (Loggia) | PASS (Dates half) | "Dates" grouped the library under "December 2026". |
+| 217 | Filter (Loggia) | PASS | "lute" left "Pictures · 1 picture" with only the lute (F04); Escape emptied the field and all 14 thumbnails came back. |
+| 245 | Astronomical clock (Horologe) | PASS | Face with I to XXIV ring, "Rome · Sun is up", readout 09:02:44 while the cornice showed 09:02 (G03). |
+| 248 | World clocks (Horologe) | PASS ("syd" part) | "syd" + Enter added "Sydney Australia Today 11 h ahead 20:02". |
+| 254 | Timer (Horologe) | PASS ("3 min" part) | "3 min": "02:58 Running · ends at 09:05:51", Pause and Reset shown (G04). |
+| 258 | Keyboard calculation (Reckoner) | PASS | Opened by real clicks on the App Cabinet and the tile; keys (one press per character) gave (2+3)×4 = 20 and 0.1+0.2 = 0.3. |
+| 259 | Precedence, powers and percent | PASS | 2+3×4 = 14, 2^3^2 = 512, 200+10% = 220 on the tape. |
+| 264 | Tape (Reckoner) | PASS (reload part) | All five calculations were still on the Tape after a reload. |
+| 269 | New board (Tavola) | REWORD | Tavola opened from the App Cabinet shows "No board open" with a **New board** button; there is no Board menu until a board is open. The New board button, "Ideas", Enter gave "Tavola — Ideas.tavola" and Ideas.tavola in /Documents. |
+| 348 | Sample deck (Proscenio) | PASS | "The art of the studiolo" opened with the sorter, slide 3 with the Gubbio studiolo picture, notes on slide 1 (F03). |
 | 346 | Open a PGN from Cabinet | PASS | Double-click "Opera game (Morphy, 1858).pgn": "Scacchi — Opera game (Morphy, 1858).pgn", replay of 1. e4 e5 2. Nf3 d6 ...; two Right presses marked e5 (B03). |
 | 230-244 | Lectern e2e (`tests/e2e/lectern.sh`) | PASS | Pages, Contents, highlight + note, bookmark, find, reopen on the same page, export to /Notes, second account sees nothing. |
 | 283-292 | Cantoria e2e (`tests/e2e/cantoria.sh`) | PASS | Library of four, play/seek, Space/Left/Right/Shift+Right/Shift+Left, shuffle, repeat cycle, queue, drag, playlist survives a reload. |
