@@ -50,7 +50,7 @@ export function DeskIcons({ height }) {
       <button type="button" class=${`st-deskicon${sel === e.path ? ' is-selected' : ''}`} title=${e.name} aria-label=${`${e.name}, ${e.type === 'dir' ? 'folder' : 'file'} on the desk. Double-click to open.`}
         onClick=${() => setSel(e.path)} onDblClick=${() => open(e)} onKeyDown=${(ev) => ev.key === 'Enter' && (ev.preventDefault(), open(e))}
         onBlur=${() => setSel((s) => (s === e.path ? null : s))}>
-        <img src=${fileIcon(e)} width="40" height="40" alt="" draggable="false" />
+        <img src=${fileIcon(e)} width="40" height="40" alt="" draggable=${false} />
         <span class="st-deskicon-name">${e.name}</span>
       </button>
     </li>`)}

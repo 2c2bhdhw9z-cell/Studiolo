@@ -23,7 +23,7 @@ export function AppIcon({ app, size = 20 }) {
   if (!app?.icon || bad) {
     return html`<span class="st-app-letter" style=${`width:${size}px;height:${size}px;font-size:${Math.round(size * 0.55)}px`} aria-hidden="true">${(app?.name || '?').slice(0, 1)}</span>`;
   }
-  return html`<img class="st-app-icon" src=${app.icon} width=${size} height=${size} alt="" draggable="false" onError=${() => setBad(true)} />`;
+  return html`<img class="st-app-icon" src=${app.icon} width=${size} height=${size} alt="" draggable=${false} onError=${() => setBad(true)} />`;
 }
 
 class AppHost extends Component {
