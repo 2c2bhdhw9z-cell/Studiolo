@@ -13,6 +13,7 @@ import {
 
 const BASE = '/api/data/docket';
 const VIEW_NAMES = { inbox: 'Inbox', today: 'Today', upcoming: 'Upcoming', overdue: 'Overdue', completed: 'Completed' };
+const SHORT_REPEAT = { daily: 'Daily', weekdays: 'Weekdays', weekly: 'Weekly', monthly: 'Monthly' };
 const PIGMENT_NAMES = { lapis: 'Lapis', vermilion: 'Vermilion', verdigris: 'Verdigris', ochre: 'Ochre', malachite: 'Malachite', murex: 'Murex' };
 const STRIP = (t) => {
   const { createdAt, updatedAt, rev, ...rest } = t;
@@ -538,9 +539,9 @@ export default function Docket({ win, os, args }) {
       ${key && html`<span class=${cx('dk-due', late && 'is-late', !late && key === toDateKey(now) && 'is-today')}>
         ${dueLabel(key, now)}${t.time ? ' ' + formatTime(new Date(`${key}T${t.time}`), { hour24: h24 }) : ''}${late ? ` · ${late}` : ''}
       </span>`}
-      ${t.repeat && t.repeat !== 'none' && html`<span class="dk-tagline" title=${REPEAT_LABELS[t.repeat]}>↻ ${REPEAT_LABELS[t.repeat].replace('Every ', '')}</span>`}
-      ${t.remind !== null && t.remind !== undefined && t.remind !== 'none' && !t.done && html`<span class="dk-tagline" title="Reminder set">⏰</span>`}
-      ${subs.length > 0 && html`<span class="dk-tagline" title="Subtasks done">☑ ${subs.filter((s) => s.done).length}/${subs.length}</span>`}
+      ${t.repeat && t.repeat !== 'none' && html`<span class="dk-tagline" title=${REPEAT_LABELS[t.repeat]}>${SHORT_REPEAT[t.repeat]}</span>`}
+      ${t.remind !== null && t.remind !== undefined && t.remind !== 'none' && !t.done && html`<span class="dk-tagline" title="A reminder is set">Reminder</span>`}
+      ${subs.length > 0 && html`<span class="dk-tagline" title="Subtasks done">${subs.filter((s) => s.done).length}/${subs.length} subtasks</span>`}
       ${(t.tags || []).map((tag) => html`<span class="dk-tag" key=${tag}>#${tag}</span>`)}
       ${list && view.kind !== 'list' && html`<span class="dk-listname"><span class="dk-dot" data-accent=${list.color} />${list.name}</span>`}
       ${t.done && t.doneAt && html`<span class="dk-tagline">Done ${formatRelative(t.doneAt, now.getTime())}</span>`}
@@ -608,17 +609,17 @@ export default function Docket({ win, os, args }) {
       case 'date': {
         const full = new Date(part.value + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
         const rel = dueLabel(part.value, now);
-        return { icon: '📅', text: /^(Today|Tomorrow|Yesterday|[A-Z][a-z]+day)$/.test(rel) ? `${rel}, ${full}` : full };
+        return { icon: 'Due', text: /^(Today|Tomorrow|Yesterday|[A-Z][a-z]+day)$/.test(rel) ? `${rel}, ${full}` : full };
       }
-      case 'time': return { icon: '🕘', text: formatTime(new Date(`2000-01-01T${part.value}`), { hour24: h24 }) };
-      case 'priority': return { icon: '!', text: `${PRIORITY_LABELS[part.value]} priority` };
-      case 'tag': return { icon: '#', text: part.value };
+      case 'time': return { icon: 'At', text: formatTime(new Date(`2000-01-01T${part.value}`), { hour24: h24 }) };
+      case 'priority': return { icon: 'Priority', text: PRIORITY_LABELS[part.value] };
+      case 'tag': return { icon: 'Tag', text: '#' + part.value };
       case 'list': {
         const name = part.value.toLowerCase();
         const l = lists.find((x) => x.name.toLowerCase() === name) || lists.find((x) => x.name.toLowerCase().startsWith(name));
-        return { icon: '▤', text: l ? `List ${l.name}` : `New list ${part.value}`, color: l?.color };
+        return { icon: l ? 'List' : 'New list', text: l ? l.name : part.value, color: l?.color };
       }
-      case 'repeat': return { icon: '↻', text: REPEAT_LABELS[part.value] };
+      case 'repeat': return { icon: 'Repeat', text: REPEAT_LABELS[part.value].replace('Every ', 'every ') };
       default: return { icon: '', text: part.text };
     }
   };
@@ -632,7 +633,7 @@ export default function Docket({ win, os, args }) {
       <span class="dk-side__label">${VIEW_NAMES[k]}</span>
       ${counts[k] ? html`<span class="dk-count">${counts[k]}</span>` : null}
     </button>`)}
-    <div class="dk-side__heading"><span>Lists</span><${IconButton} icon="plus" label="New list" size="s" onClick=${addList} /></div>
+    <div class="dk-side__heading"><span>Lists</span><button type="button" class="dk-side__new" onClick=${addList} aria-label="New list">+ New</button></div>
     ${sortedLists.map((l) => html`<button type="button" key=${l.id}
       class=${cx('dk-side__item', !searching && view.kind === 'list' && view.id === l.id && 'is-active')}
       aria-current=${!searching && view.kind === 'list' && view.id === l.id ? 'true' : undefined}
@@ -682,7 +683,7 @@ export default function Docket({ win, os, args }) {
           ${parsed && parsed.parts.map((p, i) => {
             const c = chipLabel(p);
             return html`<span key=${i} class=${cx('dk-chip', `dk-chip--${p.kind}`)} data-kind=${p.kind}>
-              ${c.color ? html`<span class="dk-dot" data-accent=${c.color} />` : html`<span class="dk-chip__icon" aria-hidden="true">${c.icon}</span>`}${c.text}
+              <span class="dk-chip__icon">${c.icon}</span>${c.color ? html`<span class="dk-dot" data-accent=${c.color} />` : null}${c.text}
             </span>`;
           })}
           ${quickHint && html`<span class="dk-quick__hint">${quickHint}</span>`}
@@ -766,8 +767,8 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
         aria-label=${task.done ? 'Mark as not done' : 'Complete'} onClick=${onToggle}></button>
       <span class="dk-detail__state">${task.done ? `Done ${formatRelative(task.doneAt || Date.now(), now.getTime())}` : late ? html`<span class="dk-due is-late">${late}</span>` : 'Open'}</span>
       <span class="dk-head__spacer" />
-      <${IconButton} icon="trash" label="Delete task" onClick=${onDelete} />
-      <${IconButton} icon="close" label="Close details" onClick=${onClose} />
+      <${Button} size="s" variant="quiet" onClick=${onDelete}>Delete<//>
+      <${Button} size="s" variant="quiet" aria-label="Close details" title="Close details (Escape)" onClick=${onClose}>Close<//>
     </div>
     <div class="dk-detail__body">
       <input class="dk-detail__title" aria-label="Title" value=${title}
@@ -791,13 +792,13 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
       </div>`}
       <${Segmented} label="Priority" size="s" value=${String(task.priority || 0)} onChange=${(v) => onPatch({ priority: Number(v) })}
         options=${[0, 1, 2, 3].map((p) => ({ value: String(p), label: PRIORITY_LABELS[p] }))} />
-      <${Select} label="List" value=${task.listId || ''} onChange=${(v) => onPatch({ listId: v || null })}
+      <${Select} label="List" name="list" value=${task.listId || ''} onChange=${(v) => onPatch({ listId: v || null })}
         options=${[{ value: '', label: 'Inbox' }, ...lists.map((l) => ({ value: l.id, label: l.name }))]} />
       <${TagInput} label="Tags" value=${task.tags || []} onChange=${(v) => onPatch({ tags: [...new Set(v.map((x) => x.replace(/^#/, '').trim().toLowerCase()).filter(Boolean))] })} />
       <div class="dk-detail__row">
-        <${Select} label="Repeat" value=${task.repeat || 'none'} onChange=${(v) => onPatch(v !== 'none' && !key ? { repeat: v, due: toDateKey(new Date()) } : { repeat: v })}
+        <${Select} label="Repeat" name="repeat" value=${task.repeat || 'none'} onChange=${(v) => onPatch(v !== 'none' && !key ? { repeat: v, due: toDateKey(new Date()) } : { repeat: v })}
           options=${Object.entries(REPEAT_LABELS).map(([value, label]) => ({ value, label }))} />
-        <${Select} label="Reminder" value=${remind} onChange=${(v) => onPatch(v === 'none' ? { remind: null } : key ? { remind: Number(v) } : { remind: Number(v), due: toDateKey(new Date()) })}
+        <${Select} label="Reminder" name="remind" value=${remind} onChange=${(v) => onPatch(v === 'none' ? { remind: null } : key ? { remind: Number(v) } : { remind: Number(v), due: toDateKey(new Date()) })}
           options=${REMIND_OPTIONS} />
       </div>
       ${remind !== 'none' && html`<p class="dk-detail__note">${(() => {
@@ -815,7 +816,7 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
               <input type="checkbox" checked=${!!s.done} onChange=${(e) => setSubs(subtasks.map((x) => (x.id === s.id ? { ...x, done: e.currentTarget.checked } : x)))} />
               <span>${s.title}</span>
             </label>
-            <${IconButton} icon="close" size="s" label=${`Delete subtask “${s.title}”`} onClick=${() => setSubs(subtasks.filter((x) => x.id !== s.id))} />
+            <button type="button" class="dk-sub__del" aria-label=${`Delete subtask “${s.title}”`} title="Delete subtask" onClick=${() => setSubs(subtasks.filter((x) => x.id !== s.id))}>×</button>
           </li>`)}
         </ul>
         <input class="dk-subs__add" type="text" aria-label="Add a subtask" placeholder="Add a subtask and press Enter" value=${sub}
