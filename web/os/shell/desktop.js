@@ -134,15 +134,25 @@ export function Desktop({ user, onLock, onSignOut }) {
         } else if (e.code === 'KeyL') {
           e.preventDefault();
           onLock();
-        } else if (/^Arrow/.test(e.code) && !overlay && keyWindow(e.code)) {
-          e.preventDefault();
         }
-      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Backquote' && !overlay) {
-        if (keyWindow('Backquote')) e.preventDefault();
+      }
+    }
+    // Window keys belong to the shell, like a window manager's: take them before an app's own arrow handling.
+    function onWinKey(e) {
+      if (overlay || e.repeat || e.metaKey || e.shiftKey || (e.getModifierState && e.getModifierState('AltGraph'))) return;
+      const snap = e.ctrlKey && e.altKey && /^Arrow(Left|Right|Up|Down)$/.test(e.code);
+      const cycle = e.altKey && !e.ctrlKey && e.code === 'Backquote';
+      if ((snap || cycle) && keyWindow(e.code)) {
+        e.preventDefault();
+        e.stopPropagation();
       }
     }
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onWinKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onWinKey, true);
+    };
   }, [overlay, onLock]);
 
   const actions = { lock: onLock, signOut: onSignOut, cabinet: () => show('cabinet'), shortcuts: () => show('shortcuts') };
