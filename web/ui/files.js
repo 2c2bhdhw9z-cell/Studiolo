@@ -153,6 +153,7 @@ function FileDialog({ mode, title, startIn, accept, multiple, suggestedName, don
   }
 
   async function save(typed = name) {
+    if (!path || error || busy) return;
     let n = typed.trim();
     const msg = nameError(n);
     if (msg) {
