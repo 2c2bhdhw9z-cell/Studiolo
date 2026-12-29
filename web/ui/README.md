@@ -102,3 +102,11 @@ formatRelative(Date.now() - 5 * 60000)       // "5 min ago"; also "just now", "3
 ```
 
 Also exported: `PIGMENTS`, `pigmentFor(name)`, `initials(name)`, `cx(...classes)`, `openMenu(items, { x, y })`, `dismissToast(id)`, `DialogPanel`.
+
+## Also available (P2)
+
+```js
+html`<${NumberField} label="Copies" value=${n} onChange=${setN} min=${1} max=${10} step=${1} />`  // − and + steppers, ArrowUp/ArrowDown; value is a number or null
+html`<${Tooltip} text="Delete"><${IconButton} icon="trash" label="Delete" /><//>`            // after a short hover, or on keyboard focus; Escape hides it
+```
+While an icon file is missing, `Icon` renders nothing and `IconButton` shows the first letter of its label, so no button is ever blank.

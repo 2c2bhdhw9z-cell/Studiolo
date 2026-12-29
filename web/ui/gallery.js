@@ -4,7 +4,7 @@ import {
   Button, IconButton, Icon, TextField, TextArea, SearchField, Select, Checkbox, Switch, Slider, Segmented,
   DateField, TimeField, ColorSwatches, Tabs, Toolbar, ToolbarSeparator, ToolbarSpacer, SplitPane, Sidebar,
   SidebarHeading, SidebarItem, ListView, EmptyState, Spinner, ProgressBar, Badge, Avatar, Kbd, MenuButton,
-  showContextMenu, Dialog, confirm, prompt, alert, toast, formatBytes, formatDate, formatTime, formatRelative,
+  showContextMenu, Dialog, confirm, prompt, alert, toast, formatBytes, formatDate, formatTime, formatRelative, NumberField, Tooltip,
 } from './index.js';
 
 export const ICONS = [
@@ -68,6 +68,7 @@ function Gallery() {
   const [dlgName, setDlgName] = useState('Workshop');
   const [stars, setStars] = useState(true);
   const [pressed, setPressed] = useState(false);
+  const [count, setCount] = useState(3);
 
   const applyTheme = (t) => {
     setTheme(t);
@@ -107,6 +108,7 @@ function Gallery() {
           <${IconButton} icon="settings" label="Settings" variant="default" />
           <${IconButton} icon="plus" label="Add" variant="primary" />
           <${IconButton} icon="trash" label="Delete" variant="danger" size="s" />
+          <${Tooltip} text="Tooltips appear on hover and on keyboard focus"><${Button} size="s" variant="quiet">Hover for a tooltip<//><//>
         </div>
       </section>
 
@@ -124,9 +126,10 @@ function Gallery() {
           <${Select} label="Room" value=${room} onChange=${setRoom} options=${[{ value: 'study', label: 'Study' }, { value: 'workshop', label: 'Workshop' }, { value: 'library', label: 'Library' }]} />
           <${DateField} label="Date" value=${date} onChange=${setDate} />
           <${TimeField} label="Time" value=${time} onChange=${setTime} />
+          <${NumberField} label="Copies" value=${count} onChange=${setCount} min=${1} max=${10} />
         </div>
         <div style="margin-top: var(--st-space-3)"><${TextArea} label="Notes" value=${notes} onChange=${setNotes} placeholder="Write something" rows=${3} /></div>
-        <div class="g-out">name=${JSON.stringify(name)} search=${JSON.stringify(q)} room=${room} date=${date} time=${time}</div>
+        <div class="g-out">name=${JSON.stringify(name)} search=${JSON.stringify(q)} room=${room} date=${date} time=${time} copies=${String(count)}</div>
       </section>
 
       <section class="g-card">

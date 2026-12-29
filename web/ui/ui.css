@@ -101,6 +101,22 @@
 .st-iconbtn--danger { color: var(--st-danger); }
 .st-iconbtn[aria-pressed="true"] { background: var(--st-accent-soft); color: var(--st-accent); }
 
+/* Letter shown by IconButton while its icon file does not exist */
+.st-iconbtn__letter { font: 600 var(--st-text-s) / 1 var(--st-font-ui); }
+
+/* Tooltip */
+.st-tooltip-anchor { display: inline-flex; }
+.st-tooltip { position: fixed; left: 0; top: 0; z-index: 10050; max-width: 260px; padding: 4px 8px; border-radius: var(--st-radius-s); background: var(--st-cornice); color: var(--st-cornice-ink); box-shadow: var(--st-shadow-1); font: var(--st-text-s) / 1.35 var(--st-font-ui); pointer-events: none; visibility: hidden; }
+
+/* Number field */
+.st-number { display: flex; align-items: stretch; }
+.st-number__input { border-radius: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.st-number__step { flex: none; width: 30px; border: 1px solid var(--st-line-strong); background: var(--st-surface-2); color: var(--st-ink-2); font: 600 var(--st-text-m) / 1 var(--st-font-ui); cursor: pointer; }
+.st-number__step:first-child { border-right: 0; border-radius: var(--st-radius-s) 0 0 var(--st-radius-s); }
+.st-number__step:last-child { border-left: 0; border-radius: 0 var(--st-radius-s) var(--st-radius-s) 0; }
+.st-number__step:hover { background: var(--st-surface-3); color: var(--st-ink); }
+.st-number__step:disabled { opacity: 0.45; cursor: default; }
+
 /* Fields */
 .st-field { display: grid; gap: var(--st-space-1); min-width: 0; }
 .st-field__label { font: 600 var(--st-text-s) var(--st-font-ui); color: var(--st-ink-2); }

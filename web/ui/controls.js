@@ -1,6 +1,6 @@
 // Studiolo UI kit: buttons, icons, form controls and small display pieces.
 // Form controls are controlled: pass `value` (or `checked`) and `onChange(newValue)`; onChange gets the value, not the event.
-import { html, useId, useRef, useLayoutEffect } from '/os/lib.js';
+import { html, render, useId, useRef, useState, useEffect, useLayoutEffect } from '/os/lib.js';
 
 export const cx = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -12,13 +12,43 @@ export function Glyph({ name, class: cls }) {
   return html`<span class=${cx('st-glyph', `st-glyph--${name}`, cls)} aria-hidden="true"></span>`;
 }
 
+// Icon files are checked once per name, so a missing file is not requested again and again.
+const iconStatus = new Map(); // name -> 'pending' | 'ok' | 'missing'
+const iconWaiters = new Map();
+const iconUrl = (name) => `/theme/icons/ui/${name}.svg`;
+function settleIcon(name, status) {
+  iconStatus.set(name, status);
+  for (const fn of iconWaiters.get(name) || []) fn();
+  iconWaiters.delete(name);
+}
+function useIconStatus(name) {
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (!name || iconStatus.get(name) === 'ok' || iconStatus.get(name) === 'missing') return undefined;
+    const fn = () => force((n) => n + 1);
+    if (!iconWaiters.has(name)) iconWaiters.set(name, new Set());
+    iconWaiters.get(name).add(fn);
+    if (!iconStatus.has(name)) {
+      iconStatus.set(name, 'pending');
+      const img = new Image();
+      img.onload = () => settleIcon(name, 'ok');
+      img.onerror = () => settleIcon(name, 'missing');
+      img.src = iconUrl(name);
+    }
+    return () => iconWaiters.get(name)?.delete(fn);
+  }, [name]);
+  return iconStatus.get(name) || 'pending';
+}
+const validIcon = (name) => !!name && /^[a-z0-9-]+$/.test(name);
+
 // <Icon name="close" /> draws /theme/icons/ui/close.svg in currentColor. A missing file shows nothing.
 export function Icon({ name, size = 16, title, class: cls }) {
-  if (!name || !/^[a-z0-9-]+$/.test(name)) return null;
+  const status = useIconStatus(validIcon(name) ? name : null);
+  if (!validIcon(name) || status === 'missing') return null;
   const px = typeof size === 'number' ? `${size}px` : size;
   return html`<span
     class=${cx('st-icon', cls)}
-    style=${{ '--st-glyph': `url("/theme/icons/ui/${name}.svg")`, width: px, height: px }}
+    style=${{ '--st-glyph': `url("${iconUrl(name)}")`, width: px, height: px }}
     role=${title ? 'img' : undefined}
     aria-label=${title || undefined}
     aria-hidden=${title ? undefined : 'true'}
@@ -36,6 +66,8 @@ export function Button({ variant = 'default', size = 'm', icon, type = 'button',
 
 export function IconButton({ icon, label, variant = 'quiet', size = 'm', pressed, class: cls, buttonRef, ...rest }) {
   if (!label) console.warn('[ui] IconButton needs a label', icon);
+  // Until the icon file exists, show the label's first letter so the button is never blank.
+  const missing = useIconStatus(validIcon(icon) ? icon : null) === 'missing' || !validIcon(icon);
   return html`<button
     ref=${buttonRef}
     type="button"
@@ -44,7 +76,7 @@ export function IconButton({ icon, label, variant = 'quiet', size = 'm', pressed
     title=${label}
     aria-pressed=${pressed === undefined ? undefined : String(!!pressed)}
     ...${rest}
-  ><${Icon} name=${icon} size=${size === 's' ? 14 : 16} /></button>`;
+  >${missing ? html`<span class="st-iconbtn__letter" aria-hidden="true">${(label || '?').trim().charAt(0).toUpperCase()}</span>` : html`<${Icon} name=${icon} size=${size === 's' ? 14 : 16} />`}</button>`;
 }
 
 function Field({ id, label, hint, error, class: cls, children }) {
@@ -351,4 +383,111 @@ export function EmptyState({ icon, title, text, action, class: cls, children }) 
     ${action && html`<${Button} variant="primary" icon=${action.icon} onClick=${action.onClick}>${action.label}<//>`}
     ${children}
   </div>`;
+}
+
+// Number input with - and + steppers. value is a number or null (empty). ArrowUp/ArrowDown step too.
+export function NumberField({ label, hint, error, value, onChange, min, max, step = 1, class: cls, id, ...rest }) {
+  const auto = useId();
+  const fid = id || `st${auto}`;
+  const [text, setText] = useState(value == null ? '' : String(value));
+  useEffect(() => {
+    if (value == null ? text.trim() !== '' : Number(text.replace(',', '.')) !== value) setText(value == null ? '' : String(value));
+  }, [value]);
+  const clamp = (v) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
+  const decimals = (String(step).split('.')[1] || '').length;
+  const bump = (dir) => {
+    const base = Number.isFinite(value) ? value : min ?? 0;
+    const next = clamp(Number((base + dir * step).toFixed(decimals)));
+    setText(String(next));
+    onChange?.(next);
+  };
+  return html`<${Field} id=${fid} label=${label} hint=${hint} error=${error} class=${cls}>
+    <div class="st-number">
+      <button type="button" class="st-number__step" tabindex="-1" aria-label="Decrease" disabled=${min != null && value != null && value <= min} onClick=${() => bump(-1)}>−</button>
+      <input
+        ...${fieldProps(fid, error, hint)}
+        class="st-input st-number__input"
+        type="text"
+        inputmode="decimal"
+        role="spinbutton"
+        aria-valuenow=${value ?? undefined}
+        aria-valuemin=${min}
+        aria-valuemax=${max}
+        value=${text}
+        onInput=${(e) => {
+          const t = e.currentTarget.value;
+          setText(t);
+          if (t.trim() === '') return onChange?.(null);
+          const n = Number(t.trim().replace(',', '.'));
+          if (Number.isFinite(n)) onChange?.(n);
+        }}
+        onKeyDown=${(e) => {
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            bump(e.key === 'ArrowUp' ? 1 : -1);
+          }
+        }}
+        onBlur=${() => {
+          if (value != null && clamp(value) !== value) {
+            setText(String(clamp(value)));
+            onChange?.(clamp(value));
+          } else setText(value == null ? '' : String(value));
+        }}
+        ...${rest}
+      />
+      <button type="button" class="st-number__step" tabindex="-1" aria-label="Increase" disabled=${max != null && value != null && value >= max} onClick=${() => bump(1)}>+</button>
+    </div>
+  <//>`;
+}
+
+// <Tooltip text="Delete">...</Tooltip>: a small label after a short hover or on keyboard focus.
+let tipHost = null;
+function TipBubble({ rect, text }) {
+  const ref = useRef();
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    let top = rect.top - h - 6;
+    if (top < 4) top = rect.bottom + 6;
+    const left = Math.max(4, Math.min(rect.left + rect.width / 2 - w / 2, window.innerWidth - w - 4));
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+    el.style.visibility = 'visible';
+  });
+  return html`<div ref=${ref} class="st-tooltip" role="tooltip">${text}</div>`;
+}
+function hideTip() {
+  if (tipHost) render(null, tipHost);
+}
+export function Tooltip({ text, children, delay = 450 }) {
+  const ref = useRef();
+  const timer = useRef();
+  const show = (wait) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      if (!ref.current || !text) return;
+      if (!tipHost || !tipHost.isConnected) {
+        tipHost = document.createElement('div');
+        tipHost.className = 'st-layer st-tooltip-layer';
+        document.body.appendChild(tipHost);
+      }
+      render(html`<${TipBubble} rect=${ref.current.getBoundingClientRect()} text=${text} />`, tipHost);
+    }, wait);
+  };
+  const hide = () => {
+    clearTimeout(timer.current);
+    hideTip();
+  };
+  useEffect(() => hide, []);
+  return html`<span
+    ref=${ref}
+    class="st-tooltip-anchor"
+    onMouseEnter=${() => show(delay)}
+    onMouseLeave=${hide}
+    onfocusin=${() => show(150)}
+    onfocusout=${hide}
+    onMouseDown=${hide}
+    onKeyDown=${(e) => e.key === 'Escape' && hideTip()}
+  >${children}</span>`;
 }
