@@ -118,6 +118,9 @@ $AB press Escape >/dev/null; sleep 0.4
 ORIG=$(js "fetch('/api/fs/stat?path='+encodeURIComponent('/Pictures/Firenze.jpg')).then(r=>r.json()).then(e=>e.mtime+':'+e.size)")
 $AB press e >/dev/null; sleep 1.2
 [ "$(js "!!document.querySelector('.lg-editor canvas')")" = "true" ] && ok "editor opens" || bad "no editor canvas"
+$AB press r >/dev/null; sleep 0.5; R1=$(js "document.querySelector('.lg-ed-dims').textContent")
+$AB press Shift+R >/dev/null; sleep 0.5; R2=$(js "document.querySelector('.lg-ed-dims').textContent")
+[ "$R1" = "1000 × 1600 px" ] && [ "$R2" = "1600 × 1000 px" ] && ok "R rotates right, Shift+R back ($R1, $R2)" || bad "rotate: $R1 then $R2"
 $AB select ".lg-ed-panel select" "1" >/dev/null; sleep 0.6
 set -- $(centre ".lg-handle--se"); HX=$1; HY=$2
 $AB mouse move $HX $HY >/dev/null; $AB mouse down >/dev/null; $AB mouse move $((HX-40)) $((HY-40)) >/dev/null; $AB mouse move $((HX-80)) $((HY-80)) >/dev/null; $AB mouse up >/dev/null; sleep 0.4
@@ -170,6 +173,11 @@ clickref 'menuitem "Move to Trash'; sleep 1
 shot 10-trash-toast
 clickref 'button "Undo"'; sleep 1.5
 [ "$(js "$TILES")" = "$N" ] && [ "$(js "!!document.querySelector(\"$(tile /Pictures/Lute.svg)\")")" = "true" ] && ok "Undo puts it back" || bad "after undo: $(js "$TILES")"
+
+# An album follows a picture renamed elsewhere while Loggia is open.
+js "fetch('/api/fs/move',{method:'POST',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({from:'/Pictures/Tower.jpg',to:'/Pictures/Tower of Pisa.jpg'})}).then(r=>r.status)" >/dev/null; sleep 2
+AP=$(js "fetch('/api/data/loggia/albums').then(r=>r.json()).then(d=>d.items[0].paths.sort().join(','))")
+[ "$AP" = "/Pictures/Firenze.jpg,/Pictures/Tower of Pisa.jpg" ] && ok "the album follows a rename ($AP)" || bad "album paths after rename: $AP"
 
 # Both themes.
 js "fetch('/api/settings',{method:'PATCH',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({theme:'day'})}).then(r=>r.status)" >/dev/null; sleep 1
