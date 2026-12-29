@@ -143,6 +143,14 @@ $AB dblclick ".tv-svg line[data-hit='$(saved "d.connectors[0].id")']" >/dev/null
 $AB keyboard type "next" >/dev/null; $AB press Enter >/dev/null; sleep 1.5
 [ "$(saved "d.connectors[0].label")" = "next" ] && ok "arrow label edited in place" || bad "label: '$(saved "d.connectors[0].label")'"
 
+# Layer order: send the top diamond to the back; G turns the dot grid off and on.
+clickat 180 500; $AB press Control+Shift+BracketLeft >/dev/null; sleep 1.5
+[ "$(saved "d.items[0].type")" = "diamond" ] && ok "Ctrl+Shift+[ sends the diamond to the back" || bad "order: $(saved "d.items.map(i=>i.type).join(',')")"
+$AB press Escape >/dev/null; $AB press g >/dev/null; sleep 0.3
+G1=$(js "!!document.querySelector('.tv-svg pattern')"); $AB press g >/dev/null; sleep 0.3
+G2=$(js "!!document.querySelector('.tv-svg pattern')")
+[ "$G1,$G2" = "false,true" ] && ok "G turns the dot grid off and on" || bad "grid toggles: $G1,$G2"
+
 # Image from the files.
 $AB press i >/dev/null; sleep 1.2
 r=$($AB snapshot -i 2>/dev/null | grep -m1 -E '"Lute|Lute.svg' | grep -o 'ref=e[0-9]*' | cut -d= -f2)
@@ -152,12 +160,18 @@ if [ -n "$r" ]; then $AB dblclick "@$r" >/dev/null; sleep 1.8; else bad "no Lute
 # Frame, then present it.
 $AB press Escape >/dev/null
 $AB press f >/dev/null; drag 40 40 300 200 520 320; sleep 1
-RY0=$(saved "Math.round(d.items[0].y)")
+RECT="Math.round(d.items.find(i=>i.type==='rect').y)"
+RY0=$(saved "$RECT")
 drag 41 200 41 230 41 260; sleep 1.5
-RY1=$(saved "Math.round(d.items[0].y)")
+RY1=$(saved "$RECT")
 [ "$RY1" = "$((RY0 + 60))" ] && ok "moving the frame carries the rectangle inside it ($RY0 -> $RY1)" || bad "frame carry: $RY0 -> $RY1"
+# Frame title: double-click the title, type, Enter.
+FID=$(saved "d.items.find(i=>i.type==='frame').id")
+$AB dblclick ".tv-svg text[data-hit='$FID']" >/dev/null; sleep 0.4
+$AB keyboard type "Act one" >/dev/null; $AB press Enter >/dev/null; sleep 1.5
+[ "$(saved "d.items.find(i=>i.type==='frame').text")" = "Act one" ] && ok "frame title edited in place" || bad "frame title: '$(saved "d.items.find(i=>i.type==='frame').text")'"
 clickref 'button "Present'; sleep 0.8
-[ "$(js "document.querySelector('.tv-present__label')?.textContent")" = "1 of 1" ] && ok "presenting frame 1 of 1" || bad "present: $(js "document.querySelector('.tv-present__label')?.textContent")"
+case "$(js "document.querySelector('.tv-present__label')?.textContent")" in "1 of 1"*"Act one") ok "presenting frame 1 of 1 · Act one" ;; *) bad "present: $(js "document.querySelector('.tv-present__label')?.textContent")" ;; esac
 shot 05-present
 $AB press Escape >/dev/null; sleep 0.3
 [ "$(js "!!document.querySelector('.tv-present')")" = "false" ] && ok "Escape ends the presentation" || bad "still presenting"
