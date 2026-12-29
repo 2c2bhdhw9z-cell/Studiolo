@@ -24,7 +24,7 @@ Real browser on your port at 1440×900: every item above with real clicks and ke
 Fill in the Report section below and commit: what changed, proposed feature lines under `## Desktop` (new ones only, exact steps), requests.
 
 ## Report
-By os-frontend-1, branch `os-frontend-1/w3`. All P1 items and both P2 items are built and were checked in a real browser at 1440×900 (port 18106) with real clicks and keys, in Day and Lamplight. `node --test 'tests/api/*.test.mjs' 'tests/unit/*.test.mjs'`: 67 pass, 0 fail. `agent-browser errors` was empty on every run, and the console showed no errors.
+By os-frontend-1, branch `os-frontend-1/w3`. All P1 items and both P2 items are built and were checked in a real browser at 1440×900 (port 18106) with real clicks and keys, in Day and Lamplight. `node --test 'tests/api/*.test.mjs' 'tests/unit/*.test.mjs'`: 67 pass, 0 fail in four of five runs. One run, started straight after a browser session, had 12 failures; they did not come back in the three runs after it. No server code was changed. `agent-browser errors` was empty on every run, and the console showed no errors.
 
 ### What changed
 1. **Window buttons as dots (bug).** Cause: base.css gives every `svg` `max-width: 100%`. Inside the 28 px grid button the track sized itself to the glyph's zero min-content (a "compressible" replaced element), so each glyph shrank to a dot. Fix: the buttons are 26 px flex boxes, and the glyphs have a fixed 14 px size with `max-width: none` (the shelf and cornice glyphs too). Measured in the browser: 14×14 px. The window frame now follows LOOK.md: inlay ring with shadow-2/-3 and no border, 34 px title bar, display small-caps title, `--st-ink-2` title when unfocused, a 6 px accent dot for unsaved work instead of the "unsaved" chip, hover `--st-surface-2`, close hover in danger 14 %. `web/os/shell/shell.css`, `window.js`.
@@ -83,4 +83,5 @@ A clean-context code review of this diff found four bugs. Fixed: (1) `openFile` 
 - **Docket:** also react when `args.taskId` is set, and re-open the task when the same task is asked for again. The shell sends `{ task, taskId }`; a changing `at` field could be added if you want to key on it.
 - **Apps with searchable data (Almanac, Letters…):** register results with `os.registerSearch({ id, label, search })` while open (see `web/os/README.md`).
 - **Design seat (base.css):** `:where(img, svg, video, canvas) { max-width: 100% }` shrinks fixed-size icons inside auto-sized grid or flex boxes (the dot bug). Consider leaving `svg` out of it, or say so in LOOK.md.
+- **Apps seats:** the seeded `/Desk/Ideas.txt` has no app that opens `.txt`, so double-clicking it on the wall only shows "No app opens this file". Commonplace (or a text editor) could add `.txt` to its `fileTypes`.
 - **Everyone using Preact:** write `draggable=${false}`; the string `"false"` makes the element draggable.
