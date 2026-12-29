@@ -1,10 +1,10 @@
-// The shelf (pinned apps on the left rail) and the App Cabinet overlay.
+// The shelf (pinned apps on a rail along the bottom of the wall) and the App Cabinet overlay.
 import { html, useEffect, useRef, useState } from '/os/lib.js';
 import { APPS, findApp } from '/os/apps.js';
 import { settings } from '/os/sdk.js';
 import { G } from '/os/shell/glyphs.js';
 import { AppIcon } from '/os/shell/window.js';
-import { focusWindow, openWindow, showMenu, showToast } from '/os/shell/store.js';
+import { focusWindow, openWindow, showMenu, showToast, switchRoom } from '/os/shell/store.js';
 
 const DEFAULT_PINNED = ['cabinet', 'commonplace', 'docket', 'almanac', 'folio', 'abacus', 'letters', 'salon', 'console', 'settings'];
 
@@ -14,49 +14,114 @@ export function pinnedIds(setting) {
   return ids.length ? ids : APPS.slice(0, 8).map((a) => a.id);
 }
 
-function activate(app, ws, focusedId) {
-  if (!ws.length) return openWindow(app.id);
-  const sorted = [...ws].sort((a, b) => b.z - a.z);
+function activate(app, all, s) {
+  const here = all.filter((w) => w.room === s.room);
+  if (!all.length) return openWindow(app.id);
+  if (!here.length) {
+    // Only open in another room: go there and bring the newest window forward.
+    const top = [...all].sort((a, b) => b.z - a.z)[0];
+    switchRoom(top.room);
+    return focusWindow(top.id);
+  }
+  const sorted = [...here].sort((a, b) => b.z - a.z);
   const minimized = sorted.find((w) => w.min);
   if (minimized) return focusWindow(minimized.id);
-  if (sorted[0].id === focusedId && sorted.length > 1) return focusWindow(sorted[sorted.length - 1].id);
+  if (sorted[0].id === s.focused && sorted.length > 1) return focusWindow(sorted[sorted.length - 1].id);
   return focusWindow(sorted[0].id);
 }
 
+const savePinned = (list) => settings.set('pinned', list).catch((err) => showToast({ title: 'The shelf was not saved', body: err.message }));
+
 export function Shelf({ s, pinnedSetting, onCabinet }) {
   const pinned = pinnedIds(pinnedSetting);
-  const here = s.wins.filter((w) => w.room === s.room);
-  const extra = [...new Set(here.map((w) => w.appId))].filter((id) => !pinned.includes(id));
+  const extra = [...new Set(s.wins.map((w) => w.appId))].filter((id) => !pinned.includes(id) && findApp(id));
+  const [drag, setDrag] = useState(null); // { id, to }
+  const suppressClick = useRef(false);
+  const listRef = useRef();
 
   function shelfMenu(e, app) {
     e.preventDefault();
-    const isPinned = pinned.includes(app.id);
-    const save = (list) => settings.set('pinned', list).catch((err) => showToast({ title: 'The shelf was not saved', body: err.message }));
-    showMenu(e.clientX, e.clientY, [
+    const i = pinned.indexOf(app.id);
+    const move = (d) => {
+      const next = pinned.filter((id) => id !== app.id);
+      next.splice(Math.max(0, Math.min(next.length, i + d)), 0, app.id);
+      savePinned(next);
+    };
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX || r.left;
+    const y = e.clientY || r.top;
+    showMenu(x, y, [
       { label: 'Open a new window', disabled: !!app.single && s.wins.some((w) => w.appId === app.id), run: () => openWindow(app.id) },
-      isPinned ? { label: 'Remove from shelf', run: () => save(pinned.filter((id) => id !== app.id)) } : { label: 'Keep on shelf', run: () => save([...pinned, app.id]) },
+      i >= 0 ? { label: 'Unpin from shelf', run: () => savePinned(pinned.filter((id) => id !== app.id)) } : { label: 'Pin to shelf', run: () => savePinned([...pinned, app.id]) },
+      ...(i >= 0 ? [{ separator: true }, { label: 'Move left', disabled: i === 0, run: () => move(-1) }, { label: 'Move right', disabled: i === pinned.length - 1, run: () => move(1) }] : []),
     ]);
   }
 
-  const item = (id) => {
+  // Drag a pinned app along the shelf to reorder (pointer events, so mouse, pen and touch all work).
+  function startDrag(e, id) {
+    if (e.button !== 0) return;
+    const x0 = e.clientX;
+    const items = [...listRef.current.querySelectorAll('[data-pinned]')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { id: el.dataset.pinned, c: r.left + r.width / 2 };
+    });
+    let active = false;
+    let to = pinned.indexOf(id);
+    const move = (ev) => {
+      if (!active && Math.abs(ev.clientX - x0) < 6) return;
+      active = true;
+      document.body.classList.add('st-dragging');
+      const others = items.filter((it) => it.id !== id);
+      to = others.filter((it) => it.c < ev.clientX).length;
+      setDrag({ id, to });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      document.body.classList.remove('st-dragging');
+      setDrag(null);
+      if (!active) return;
+      suppressClick.current = true;
+      setTimeout(() => (suppressClick.current = false), 0);
+      const next = pinned.filter((x) => x !== id);
+      next.splice(to, 0, id);
+      if (next.join() !== pinned.join()) savePinned(next);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
+
+  const item = (id, isPinned) => {
     const app = findApp(id);
     if (!app) return null;
-    const ws = here.filter((w) => w.appId === id);
-    const allMin = ws.length > 0 && ws.every((w) => w.min);
-    const isFocused = ws.some((w) => w.id === s.focused && !w.min);
-    const state = ws.length ? (allMin ? ', minimized' : `, ${ws.length} open`) : '';
-    const cls = ['st-shelf-app', ws.length && 'is-open', allMin && 'is-min', isFocused && 'is-focused'].filter(Boolean).join(' ');
-    return html`<li key=${id}><button type="button" class=${cls} aria-label=${`${app.name}${state}`} title=${`${app.name}: ${app.subtitle || ''}${state}`}
-      onClick=${() => activate(app, ws, s.focused)} onContextMenu=${(e) => shelfMenu(e, app)}><${AppIcon} app=${app} size=${26} /></button></li>`;
+    const all = s.wins.filter((w) => w.appId === id);
+    const here = all.filter((w) => w.room === s.room);
+    const allMin = here.length > 0 && here.every((w) => w.min);
+    const isFocused = here.some((w) => w.id === s.focused && !w.min);
+    const elsewhere = all.length - here.length;
+    const state = all.length ? (here.length ? (allMin ? ', minimized' : `, ${here.length} open`) : '') + (elsewhere ? `, ${elsewhere} in other rooms` : '') : '';
+    const cls = ['st-shelf-app', all.length && 'is-open', !here.length && all.length && 'is-elsewhere', allMin && 'is-min', isFocused && 'is-focused', drag?.id === id && 'is-dragging'].filter(Boolean).join(' ');
+    return html`<li key=${id} data-pinned=${isPinned ? id : undefined}>
+      <button type="button" class=${cls} aria-label=${`${app.name}${state}`} data-tip=${app.name}
+        onPointerDown=${isPinned ? (e) => startDrag(e, id) : undefined}
+        onClick=${() => !suppressClick.current && activate(app, all, s)} onContextMenu=${(e) => shelfMenu(e, app)}><${AppIcon} app=${app} size=${36} /></button></li>`;
   };
 
+  let shown = pinned;
+  if (drag) {
+    shown = pinned.filter((x) => x !== drag.id);
+    shown.splice(drag.to, 0, drag.id);
+  }
   return html`<nav class="st-shelf" aria-label="Shelf">
-    <ul class="st-shelf-apps">
-      ${pinned.map(item)}
+    <ul class="st-shelf-apps" ref=${listRef}>
+      ${shown.map((id) => item(id, true))}
       ${extra.length ? html`<li class="st-shelf-sep" role="separator"></li>` : null}
-      ${extra.map(item)}
+      ${extra.map((id) => item(id, false))}
     </ul>
-    <button type="button" class="st-shelf-cabinet" aria-label="App Cabinet" title="App Cabinet: every app" onClick=${onCabinet}>${G.cabinet()}</button>
+    <span class="st-shelf-sep" role="separator"></span>
+    <button type="button" class="st-shelf-cabinet" aria-label="App Cabinet: every app" data-tip="App Cabinet" onClick=${onCabinet}>${G.cabinet()}</button>
   </nav>`;
 }
 

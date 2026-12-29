@@ -7,21 +7,45 @@ import { AppCabinet, Shelf } from '/os/shell/shelf.js';
 import { ContextMenu, ShortcutsCard, Toasts } from '/os/shell/overlays.js';
 import { CommandBar } from '/os/shell/commandbar.js';
 import { Window } from '/os/shell/window.js';
+import { DeskIcons } from '/os/shell/deskicons.js';
 import { startNotes, stopNotes } from '/os/shell/notes.js';
-import { adoptNewerLayout, closeMenu, desk, deskSize, loadLayout, openWindow, resetDesk, saveLayoutOnExit, switchRoom, useStore } from '/os/shell/store.js';
+import { adoptNewerLayout, closeMenu, desk, deskSize, focusWindow, loadLayout, minimizeWindow, openWindow, patchWin, resetDesk, saveLayoutOnExit, switchRoom, useStore } from '/os/shell/store.js';
 import { api } from '/os/api.js';
 import { findApp } from '/os/apps.js';
 
 const WELCOME_URL = '/api/data/shell/state/welcome';
+const SHELF_H = 52; // the shelf rail covers the bottom of the wall; windows maximize above it
+let wallIds = null;
+const wallList = fetch('/theme/walls/walls.json').then((r) => (r.ok ? r.json() : [])).then((list) => (wallIds = (Array.isArray(list) ? list : list.walls || []).map((w) => w.id))).catch(() => (wallIds = []));
+
+/** Keyboard window moves: Ctrl+Alt+arrows snap, Alt+` cycles the windows of the room. */
+function keyWindow(code) {
+  const s = desk.get();
+  const w = s.wins.find((x) => x.id === s.focused && x.room === s.room && !x.min);
+  if (code === 'Backquote') {
+    const here = s.wins.filter((x) => x.room === s.room && !x.min).sort((a, b) => a.z - b.z);
+    if (here.length > 1) focusWindow(here[0].id);
+    return here.length > 1;
+  }
+  if (!w) return false;
+  if (code === 'ArrowLeft') patchWin(w.id, { snap: w.snap === 'right' ? null : 'left', max: false });
+  else if (code === 'ArrowRight') patchWin(w.id, { snap: w.snap === 'left' ? null : 'right', max: false });
+  else if (code === 'ArrowUp') patchWin(w.id, { max: true, snap: null });
+  else if (code === 'ArrowDown') {
+    if (w.max || w.snap) patchWin(w.id, { max: false, snap: null });
+    else minimizeWindow(w.id);
+  } else return false;
+  return true;
+}
 
 // A new account sees Welcome once; the server remembers that it was shown.
 async function firstRun() {
   if (!findApp('welcome')) return;
   try {
-    await api.get(WELCOME_URL);
+    const { items } = await api.get('/api/data/shell/state');
+    if ((items || []).some((i) => i.id === 'welcome')) return;
+  } catch {
     return;
-  } catch (err) {
-    if (err.status !== 404) return;
   }
   try {
     await api.put(WELCOME_URL, { shown: true, at: Date.now() });
@@ -52,7 +76,8 @@ export function Desktop({ user, onLock, onSignOut }) {
       const r = deskRef.current?.getBoundingClientRect();
       if (!r) return;
       deskSize.w = Math.round(r.width);
-      deskSize.h = Math.round(r.height);
+      deskSize.h = Math.max(200, Math.round(r.height) - SHELF_H);
+      deskSize.full = Math.round(r.height);
       setD({ w: deskSize.w, h: deskSize.h });
     };
     measure();
@@ -66,6 +91,7 @@ export function Desktop({ user, onLock, onSignOut }) {
       applyTheme(settings.get());
       if (alive) setTick((n) => n + 1);
     });
+    wallList.then(() => alive && setTick((n) => n + 1));
     loadSettings().catch(() => applyTheme({})).finally(() => alive && loadLayout().then(() => alive && firstRun()));
     startNotes();
     const minute = setInterval(() => applyTheme(settings.get()), 60000);
@@ -108,7 +134,11 @@ export function Desktop({ user, onLock, onSignOut }) {
         } else if (e.code === 'KeyL') {
           e.preventDefault();
           onLock();
+        } else if (/^Arrow/.test(e.code) && !overlay && keyWindow(e.code)) {
+          e.preventDefault();
         }
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Backquote' && !overlay) {
+        if (keyWindow('Backquote')) e.preventDefault();
       }
     }
     window.addEventListener('keydown', onKey);
@@ -118,14 +148,17 @@ export function Desktop({ user, onLock, onSignOut }) {
   const actions = { lock: onLock, signOut: onSignOut, cabinet: () => show('cabinet'), shortcuts: () => show('shortcuts') };
   const visibleHere = s.wins.some((w) => w.room === s.room && !w.min);
   const roomIndex = Math.max(0, s.rooms.findIndex((r) => r.id === s.room));
+  const wantWall = settings.get('wall');
+  const wall = wallIds && wallIds.includes(wantWall) ? wantWall : 'certosina';
   return html`<div class="st-shell">
     <${Cornice} s=${s} user=${os.user} h24=${settings.get('clock24') !== false} onLock=${onLock} onSignOut=${onSignOut} onSearch=${() => show('command')} onShortcuts=${() => show('shortcuts')} />
     <${Shelf} s=${s} pinnedSetting=${settings.get('pinned')} onCabinet=${() => show('cabinet')} />
-    <main class="st-desk" ref=${deskRef} data-room=${s.room} data-room-index=${roomIndex} aria-label=${`Room: ${s.rooms[roomIndex]?.name || ''}`}>
+    <main class="st-desk st-wall" data-wall=${wall} ref=${deskRef} data-room=${s.room} data-room-index=${roomIndex} aria-label=${`Room: ${s.rooms[roomIndex]?.name || ''}`}>
+      ${s.loaded ? html`<${DeskIcons} height=${deskSize.full || d.h + SHELF_H} />` : null}
       ${s.loaded
         ? s.wins.map((w) => html`<${Window} key=${w.id} w=${w} d=${d} visible=${w.room === s.room && !w.min} focused=${s.focused === w.id} os=${os} />`)
         : html`<p class="st-desk-note">Bringing back your rooms…</p>`}
-      ${s.loaded && !visibleHere ? html`<p class="st-desk-note">${s.rooms[roomIndex]?.name || 'This room'} is empty. Open an app from the shelf on the left, or press Ctrl+K.</p>` : null}
+      ${s.loaded && !visibleHere ? html`<p class="st-desk-note">${s.rooms[roomIndex]?.name || 'This room'} is empty. Open an app from the shelf below, or press Ctrl+K.</p>` : null}
       ${s.preview ? html`<div class=${`st-snap-preview is-${s.preview}`} aria-hidden="true"></div>` : null}
     </main>
     ${overlay === 'command' ? html`<${CommandBar} onClose=${() => show(null)} actions=${actions} />` : null}

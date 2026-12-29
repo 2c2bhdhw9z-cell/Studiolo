@@ -207,19 +207,11 @@ export function CommandBar({ onClose, actions }) {
 
   async function newNote(name, text) {
     try {
-      await api.post('/api/fs/mkdir', { path: '/Notes', parents: true }).catch((err) => {
-        if (err.status !== 409) throw err;
-      });
+      const root = await api.get('/api/fs/list?path=%2F');
+      if (!(root.entries || []).some((e) => e.name === 'Notes' && e.type === 'dir')) await api.post('/api/fs/mkdir', { path: '/Notes', parents: true });
+      const taken = new Set(((await api.get('/api/fs/list?path=%2FNotes')).entries || []).map((e) => e.name.toLowerCase()));
       let path = `/Notes/${name}.md`;
-      for (let n = 2; n < 50; n++) {
-        try {
-          await api.get(`/api/fs/stat?path=${encodeURIComponent(path)}`);
-        } catch (err) {
-          if (err.status === 404) break;
-          throw err;
-        }
-        path = `/Notes/${name} ${n}.md`;
-      }
+      for (let n = 2; taken.has(path.slice(7).toLowerCase()) && n < 500; n++) path = `/Notes/${name} ${n}.md`;
       await api.put(`/api/fs/write?path=${encodeURIComponent(path)}`, `# ${text}\n\n`, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
       remember({ kind: 'note', key: path, label: path.split('/').pop().replace(/\.md$/i, ''), path, type: 'file' });
       openFile(path);
