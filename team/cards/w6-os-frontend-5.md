@@ -63,6 +63,14 @@ Fill in the Report section and commit: what you built, 10 to 14 proposed feature
   - **Reckoner, Renaissance:** 10 braccia a panno = 5.83626 m.
   - **Tape:** 4 lines were still there after a reload, and clicking a line reused 20.
   - **Both themes:** checked in Day and Lamplight; `agent-browser errors` was empty in every run.
+  - **Last run (06:29), fresh account:**
+    - Seeded clocks: Florence, New York, Tokyo, Kolkata.
+    - With `clock24` off, the readout showed "6:29:24 AM".
+    - Searching "japan" showed Tokyo as "Added".
+    - A Mon/Wed/Fri alarm created three weekly reminders; switching it off left 0 scheduled and the row read "off".
+    - Typed 1 min 30 s ran and paused.
+    - M+ set the "M" mark, and MR gave 120 after a reload.
+    - After the reload, the stopwatch (still running, 1 lap) and the paused timer were both kept.
 - Screenshots in `/projects/sandbox/ops/shots/os-frontend-5/`:
   - Day: `h-clock-day.png`, `h-world-day.png`, `h-alarm-ringing-day.png`, `h-alarms-after-snooze-day.png`, `h-timer-error-day.png`, `h-timer-done-day.png`, `h-stopwatch-day.png`, `r-scientific-final-day.png`, `r-programmer-day.png`, `r-converter-day.png`, `r-tape-after-reload-day.png`
   - Lamplight: `h-alarms-set.png`, `h-timer-running.png`, `h-stopwatch.png`, `r-standard-lamplight.png`
