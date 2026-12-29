@@ -65,9 +65,11 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Search inside files: in Home type "Montaigne" in the search box; "Ideas.md" and "Reading list.txt" appear with the matching line highlighted, and Enter opens the first one.
 - Delete and Undo: select a file, press Delete, then click Undo in the message; the file is back in its folder.
 - Trash: delete a file, click Trash to see where it came from and when, then press Enter to restore it (a message names the folder) or click Empty Trash and confirm to delete everything for good.
-- Preview: in Pictures double-click "Lute.svg" to see it inside Cabinet, and press Escape to close; audio and video files preview the same way.
+- Preview: in Pictures double-click "Lute.svg" and it opens in Loggia, the photo viewer; press Escape to go back to Loggia's library.
 - Grid, sort and memory: in Pictures click Grid to see thumbnails, choose Sort > Size, reload the page, and Cabinet comes back in the same folder, view and order.
 - Properties and preview pane: right-click a file and choose Properties to see its size, kind, dates and tags, or click Preview in the toolbar to keep a preview of the selected file beside the list.
+- File kinds: open Documents in Cabinet; Plan for a studiolo.tavola shows Kind "Tavola board", The art of the studiolo.deck "Proscenio deck", La Monocorda.mono "Monochord song" and Opera game (Morphy, 1858).pgn "Chess game (PGN)", the first three with their own file icons.
+- Open in Console: in Cabinet right-click the Pictures folder in Home and choose Open in Console; Console opens with the title "Console — ~/Pictures" and pwd prints /Pictures.
 
 ## Commonplace
 - Autosave: in Commonplace click New note, type "Market day" and press Enter, type a sentence, wait for "Saved" at the bottom right, type more, reload the page, and every word is still there.
@@ -131,7 +133,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Clock: The time at the top right is your local time; click it to see the full date with seconds and your time zone.
 - Lock screen: Press Ctrl+Alt+L; the desktop is replaced by a lock card with a large clock, it is still locked after a reload, a wrong password shows a message, and the password demo brings back the same desktop.
 - Sign out: Choose Sign out in the Studiolo menu and the sign-in page appears at once.
-- App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
+- App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, Play, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
 - Command bar: Press Ctrl+K, type part of an app's name or a command such as "lock" or "library", move with the arrow keys and press Enter.
 - Theme from the command bar: press Ctrl+K and type "theme:" to list Theme: Day, Theme: Lamplight and Theme: Auto; type "theme: day" and press Enter, and the whole desktop switches to the light Day palette at once.
 - Notification tray: Click the bell at the top right to open the notification tray, with Mark all read and Clear.
@@ -156,7 +158,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Welcome on first sign-in: create a new account; Welcome opens by itself with a guide and a button for each app; close it, sign out and in again, and it does not open by itself.
 - Keyboard snapping: click a window and press Ctrl+Alt+Left; it fills the left half; Ctrl+Alt+Up maximizes it; Ctrl+Alt+Down restores it.
 - Window switcher: with three windows open in a room, press Alt+`; the window at the back comes to the front; press Alt+Shift+` and the previous order is back.
-- File dialogs: in Proscenio choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
+- File dialogs: in Proscenio click "The art of the studiolo", choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
 
 ## Settings
 - Theme: open Settings (Ctrl+K, type Settings, Enter), click Lamplight, then Day: every window and the cornice change at once.
@@ -305,7 +307,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 
 ## Tavola
 - Sample board: open Tavola from the App Cabinet and click "Plan for a studiolo" under Boards in Documents; two titled frames show sticky notes, text, a flowchart of shapes joined by labelled arrows and a pen sketch.
-- New board: in Tavola choose Board > New board…, type "Ideas" and press Enter; the title reads "Tavola — Ideas.tavola" and Cabinet shows Ideas.tavola in Documents.
+- New board: in Tavola click New board (or Board > New board… when a board is open), type "Ideas" and press Enter; the title reads "Tavola — Ideas.tavola" and Cabinet shows Ideas.tavola in Documents.
 - Shapes and pen: press R and drag for a rectangle, O and drag for an ellipse, D and click for a diamond, P and drag for a smooth freehand line.
 - Connected arrows: draw two rectangles, press A and drag from inside the first to inside the second, press V and drag the second rectangle away; the arrow stays attached at both ends.
 - Arrow labels: double-click an arrow, type "next" and press Enter; the label sits on the middle of the arrow.
@@ -411,3 +413,38 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Present: press Present; the deck fills the screen from slide 1 with a "1 / 6"-style counter; ArrowRight, Space and a click go on, ArrowLeft goes back, N shows the notes over the slide and Escape leaves.
 - Presenter view: press Presenter view; a second window shows the current and next slide, the notes and a running timer, and its Next button or arrow keys move the show in the main window too.
 - Export HTML: choose Export ▸ HTML file… and press Save; the .html file appears in Documents with every slide and its pictures inside it. Downloaded from Cabinet (right-click ▸ Download) and opened, it steps through the slides with the arrow keys.
+
+## Orrery
+- Live system numbers: sign in as demo / demo, open the App Cabinet, type Orrery and press Enter; Overview shows the server's uptime, Node version, platform, CPUs and load, memory, accounts, sessions, who is online (Demo) and your storage used of 1 GB, and "Updated HH:MM:SS" moves on every 5 seconds.
+- Paused: in Orrery's Overview switch Paused on; the line reads "Paused. The numbers below are from HH:MM:SS" and "Up for" stops changing; switch it off and the numbers refresh at once.
+- History charts: in Orrery click History; four charts (server memory, Studiolo process memory, load average and people online) show one sample every 10 seconds over at most the last 30 minutes, each with its start and end time.
+- Every window in every room: open Docket, click Workshop in the top bar and open Reckoner, click Study, open Orrery and click Windows; Docket (Study), Reckoner (Workshop) and Orrery ("This window") are listed.
+- Focus from Orrery: in Orrery's Windows tab click Focus on the Reckoner row; the desktop switches to Workshop with Reckoner in front.
+- Close from Orrery: open Docket, then in Orrery's Windows tab click Close on the Docket row; the Docket window closes and its row disappears.
+- Installed apps: in Orrery click Apps; every app is listed by category with its subtitle and the file types it opens, and Open on a row opens that app.
+- Sign out another session: sign in as demo / demo in a second browser, then in the first open Orrery, click Sessions (or Refresh), click Sign out on the other browser's row and confirm; it leaves the list, and reloading the second browser shows the sign-in page.
+- Orrery remembers its tab: open Orrery's Sessions tab and reload the page; Orrery comes back on Sessions.
+
+## Vademecum
+- A page for every app: sign in as demo / demo, open the App Cabinet, type Vademecum and press Enter, then click Docket under Work; the page says what Docket is for, how to start and what you can do, and lists its keyboard shortcuts.
+- Open an app from its page: on Vademecum's Docket page click "Open Docket"; Docket opens.
+- Getting started: in Vademecum click Getting started to read about rooms, windows, the shelf, the App Cabinet, the Desk, the Commonplace bar (Ctrl+K), notifications, the lock screen, and themes and walls; "Open Settings" under Themes and walls opens Settings.
+- All shortcuts in one table: in Vademecum click Keyboard shortcuts, type "undo" in "Filter by key, action or app", and only the undo shortcuts of each app stay; click an app name in the Where column to open its page.
+- Search the handbook: type "lock screen" in "Search the handbook"; the pages that mention it are listed with the words highlighted, Enter opens Getting started, and Escape clears the search.
+- Privacy: in Vademecum click Privacy to read what is kept where, then click "Open Orrery on Sessions" to see every browser signed in to your account.
+- Reopens on your page: open Tavola's page in Vademecum and reload the browser; Vademecum is back on Tavola.
+
+## Coffer
+- Create a vault: open Coffer from the App Cabinet, type a passphrase such as `lantern orchid mosaic 7 vapor` twice (the meter shows "Very strong") and press Enter; typing `password` instead is refused as too easy to guess.
+- Add a login: press New → Login, type a title, username, password and website, press Enter, and it appears in the list and under Logins.
+- Secure notes and cards: press New → Secure note or New → Card, fill it in and save; the card list row shows only the last four digits.
+- Reveal and copy: select a login, see the password as dots, press Reveal to see it, press Copy next to it and paste it somewhere; 30 seconds later, click anywhere and paste again, and nothing is pasted.
+- Lock and unlock: press Lock, type a wrong passphrase and see "That passphrase does not open this vault. Nothing was decrypted.", then type the right one and see your items.
+- Automatic lock: open Coffer, then lock the screen (Ctrl+Alt+L) and sign back in, or reload the page; Coffer asks for its passphrase again.
+- Password generator: press Generator, change the length or untick Symbols, switch to Passphrase for 4 to 6 words, press Copy and paste it.
+- Generate while editing: in a login's editor press Generate… then Use password, and the password field is filled.
+- Delete with Undo: select an item, press Delete, then press Undo in the message, and it is back.
+- Favourites, categories and search: press the star on an item to move it to the top and into Favourites; click Cards to see only cards; type part of a note in Search to find it.
+- Change passphrase: Vault → Change passphrase…, type the current passphrase and the new one twice, press Enter, reload, and only the new one opens the vault with every item.
+- Encrypted backup: Vault → Export encrypted backup… and Save put a `.coffer` file in Documents; delete an item, then Vault → Import backup…, choose the file, and the item comes back.
+- Private by design: sign in as another person and open Coffer; they see "Create your vault", not yours.
