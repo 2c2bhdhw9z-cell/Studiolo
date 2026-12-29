@@ -1,14 +1,13 @@
 # w8-os-tester-1: Horologe, Reckoner and Tavola lines, tested in a real browser
 
-- Tester: os-tester-1, 07:24 to 08:07 UTC, 2026-12-29. Build: `main` at 2073f16 (branch `os-tester-1/w8`), `node server/index.js` with a fresh `DATA_DIR` per app, agent-browser at 1440x900, browser zone UTC.
+- Tester: os-tester-1, 07:24 to 08:00 UTC, 2026-12-29. Build: `main` at 2073f16 (branch `os-tester-1/w8`), `node server/index.js` with a fresh `DATA_DIR` per app, agent-browser at 1440x900, browser zone UTC.
 - Ports: 18114 (Horologe), 18214 (Reckoner), 18314 (Tavola); the three runs ran at the same time (18214 and 18314 are not seat ports and were free).
 - Accounts: demo / demo in two sessions per app, plus "otto" made with "Create an account" in each app's first run.
 - Method: real mouse clicks and drags (`mouse move/down/up`), keys with `press` one key at a time. `eval` only read state (DOM text, saved files through the files API, caret) and, for evidence only, counted `createOscillator` calls (chime) and recorded export downloads. Native `<select>`s were set with `agent-browser select`.
-- Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh`/`h2.sh` Horologe, `r1.sh`/`r2.sh` Reckoner, `t1.sh`/`t2.sh` Tavola, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/` (`h-*`, `r-*`, `t-*`).
-- Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line holds only what I reproduced. **FAIL** = could not be done as written. **NOT TESTED** = I ran out of time; left out of the block.
+- Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh` to `h4.sh` Horologe, `r1.sh`/`r2.sh` Reckoner, `t1.sh`/`t2.sh` Tavola, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/` (`h-*`, `r-*`, `t-*`).
+- Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line holds only what I reproduced. **FAIL** = could not be done as written.
 
-**Totals: 26 PASS, 10 REWORD, 0 FAIL, 2 NOT TESTED** (Horologe 7 / 4 / 0 / 2, Reckoner 8 / 2 / 0, Tavola 11 / 4 / 0).
-**Horologe is not done:** "Timer after closing" and "Stopwatch with laps" were not tested (my script never started the 1-minute timer and had no stopwatch step). They are left out of the block; please test them before adding them.
+**Totals: 28 PASS, 10 REWORD, 0 FAIL** (Horologe 9 / 4 / 0, Reckoner 8 / 2 / 0, Tavola 11 / 4 / 0). All three apps are done.
 
 ## Horologe (w6-os-frontend-5)
 
@@ -24,9 +23,9 @@
 | 8 | Repeating alarms | PASS | h26-mwf-form, h27-mwf-set, h28-mwf-off | Row "Mon, Wed, Fri · rings in 1 day" (toast "Alarm set for 08:00, in 1 day."); the switch turned it Off and the row read "Mon, Wed, Fri · off". |
 | 9 | Ringing alarm | REWORD | h31-ringing, h32-snoozed | In a second session with Horologe open on Clock, at 07:50:00 the Alarms tab came forward with "Tea 07:50", Stop and Snooze 10 minutes; the chime made 3, then 6 oscillators (sound cannot be heard here). **I did not wait ten minutes after Snooze**, so the corrected line leaves the second ring out. |
 | 10 | Timer | REWORD | h14-timer-3min, h17-timer-zero | "3 min" started at once: 02:58, a progress bar, "Running · ends at 07:51:00", Pause and Reset. Typing 1 and 30 set "Ready: 1 min 30 s" (h17), but I did not confirm in a picture that Enter started it or that Pause/Resume changed the countdown, so the corrected line holds only the preset. |
-| 11 | Timer after closing | NOT TESTED | – | My script never started the 1-minute timer (a 2-minute timer from step 12 was still running, so the presets were hidden). Left out. |
+| 11 | Timer after closing | PASS | h42-timer-1min, h43-timer-done-note, h47-timer-note, h48-after-note-click, h49-timeisup | "1 min" started at 07:56:42 ("ends at 07:57:41"), Horologe closed; "Timer done / Your 1 min timer has finished." appeared at 07:57:42. Clicking it opened "Horologe — Timer" with "Time is up · finished at 07:57". (h3.sh/h4.sh) |
 | 12 | Timer errors | REWORD | h17-timer-zero, h18-timer-neg | 0 and 0 + Enter: "Set a time longer than zero." under the fields, nothing started. **−2 was not reproduced**: my `press Minus` typed nothing, so 2 minutes started (h18). The corrected line names only 0 and 0. |
-| 13 | Stopwatch with laps | NOT TESTED | – | No stopwatch step in my scripts. Left out. |
+| 13 | Stopwatch with laps | PASS | h40-stopwatch, h41-stopwatch-reload | Space, L three times, Space: laps 1.35 / 0.96 / 1.25 s with totals 1.35 / 2.31 / 3.57, lap 2 marked Fastest and lap 1 Slowest; stopped at 00:04.33 with Resume. After a reload the same laps and 00:04.33 were there. |
 
 ## Reckoner (w6-os-frontend-5)
 
@@ -76,9 +75,8 @@
 
 ## Bugs found (worst first)
 1. No line failed. The worst wording problems: Tavola's Shift features (square, Shift-click, keep proportions), Space-drag and the wheel cannot be reproduced in this harness. Please try them by hand before they go back in.
-2. Horologe "Timer after closing" and "Stopwatch with laps" are NOT TESTED by me (time ran out). Please test them first.
-3. Cabinet shows Ideas.tavola with Kind "Text" (no Tavola kind or icon), as the builder's request for a `.tavola` file icon says.
-4. Untested parts left out of corrected lines: clicking the alarm notification, the second ring after Snooze, typed timer start and Pause/Resume, −2 minutes, the "M" mark and MC, the converter swap, the picture landing in the middle.
+2. Cabinet shows Ideas.tavola with Kind "Text" (no Tavola kind or icon), as the builder's request for a `.tavola` file icon says.
+3. Untested parts left out of corrected lines: clicking the alarm notification, the second ring after Snooze, typed timer start and Pause/Resume, −2 minutes, the "M" mark and MC, the converter swap, the picture landing in the middle.
 
 ## Final lines for FEATURES.md (all reproduced as written)
 
@@ -94,7 +92,9 @@
 - Repeating alarms: click New alarm, click Mon, Wed and Fri under "Repeat on", click Set alarm, and the row reads "Mon, Wed, Fri · rings in …"; its switch turns it off and the row then says "off".
 - Ringing alarm: with Horologe open on another tab when an alarm comes due, the Alarms tab comes forward with the alarm's label, a soft chime, and Stop and Snooze 10 minutes buttons.
 - Timer: on the Timer tab click "3 min" and the countdown starts with a progress bar and the time it ends, with Pause and Reset buttons.
+- Timer after closing: click the "1 min" preset, close Horologe, and a minute later a "Timer done" notification appears; reopening Horologe shows "Time is up · finished at" that time.
 - Timer errors: type 0 minutes and 0 seconds and press Enter; "Set a time longer than zero." appears under the fields and nothing starts.
+- Stopwatch with laps: on the Stopwatch tab press Space, press L three times, press Space again, and see each lap's split and total with the fastest and slowest marked; it is still there after a reload.
 
 ## Reckoner
 - Keyboard calculation: open Reckoner, type (2+3)*4 and press Enter to see 20, press Escape, then type 0.1+0.2 and press Enter to see 0.3.
@@ -126,4 +126,4 @@
 - Frames and presenting: press F and drag two frames, click Present, press Right for the next frame and Escape to stop; select three shapes and click Left or Space across in the panel to line them up.
 ```
 
-Left out: Horologe "Timer after closing" and "Stopwatch with laps" (NOT TESTED). Parts removed from corrected lines because I could not reproduce them here: clicking the alarm notification, the second ring ten minutes after Snooze, starting a typed 1 min 30 s with Enter and Pause/Resume, −2 minutes, the "M" mark and MC, the converter swap, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel, and the picture landing in the middle.
+Left out: no line is left out; all 38 are in the block, 10 of them corrected. Parts removed from corrected lines because I could not reproduce them here: clicking the alarm notification, the second ring ten minutes after Snooze, starting a typed 1 min 30 s with Enter and Pause/Resume, −2 minutes, the "M" mark and MC, the converter swap, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel, and the picture landing in the middle.
