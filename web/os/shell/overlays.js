@@ -34,10 +34,19 @@ export function ContextMenu() {
   const ref = useRef();
   const [pos, setPos] = useState(null);
   useLayoutEffect(() => {
-    if (!m || !ref.current) return setPos(null);
-    const r = ref.current.getBoundingClientRect();
-    setPos({ x: Math.max(4, Math.min(m.x, window.innerWidth - r.width - 4)), y: Math.max(4, Math.min(m.y, window.innerHeight - r.height - 4)) });
-    ref.current.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+    if (!m) return setPos(null);
+    const place = () => {
+      const el = ref.current;
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      setPos({ x: Math.max(4, Math.min(m.x, window.innerWidth - r.width - 4)), y: Math.max(4, Math.min(m.y, window.innerHeight - r.height - 4)) });
+      el.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+      return true;
+    };
+    setPos(null);
+    if (place()) return undefined;
+    const id = requestAnimationFrame(place);
+    return () => cancelAnimationFrame(id);
   }, [m?.key]);
   useEffect(() => {
     if (!m) return undefined;
@@ -66,7 +75,11 @@ export function ContextMenu() {
       btns[(i - 1 + btns.length) % btns.length]?.focus();
     }
   }
-  return html`<div ref=${ref} class="st-menu" role="menu" style=${pos ? `left:${pos.x}px;top:${pos.y}px` : `left:${m.x}px;top:${m.y}px;visibility:hidden`} onKeyDown=${onKey} onContextMenu=${(e) => e.preventDefault()}>
+  // Until the menu is measured, place it from an estimate of its size (never hidden: a lost
+  // measurement must not leave an invisible menu that swallows nothing and shows nothing).
+  const estH = m.items.reduce((h, it) => h + (it.separator ? 9 : it.heading ? 24 : 30), 10);
+  const at = pos || { x: Math.max(4, Math.min(m.x, window.innerWidth - 230)), y: Math.max(4, Math.min(m.y, window.innerHeight - estH - 4)) };
+  return html`<div ref=${ref} class="st-shell-menu" role="menu" style=${`left:${at.x}px;top:${at.y}px`} onKeyDown=${onKey} onContextMenu=${(e) => e.preventDefault()}>
     ${m.items.map((it, i) =>
       it.separator
         ? html`<div key=${i} class="st-menu-sep" role="separator"></div>`

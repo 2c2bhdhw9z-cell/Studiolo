@@ -48,8 +48,17 @@ function rank(list, query, hayOf, labelOf = (x) => x.label) {
 
 function dueText(due, time) {
   if (!due) return '';
-  const [y, m, d] = due.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
+  const key = /^\d{4}-\d{2}-\d{2}$/.test(String(due)) ? String(due) : null;
+  let date;
+  if (key) {
+    const [yy, mm, dd] = key.split('-').map(Number);
+    date = new Date(yy, mm - 1, dd);
+  } else {
+    date = new Date(due);
+    if (Number.isNaN(date.getTime())) return '';
+    date.setHours(0, 0, 0, 0);
+  }
+  const y = date.getFullYear();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days = Math.round((date - today) / 86400000);
