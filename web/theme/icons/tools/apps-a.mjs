@@ -86,15 +86,16 @@ export const ICONS = {
 <path d="M30 26h17a6 6 0 0 1 6 6v8a6 6 0 0 1-5 5.9V52l-7-6H30a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z" fill="${C.parchment}"/>
 <path d="M30.5 33.5h16M30.5 39.5h10" stroke-width="2.5"/>`),
 
-  // Settings: an astrolabe, the instrument you adjust.
+  // Settings: an astrolabe, the instrument you adjust: brass limb, maple plate, offset ecliptic ring, the rule.
   settings: appIcon('Settings', TILE.system, `
-<circle cx="32" cy="15" r="3.5" fill="none" stroke="${C.brass}" stroke-width="2.5"/>
-<rect x="28" y="17.5" width="8" height="5" rx="1.5" fill="${C.brass}" stroke-width="2"/>
-<circle cx="32" cy="36" r="15.5" fill="${C.brass}"/>
-<circle cx="32" cy="36" r="11" fill="${C.maple}" stroke-width="2"/>
-<polygon points="${star(32, 36, 8.5, 3.6, 4)}" fill="${C.pear}" stroke-width="1.75"/>
-<path d="M19.5 48.5l25-25" stroke-width="3"/>
-<circle cx="32" cy="36" r="2" fill="${C.walnut}" stroke="none"/>`),
+<circle cx="32" cy="14.5" r="3.5" fill="none" stroke="${C.brass}" stroke-width="2.75"/>
+<rect x="28" y="17" width="8" height="5.5" rx="1.5" fill="${C.brass}" stroke-width="2"/>
+<circle cx="32" cy="36" r="16" fill="${C.brass}"/>
+<circle cx="32" cy="36" r="10.5" fill="${C.maple}" stroke-width="2"/>
+<path d="M32 20.5v3M32 48.5v3M16.5 36h3M44.5 36h3" stroke-width="2"/>
+<circle cx="34.5" cy="33.5" r="5.5" fill="none" stroke="${C.pear}" stroke-width="2.25"/>
+<path d="M21 47l22-22" stroke-width="3.5"/>
+<circle cx="32" cy="36" r="2.25" fill="${C.brass}" stroke-width="1.5"/>`),
 
   // Terminal: a slate in a maple frame with a chalk prompt.
   console: appIcon('Console', TILE.system, `
@@ -149,17 +150,17 @@ export const ICONS = {
 <circle cx="25" cy="28.5" r="6" fill="none" stroke-width="2.5"/>
 <path d="M34 34.5l6.5-12 6.5 12z" fill="none" stroke="${C.lapis}" stroke-width="2.5"/>`),
 
-  // Music studio: a monochord, one string over two bridges and a movable one.
+  // Music studio: a clavichord, the keyboard heir of the monochord: raised painted lid, rose, keys.
   monochord: appIcon('Monochord', TILE.create, `
-<g transform="rotate(-24 32 32)">
-<rect x="9" y="26" width="46" height="13.5" rx="2.5" fill="${C.maple}"/>
-<path d="M9.5 34.5h45" stroke="${C.pear}" stroke-width="2"/>
-<path d="M14 29.5h38" stroke-width="1.75"/>
-<path d="M14 33l2.5-3.5 2.5 3.5zM47 33l2.5-3.5 2.5 3.5z" fill="${C.pear}" stroke-width="1.5"/>
-<rect x="31" y="27.5" width="4" height="6" rx="1" fill="${C.brass}" stroke-width="1.5"/>
-<circle cx="24" cy="36" r="1.6" fill="${C.walnut}" stroke="none"/><circle cx="40" cy="36" r="1.6" fill="${C.walnut}" stroke="none"/>
-</g>
-<circle cx="52" cy="22.5" r="3" fill="${C.brass}" stroke-width="2"/>`),
+<path d="M13 23l4-11h30l4 11z" fill="${C.pear}"/>
+<path d="M20 20.5l2.5-5.5h19l2.5 5.5" fill="none" stroke="${C.maple}" stroke-width="1.75"/>
+<rect x="11" y="22.5" width="42" height="13" rx="1.5" fill="${C.maple}"/>
+<path d="M15 27h20M44 27h5" stroke-width="1.5"/>
+<circle cx="39.5" cy="29" r="3.25" fill="${C.walnut}" stroke="none"/>
+<rect x="11" y="35.5" width="42" height="11" fill="${C.parchment}"/>
+<path d="M17 35.5v11M23 35.5v11M29 35.5v11M35 35.5v11M41 35.5v11M47 35.5v11" stroke-width="1.25"/>
+<path d="M15.5 35.5h3v6h-3zM21.5 35.5h3v6h-3zM33.5 35.5h3v6h-3zM39.5 35.5h3v6h-3zM45.5 35.5h3v6h-3z" fill="${C.walnut}" stroke="none"/>
+<rect x="12.5" y="46.5" width="39" height="4.5" rx="1.5" fill="${C.pear}"/>`),
 
   // Music player: a lute.
   cantoria: appIcon('Cantoria', TILE.play, `
