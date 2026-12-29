@@ -572,19 +572,34 @@ export default function Commonplace({ win, os, args }) {
     // Rewrite [[links]] in other notes that pointed at the old name.
     const isOld = (t) => oldResolve(t)?.path === path;
     let fixed = 0;
+    const skipped = [];
     for (const n of before) {
-      if (n.path === path || !n.links.some(isOld)) continue;
+      if (n.path === path) continue;
+      const open = doc.current && doc.current.path === n.path ? doc.current : null;
+      if (open) {
+        // The note in the editor: change its text in place, so the autosave writes it with the typing.
+        const next = renameLinks(open.text, isOld, name);
+        if (next !== open.text) {
+          changed(next);
+          fixed++;
+        }
+        continue;
+      }
+      if (!n.links.some(isOld)) continue;
       const next = renameLinks(n.text, isOld, name);
       if (next === n.text) continue;
       try {
         await api.put(`/api/fs/write?path=${enc(n.path)}&ifMtime=${n.mtime}`, next, mut);
         fixed++;
       } catch {
-        /* changed elsewhere: leave it */
+        skipped.push(n.name);
       }
     }
     await refreshNow();
     if (fixed) toast(`Renamed. Updated links in ${fixed} ${fixed === 1 ? 'note' : 'notes'}.`, { kind: 'success' });
+    if (skipped.length) {
+      toast(`Links in ${skipped.map((x) => `“${x}”`).join(', ')} still use the old name, because ${skipped.length === 1 ? 'that note' : 'those notes'} changed meanwhile.`, { kind: 'warning', timeout: 0 });
+    }
     return true;
   }
 
@@ -707,8 +722,10 @@ export default function Commonplace({ win, os, args }) {
     }
     if (d && inside(d.path, path)) {
       d.path = to + d.path.slice(path.length);
-      setOpenPath(d.path);
-      remember(d.path);
+      if (doc.current === d) {
+        setOpenPath(d.path);
+        remember(d.path);
+      }
     }
     for (const k of [...cache.current.keys()]) if (inside(k, path)) cache.current.delete(k);
     movePins(path, to);
@@ -735,7 +752,10 @@ export default function Commonplace({ win, os, args }) {
       toast(`Could not delete the notebook: ${err.message}`, { kind: 'error' });
       return;
     }
+    const openPathBefore = wasOpen ? d.path : null;
+    const pinsInside = pinnedRef.current.filter((p) => inside(p, path));
     if (wasOpen) closeDoc();
+    if (pinsInside.length) setPins(pinnedRef.current.filter((p) => !inside(p, path)));
     if (view.kind === 'book' && inside(view.path, path)) setView({ kind: 'all' });
     await refreshNow();
     toast(`The notebook “${bookLabel(path)}” moved to the Trash.`, {
@@ -744,8 +764,13 @@ export default function Commonplace({ win, os, args }) {
         label: 'Undo',
         onClick: async () => {
           try {
-            await api.post('/api/fs/restore', { id: item.id }, mut);
+            const r = await api.post('/api/fs/restore', { id: item.id }, mut);
+            const back = (p) => r.path + p.slice(path.length);
+            if (pinsInside.length) setPins([...pinnedRef.current, ...pinsInside.map(back)]);
             await refreshNow();
+            setView({ kind: 'book', path: r.path });
+            if (openPathBefore) openNote(back(openPathBefore));
+            toast(`The notebook “${bookLabel(r.path)}” is back.`, { kind: 'success' });
           } catch (err) {
             toast(`Could not bring it back: ${err.message}`, { kind: 'error' });
           }
