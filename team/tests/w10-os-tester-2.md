@@ -12,6 +12,9 @@ FAIL (57, line 68): - Preview: in Pictures double-click "Lute.svg" to see it ins
 REWORD (115, line 134): - App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
   What happens: there is now a fifth shelf, Play (Scacchi), between Connect and System.
   Replace with: - App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, Play, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
+REWORD (140, line 159): - File dialogs: in Proscenio choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
+  What happens: Proscenio opened from the shelf or Ctrl+K now shows a start page (New deck, Open…, The art of the studiolo) with no Export button. After opening the deck, the rest works exactly as written.
+  Replace with: - File dialogs: in Proscenio click "The art of the studiolo", choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
 ```
 
 ## Results
@@ -99,3 +102,8 @@ REWORD (115, line 134): - App Cabinet: click the App Cabinet button at the right
 - 159 Paragraph styles and fonts: PASS (cursor inside "room", Mono and Larger wrap the whole word and typed "QQ" goes inside it; Heading 1 from the "Body" menu adds an outline entry).
 - 161 Links: PASS (two selected words, Ctrl+Shift+K, "metmuseum.org", Enter: link to https://metmuseum.org).
 - 164 Find and replace: PASS for the counts ("1 of 8", Match case "1 of 6"). Replace all not tried.
+
+### Desktop, last checks
+- 114 Sign out: PASS (sign-in page at once).
+- 137 Welcome on first sign-in: PASS (new account "tester2w10": Welcome opens by itself; closed, signed out and in again: no Welcome).
+- 140 File dialogs: REWORD. Proscenio now opens on a start page with no Export; after clicking "The art of the studiolo", Export ▸ HTML file…, New folder, Talks, Enter, talk, Enter saved /Documents/Talks/talk.html ("Exported to /Documents/Talks/talk.html."). The name field preselects the base name, so typing "talk" gives talk.html.
