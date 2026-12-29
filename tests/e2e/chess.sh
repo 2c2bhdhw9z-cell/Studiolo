@@ -91,9 +91,11 @@ case "$(js "$MOVES")" in *"hxg8=N"*) ok "promoted: $(js "$MOVES")" ;; *) bad "pr
 # 7. Export the game as PGN into /Documents, then open it from Cabinet.
 clickref 'button "Export PGN"'; sleep 1
 $AB press Enter >/dev/null; sleep 1.5
-PGN=$(js "fetch('/api/fs/list?path=/Documents').then(r=>r.json()).then(d=>d.entries.filter(e=>e.name.endsWith('.pgn')).map(e=>e.name).join(','))")
+PGN=$(js "fetch('/api/fs/list?path=/Documents').then(r=>r.json()).then(d=>d.entries.filter(e=>e.name.startsWith('Demo vs')&&e.name.endsWith('.pgn')).map(e=>e.name).join(','))")
 [ -n "$PGN" ] && ok "exported: /Documents/$PGN" || bad "no .pgn in /Documents"
 js "fetch('/api/fs/read?path='+encodeURIComponent('/Documents/$PGN')).then(r=>r.text())" | head -c 400; echo
+SEED=$(js "fetch('/api/fs/list?path=/Documents').then(r=>r.json()).then(d=>d.entries.some(e=>e.name==='Opera game (Morphy, 1858).pgn')?'y':'')")
+[ -n "$SEED" ] && ok "the sample Opera game is in /Documents" || bad "no sample PGN"
 clickref 'button "Cabinet"'; sleep 2
 R=$(refof "$PGN")
 [ -n "$R" ] || { clickref 'Documents'; sleep 1.5; R=$(refof "$PGN"); }
