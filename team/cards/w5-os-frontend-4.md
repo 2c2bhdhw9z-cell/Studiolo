@@ -45,6 +45,9 @@ Tested in a real browser on port 18109 at 1440x900, Lamplight and Day, with real
 - 16/17: Cabinet, Pictures, double-click Second.png. Easel opens it, and its pixels equal the saved file's: 0 of 960000 differ.
 - 20/21/22: Day theme. A Shift circle measured 193 x 193 px. Rotate gives 800 x 1200, and undo goes back to 1200 x 800.
 - 24: closing with unsaved changes asks "Close “Easel — Untitled”?".
+- 25/26: New image (Square 1080 × 1080, Transparent), then Resize to 540 × 540 with proportions kept, Flip horizontal, Crop to selection (184 × 143), Add layer and Merge down (one layer again), rename by double-click ("Sky"), and the layer opacity slider (5 key steps make 1 undo step). Export downloaded a 184 × 143 RGBA PNG.
+- 27: brush at 40 % opacity over a stroke that crosses itself. The crossing pixel (239,174,164) equals a single-pass pixel, so there are no dark blobs.
+- 28/29/30: File > Open… with unsaved changes asks "Discard" first. The open dialog starts in Pictures, and a double-click on Second.png opens it as "Easel — Second.png".
 - After a sign-out/sign-in the layout reopened an Easel window on "Market square.png" showing the saved picture.
 
 Proposed feature lines:
@@ -78,11 +81,11 @@ Proposed feature lines:
 
 ### Gaps
 - Wheel zoom: agent-browser's `mouse wheel` and `scroll` never reached the page in this harness. A dispatched WheelEvent on the canvas zooms (66 % to 89 %), and + / - / 0 / 1 were tested with real keys. Please try the real wheel by hand.
-- New image and Resize dialogs, Flip, Crop, Merge down, layer opacity, layer rename, Export, File > Open and pasting from the system clipboard are built but were not driven in the browser before the deadline. Rotate, the close prompt, save and reopen were.
+- Pasting a picture from the system clipboard was not driven in the browser.
 - No automated test file was added for Easel or for the Commonplace `emphasis()` helper; it sits inside the component, and the checks above were run by hand and with scripts in `/projects/sandbox/ops/os-frontend-4/w5/`.
 - Pictures bigger than 4096 px on a side are cut to 4096 when opened.
 - No sample pictures are seeded for Easel. The seeded Pictures are SVG, which Easel does not open.
 
 ### Requests
-- Tester: try the wheel zoom and the New image / Resize dialogs by hand.
+- Tester: try the wheel zoom by hand.
 - Shell: a test-only way to wait for the saved layout to finish restoring. When windows were closed too soon after sign-in, the restored layout brought them back, which made scripted runs flaky. The app was not at fault.
