@@ -396,17 +396,19 @@ function Workbook({ os, win, path }) {
     });
   }
   function focusGrid() {
-    requestAnimationFrame(() => {
+    setTimeout(() => requestAnimationFrame(() => {
       const a = document.activeElement;
       const root = scrollRef.current?.closest('.abacus');
       // Never pull focus out of a dialog, menu or another window.
       if (a && a !== document.body && root && !root.contains(a)) return;
       inputRef.current?.focus({ preventScroll: true });
-    });
+    }), 0);
   }
   useEffect(() => {
-    if (status === 'ready' && win.focused) focusGrid();
-  }, [status]);
+    if (status !== 'ready' || !win.focused) return;
+    const root = scrollRef.current?.closest('.abacus');
+    if (!root || !root.contains(document.activeElement)) focusGrid();
+  }, [status, win.focused]);
 
   function scrollIntoView(c, r) {
     const el = scrollRef.current;
@@ -485,6 +487,7 @@ function Workbook({ os, win, path }) {
     commit((w) => forRange(r, (c, row) => setCellRaw(w.sheets[si], c, row, '')));
   }
   function setStyle(key, value) {
+    focusGrid();
     const r = norm(sel);
     commit((w) =>
       forRange(r, (c, row) => {
@@ -629,6 +632,7 @@ function Workbook({ os, win, path }) {
 
   // ----- structure -----
   function shiftAxis(axis, at, count) {
+    focusGrid();
     commit((wbk) => {
       const sh = wbk.sheets[si];
       const key = axis === 'row' ? 'r' : 'c';
@@ -667,6 +671,7 @@ function Workbook({ os, win, path }) {
     });
   }
   function sort(desc) {
+    focusGrid();
     const r = norm(sel);
     if (r.r2 === r.r1) {
       toast('Select at least two rows to sort.');
@@ -804,6 +809,7 @@ function Workbook({ os, win, path }) {
 
   // ----- charts -----
   function insertChart(type) {
+    focusGrid();
     const r = norm(sel);
     if (r.r1 === r.r2 && r.c1 === r.c2) {
       toast('Select the numbers for the chart first, with their labels.');
