@@ -216,6 +216,9 @@ export default function Folio({ win, os, args }) {
     }
     if (d.paused || (d.error?.code === 'conflict' && !d.force)) return Promise.resolve();
     d.running = (async () => {
+      // Yield first: without it a save with nothing to do would finish (and clear d.running)
+      // before d.running is assigned, leaving a settled promise there that blocks every later save.
+      await null;
       try {
         do {
           d.again = false;
