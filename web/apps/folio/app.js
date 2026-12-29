@@ -942,28 +942,25 @@ export default function Folio({ win, os, args }) {
     if (blockOf(r.startContainer) !== blockOf(r.endContainer)) return toast('Select words within one paragraph to comment on them.');
     const text = await prompt({ title: 'Add a comment', label: 'Comment', value: '', confirmLabel: 'Add comment', validate: (v) => (v.trim() ? null : 'Write the comment first.') });
     if (text == null) return refocus(r);
-    const span = document.createElement('span');
-    span.className = 'fo-comment';
-    span.dataset.comment = text.trim().slice(0, 2000);
-    span.dataset.who = os.user?.displayName || os.user?.username || '';
-    span.dataset.at = String(Date.now());
-    span.title = `${span.dataset.who ? span.dataset.who + ': ' : ''}${span.dataset.comment}`;
-    span.append(r.extractContents());
-    r.insertNode(span);
+    // Inserted with an editing command so Ctrl+Z takes it back; the zero-width space after it keeps
+    // the next typed words outside the comment (clean() drops it on save).
+    const who = os.user?.displayName || os.user?.username || '';
+    const note = text.trim().slice(0, 2000);
+    const box = document.createElement('div');
+    box.append(r.cloneContents());
+    ed.focus({ preventScroll: true });
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    document.execCommand('insertHTML', false, `<span class="fo-comment" data-comment="${esc(note)}" data-who="${esc(who)}" data-at="${Date.now()}" title="${esc((who ? who + ': ' : '') + note)}">${box.innerHTML}</span>\u200B`);
     afterEdit();
     refreshInfo();
     setPanel('comments');
-    // A zero-width space after the comment keeps the next typed words outside it (clean() drops it on save).
-    const gap = document.createTextNode('\u200B');
-    span.after(gap);
-    const after = document.createRange();
-    after.setStart(gap, 1);
-    after.collapse(true);
-    refocus(after);
+    refocus(caretRange());
   }
   function resolveComment(c) {
     if (!c.el.isConnected) return refreshInfo();
-    c.el.replaceWith(...c.el.childNodes);
+    c.el.replaceWith(...c.el.childNodes); // the browser's insertHTML would keep the mark, so unwrap directly
     afterEdit();
     refreshInfo();
   }
