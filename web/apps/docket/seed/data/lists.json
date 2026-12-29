@@ -1,0 +1,5 @@
+[
+  { "id": "personal", "name": "Personal", "color": "lapis", "order": 1 },
+  { "id": "studio", "name": "Studio", "color": "verdigris", "order": 2 },
+  { "id": "errands", "name": "Errands", "color": "ochre", "order": 3 }
+]
