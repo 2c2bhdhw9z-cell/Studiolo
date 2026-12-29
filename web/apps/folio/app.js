@@ -697,19 +697,23 @@ export default function Folio({ win, os, args }) {
     const el = caret && (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement);
     const block = el?.closest(BLOCKS);
     if (!caret || !block || block === ed || !ed.contains(block)) return cmd(name, value);
-    // Only the block's own text: a nested list inside a list item is left alone.
+    // Only the block's own text (a nested list inside a list item is left alone); a <br> counts as "\n".
     const own = () => {
-      const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest(BLOCKS) === block ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+        acceptNode: (n) => (n.nodeType === 3 || n.tagName === 'BR' ? NodeFilter.FILTER_ACCEPT : n.matches(BLOCKS) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP),
+      });
       const nodes = [];
       while (w.nextNode()) nodes.push(w.currentNode);
       return nodes;
     };
+    const lenOf = (n) => (n.nodeType === 3 ? n.data.length : 1);
+    const after = (n) => [n.parentNode, [...n.parentNode.childNodes].indexOf(n) + 1];
     let pos = 0;
     let text = '';
     for (const n of own()) {
       if (n === caret.startContainer) pos = text.length + caret.startOffset;
-      else if (caret.comparePoint(n, n.data.length) <= 0) pos = text.length + n.data.length;
-      text += n.data;
+      else if (caret.comparePoint(...(n.nodeType === 3 ? [n, n.data.length] : after(n))) <= 0) pos = text.length + lenOf(n);
+      text += n.nodeType === 3 ? n.data : '\n';
     }
     const isWord = (ch) => !!ch && /[\p{L}\p{M}\p{N}'’]/u.test(ch);
     let from = pos;
@@ -725,12 +729,15 @@ export default function Folio({ win, os, args }) {
       let seen = 0;
       let last = null;
       for (const n of own()) {
-        const len = n.data.length;
-        if (at < seen + len || (at === seen + len && !later && len)) return [n, at - seen];
+        const len = lenOf(n);
+        if (n.nodeType !== 3) {
+          if (at === seen) return [n.parentNode, after(n)[1] - 1];
+          if (at === seen + 1 && !later) return after(n);
+        } else if (at < seen + len || (at === seen + len && !later && len)) return [n, at - seen];
         seen += len;
         last = n;
       }
-      return last ? [last, last.data.length] : [block, block.childNodes.length];
+      return last ? (last.nodeType === 3 ? [last, last.data.length] : after(last)) : [block, block.childNodes.length];
     };
     const r = document.createRange();
     r.setStart(...point(from, true));
