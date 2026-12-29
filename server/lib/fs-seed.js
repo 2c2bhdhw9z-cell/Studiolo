@@ -46,7 +46,7 @@ const INTARSIA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height
     </pattern>
   </defs>
   <rect width="240" height="240" fill="url(#tile)"/>
-  <rect x="6" y="6" width="228" height="228" fill="none" stroke="#3f2616" stroke-width="4"/>
+  <rect x="4" y="4" width="232" height="232" fill="none" stroke="#3f2616" stroke-width="8"/>
   <rect x="13" y="13" width="214" height="214" fill="none" stroke="#ead9b6" stroke-width="2"/>
 </svg>
 `;
