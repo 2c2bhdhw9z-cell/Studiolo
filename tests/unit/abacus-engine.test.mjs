@@ -235,3 +235,12 @@ test('CSV and TSV round trip', () => {
   assert.deepEqual(parseDelimited('a\tb\n1\t2', '\t'), [['a', 'b'], ['1', '2']]);
   assert.deepEqual(parseDelimited('x,y\r\n1,2\r\n'), [['x', 'y'], ['1', '2']]);
 });
+
+test('long fill-down chains evaluate without overflowing', () => {
+  const cells = { A1: { v: '1' } };
+  for (let r = 2; r <= 5000; r++) cells['A' + r] = { v: `=A${r - 1}+1` };
+  const calc = computeWorkbook({ sheets: [{ name: 'S', cells }] });
+  assert.equal(calc.value(0, 'A5000'), 5000);
+  const calc2 = computeWorkbook({ sheets: [{ name: 'S', cells: { ...cells, B1: { v: '=SUM(A1:A5000)' } } }] });
+  assert.equal(calc2.value(0, 'B1'), (5000 * 5001) / 2);
+});

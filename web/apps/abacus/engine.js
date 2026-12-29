@@ -874,10 +874,34 @@ export function computeWorkbook(wb, { now = new Date() } = {}) {
       },
     };
   }
+  // Evaluating a sheet's formulas top to bottom first keeps recursion shallow for long
+  // fill-down chains (=A1+1, =A2+1, ...), so they never overflow the stack.
+  const warmed = new Set();
+  function warm(si) {
+    if (warmed.has(si) || !sheets[si]) return;
+    warmed.add(si);
+    const cells = sheets[si].cells || {};
+    const order = [];
+    for (const id of Object.keys(cells)) {
+      const raw = cells[id]?.v;
+      if (typeof raw !== 'string' || raw[0] !== '=') continue;
+      const p = parseCellId(id);
+      if (p) order.push(p);
+    }
+    order.sort((a, b) => a.r - b.r || a.c - b.c);
+    for (const p of order) {
+      try {
+        get(si, p.c, p.r);
+      } catch {
+        /* the cell keeps its error */
+      }
+    }
+  }
   return {
     value(si, id) {
       const p = parseCellId(id);
       if (!p || !sheets[si]) return null;
+      warm(si);
       try {
         return get(si, p.c, p.r);
       } catch (e) {
@@ -886,6 +910,7 @@ export function computeWorkbook(wb, { now = new Date() } = {}) {
       }
     },
     valueAt(si, c, r) {
+      warm(si);
       try {
         return get(si, c, r);
       } catch (e) {
