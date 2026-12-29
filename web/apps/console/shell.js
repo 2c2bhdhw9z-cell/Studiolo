@@ -1017,6 +1017,28 @@ def('apps', 'apps', 'List the apps; type an id to open one', async (args, io, c)
   return 0;
 });
 
+def('stat', 'stat path…', 'Show the details of a file or folder', async (args, io, c) => {
+  if (!args.length) throw new ShellError('stat: give a file or folder, like stat notes.md.');
+  const h12 = c.sys.clock24?.() === false;
+  const when = (ms) => new Date(ms).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: h12 });
+  for (const [k, n] of args.entries()) {
+    try {
+      const e = await c.sys.fs.stat(c.resolve(n));
+      if (k) io.out('\n');
+      io.out(`Name:     ${e.path === '/' ? '~' : e.name}\nPath:     ${e.path}\nKind:     ${e.type === 'dir' ? 'folder' : 'file' + (e.mime ? ' (' + e.mime + ')' : '')}\n`);
+      if (e.type !== 'dir') io.out(`Size:     ${formatSize(e.size)}${e.size >= 1024 ? ` (${e.size} bytes)` : ''}\n`);
+      if (e.mtime) io.out(`Modified: ${when(e.mtime)}\n`);
+      if (e.ctime) io.out(`Created:  ${when(e.ctime)}\n`);
+      if (e.starred) io.out('Starred:  yes\n');
+      if (e.tags && e.tags.length) io.out(`Tags:     ${e.tags.join(', ')}\n`);
+    } catch (err) {
+      io.err(`stat: ${why(err, n)}`);
+      io.code = 1;
+    }
+  }
+  return io.code;
+});
+
 def('exit', 'exit', 'Close this Console window', async (args, io, c) => { await c.sys.close?.(); return 0; });
 
 // ---------- running a line
@@ -1181,6 +1203,7 @@ export function currentWord(before) {
   let cmdPos = true;
   let inWord = false;
   let tilde = false;
+  let cmd = null;
   for (let i = 0; i < before.length; i++) {
     const ch = before[i];
     if (quote) {
@@ -1190,6 +1213,7 @@ export function currentWord(before) {
       continue;
     }
     if (ch === ' ' || ch === '\t') {
+      if (inWord && cmdPos) cmd = text;
       if (inWord) cmdPos = false;
       inWord = false;
       text = '';
@@ -1198,7 +1222,9 @@ export function currentWord(before) {
       continue;
     }
     if ('|;&<>'.includes(ch)) {
+      if (inWord && cmdPos) cmd = text;
       cmdPos = '|;&'.includes(ch);
+      if (cmdPos) cmd = null;
       inWord = false;
       text = '';
       tilde = false;
@@ -1210,7 +1236,7 @@ export function currentWord(before) {
     if (ch === '\\' && i + 1 < before.length) { text += before[++i]; continue; }
     text += ch;
   }
-  return { start, text, quote, cmdPos, tilde };
+  return { start, text, quote, cmdPos, tilde, cmd };
 }
 
 function quoteFor(s, quote, close) {
@@ -1234,8 +1260,10 @@ export async function complete(line, cursor, c) {
     const nl = line.slice(0, w.start) + word + after;
     return { line: nl, cursor: w.start + word.length, choices };
   };
-  if (w.cmdPos && !w.text.includes('/') && !w.quote && !w.tilde) {
-    const names = [...new Set([...commandNames(), ...(await c.apps()).map((a) => a.id)])].filter((n) => n.startsWith(w.text)).sort();
+  const words = w.cmd === 'theme' ? ['auto', 'day', 'lamplight'] : null;
+  if ((w.cmdPos || w.cmd === 'help' || words) && !w.text.includes('/') && !w.quote && !w.tilde) {
+    const pool = words || [...new Set([...commandNames(), ...(await c.apps()).map((a) => a.id)])];
+    const names = pool.filter((n) => n.startsWith(w.text)).sort();
     if (!names.length) return { line, cursor, choices: [] };
     if (names.length === 1) return put(names[0] + ' ');
     const pre = commonPrefix(names);

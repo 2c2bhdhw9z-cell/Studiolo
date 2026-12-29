@@ -407,3 +407,20 @@ test('review fixes: tail -n +N, cp/mv into a missing folder/, rm . and .., mkdir
   r = await s.run('mkdir -p Letters');
   assert.equal(r.blocks.length, 0);
 });
+
+test('stat, and Tab completes help and theme arguments', async () => {
+  const { out } = await sh('stat todo.txt Documents');
+  assert.match(out, /^Name: +todo\.txt$/m);
+  assert.match(out, /^Kind: +file \(text\/plain\)$/m);
+  assert.match(out, /^Size: +10 B$/m);
+  assert.match(out, /^Kind: +folder$/m);
+  const r = await sh('stat nope');
+  assert.match(r.err, /no file or folder called “nope”/);
+  const s = createShell(fakeSys(SAMPLE));
+  assert.equal((await s.complete('help gr', 7)).line, 'help grep ');
+  assert.equal((await s.complete('theme la', 8)).line, 'theme lamplight ');
+  assert.equal((await s.complete('ls | help tr', 12)).line, 'ls | help tree ');
+  assert.equal((await s.complete('cat Doc', 7)).line, 'cat Documents/');
+  assert.equal(currentWord('ls -l Doc').cmd, 'ls');
+});
+
