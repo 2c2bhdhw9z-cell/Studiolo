@@ -3,7 +3,7 @@
 `main` at 99d0158, `PORT=18115 ./start.sh` with a fresh `DATA_DIR`, Chrome 1440×900 through agent-browser, signed in as demo / demo. Real clicks and keys. Numbers are the order of `- ` lines in FEATURES.md (1 = line 6, 181 = line 206). Screenshots: `/projects/sandbox/ops/shots/os-tester-2-w10/`.
 
 ## Summary
-81 of my 181 lines tried, chosen for the areas later work touched (shell and command bar, Cabinet, file opening, search, Letters, Folio), plus a few from each other section. **1 FAIL, 2 REWORD, 78 PASS.** Lines not listed below were not tried.
+85 of my 181 lines tried, chosen for the areas later work touched (shell and command bar, Cabinet, file opening, search, Letters, Folio), plus a few from each other section. **1 FAIL, 2 REWORD, 82 PASS.** Lines not listed below were not tried.
 
 ## Lines that FAIL or need REWORD (exact current text)
 
@@ -85,13 +85,18 @@ REWORD (140, line 159): - File dialogs: in Proscenio choose Export ▸ HTML file
 - 80 Reply: PASS for the start ("Re: Welcome to your Studiolo", "On Tue, 29 Dec 2026, 08:49 UTC, Lorenzo Ghiberti wrote:" above the quote). The thread view after sending was not tried.
 - 57 Preview: **FAIL**. Double-click on Lute.svg in Pictures opens "Loggia — Lute.svg" in its own window (`c-preview.png`); Escape leaves Loggia open on its library. Nothing previews inside Cabinet. Reword above.
 - 58 Grid, sort and memory: PASS (Grid, Sort > Size puts Lute.svg first; after a reload Cabinet is back in Pictures, Grid, by size; `c-grid.png`).
-- 59 Properties: PASS for Properties (Name, Location, Size 729 B, Kind Picture, Created, Modified, Tags, Starred). The Preview pane was not tried.
+- 59 Properties and preview pane: PASS (Properties: Name, Location, Size 729 B, Kind Picture, Created, Modified, Tags, Starred; Preview in the toolbar keeps the text of Reading list.txt with Kind, Size, Modified, Where and Tags beside the list, `c-pane.png`).
+- 49 Copy, cut and paste: PASS for copy (Ctrl+C on Reading list.txt in Documents, open Desk, click the file area, Ctrl+V: /Desk/Reading list.txt). Ctrl+X not tried.
+- 51 Keyboard: PASS (Down moves the cursor, Ctrl+A selects all 3, Backspace goes up to Home). Shift+Down not tried.
+- 53 Tags, seen on screen: the blue Lapis dot and the star show next to Reading list.txt in `c-pane.png`.
 
 ### Desktop, more
 - 108 Your own rooms: PASS (+, "Bottega", Enter; double-click renames to "Bottega Due"; right-click: Rename room / Remove room / New room; Remove room removes it).
 - 109 Move to room: not finished (the title bar menu lists the rooms under Move to room; I did not see the window arrive).
 - 113 Lock screen: PASS (lock card with clock, still locked after a reload, "That password is not right. Try again.", demo unlocks the same desktop).
 - 129 Unpin from the shelf: PASS (Abacus leaves the shelf and is still gone after a reload).
+- 130 Pin to the shelf: PASS (Horologe, opened from Ctrl+K, right-click: Open a new window / Pin to shelf; it stays on the shelf after its window is closed).
+- 131 Move a pinned app: PASS (Docket, Move left: it swaps with Commonplace, and the order stays after a reload).
 - 135 Desk on the wall: PASS ("Drafts" made in Cabinet > Desk shows at the top left of the wall, also in Workshop).
 - 136 Desk from the keyboard: PASS (click Drafts, Down to Ideas.txt, Up to Drafts, Enter: "Cabinet — Drafts").
 - 139 Window switcher: PASS (Alt+` brings the back window to the front; Alt+Shift+` restores the order).
