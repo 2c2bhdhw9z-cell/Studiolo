@@ -59,7 +59,8 @@ class AppHost extends Component {
     if (phase === 'failed' || phase === 'crashed') {
       return html`<div class="st-app-error" role="alert">
         <h2>${phase === 'failed' ? `${app.name} could not start` : `${app.name} stopped working`}</h2>
-        <p>${error?.message || 'Something went wrong inside this app.'} The rest of your studiolo is fine.</p>
+        <p class="st-app-error-msg">${error?.message || 'Something went wrong inside this app.'}</p>
+        <p>The rest of your studiolo is fine. Close this window, or try again.</p>
         <div class="st-row">
           <button type="button" class="st-btn is-primary" onClick=${() => closeNow(handle.id)}>Close</button>
           <button type="button" class="st-btn" onClick=${() => this.retry()}>Try again</button>
