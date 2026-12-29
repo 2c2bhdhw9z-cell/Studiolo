@@ -18,7 +18,7 @@ kbd { font-family: var(--st-font-mono); font-size: var(--st-text-xs); padding: 1
 
 /* Buttons and inputs (until the UI kit lands) */
 .st-btn { font: inherit; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); cursor: pointer; padding: var(--st-space-1) var(--st-space-3); min-height: 30px; border-radius: var(--st-radius-s); border: 1px solid var(--st-line-strong); background: var(--st-surface-3); color: var(--st-ink); }
-.st-btn:hover:not(:disabled) { background: var(--st-surface-2); }
+.st-btn:hover:not(:disabled):not(.st-btn--primary):not(.st-btn--danger) { background: var(--st-surface-2); }
 .st-btn:disabled { opacity: .5; cursor: default; }
 .st-btn.is-primary { background: var(--st-accent); border-color: var(--st-accent); color: var(--st-accent-ink); }
 .st-btn.is-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--st-accent) 88%, var(--st-ink)); }
