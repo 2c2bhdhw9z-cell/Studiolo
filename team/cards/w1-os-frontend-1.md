@@ -62,7 +62,7 @@ Scripts: `/projects/sandbox/ops/osf1-test.sh` ... `osf1-test5.sh`. Screenshots i
 - The shell has its own minimal buttons, inputs, menu and toasts (`.st-*`), because `/ui/` was not in my worktree.
 
 ### Known problems
-- Two tabs of one account both save the layout; the last change wins and the other tab does not live-update its windows until reload.
+- Two tabs of one account: a tab adopts the layout saved elsewhere when it comes back into focus (not when it has an unsaved window or a save of its own pending; checked in `osf1-test7.sh`, shot 36). While both tabs are in use side by side, the last change wins.
 - Notifications were only tested without the notifications API (empty tray; os.notify falls back to a toast). In this worktree `GET /api/notifications` returns 404 once per sign-in (network log only, no page error) until that API is merged.
 - Other tabs learn about a lock when they regain focus, not instantly.
 
