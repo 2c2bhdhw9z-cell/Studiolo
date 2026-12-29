@@ -28,6 +28,19 @@
 | 230 | Shelf | PASS | Six covers, each with title and author (Dante Alighieri, Giorgio Vasari, William Shakespeare, Benvenuto Cellini, Niccolò Machiavelli, Aesop) and "Not started" (B04). |
 | 243 | Find in book | PASS | The Prince, Ctrl+F, "Savonarola": "1 of 3", Enter "2 of 3", Shift+Enter "1 of 3" (B05). |
 | 293 | Open a song file | PASS | Cabinet > Music, double-click "02 Gagliarda del Duca.wav": "Cantoria — Gagliarda del Duca", playing (3.2 s after 3 s). |
+| 182 | Search (Almanac) | PASS | "oratorio" listed "1 event matches “oratorio”: Wed, Jan 6 20:30 Lute concert, Oratorio di San Filippo"; clicking it opened Wednesday, January 6, 2027 (C01). |
+| 200 | Paint (Easel) | PASS (brush half) | B and a mouse drag painted a smooth blue stroke (E01). |
+| 213 | Save and reopen (Easel) | PASS | Ctrl+S, "Market square", Enter: title "Easel — Market square.png", "Saved". Cabinet > Pictures, right-click Market square.png > Open with > Easel opened "Easel — Market square.png" (E02). |
+| 268 | Sample board (Tavola) | PASS | "Plan for a studiolo" under Boards in Documents opened "Tavola — Plan for a studiolo.tavola" with the frames "1 · The room" and "2 · The order of work" (E03). |
+| 307 | Today's page (Diario) | PASS | Opened on Tuesday, December 29, 2026, prompt of the day above, privacy sentence at the bottom. |
+| 308 | Autosave (Diario) | PASS | Typed text: "Unsaved changes", then "Saved" within 2 s; text back after a reload. |
+| 309 | Mood (Diario) | PASS (no clear) | Good became checked and was still checked after a reload. |
+| 318 | Commonplace search (Diario) | PASS | Ctrl+K "lemon": "Tuesday, December 29, 2026 … quiet morning in the studiolo with the lemon tree" under DIARIO (D02). |
+| 320 | Contacts (Rubrica) | PASS | Isabella d'Este, Leonardo da Vinci, then Aldo Manuzio … Sofonisba Anguissola (8). |
+| 326 | Search (Rubrica) | PASS ("leo") | "leo" left only Leonardo da Vinci. |
+| 328 | Upcoming birthdays | PASS | "The next 60 days": Caterina Sforza Tomorrow, Isabella d'Este In 5 days, then Jan 17, Jan 31, Feb 15 (D03). |
+| 329 | People on this Studiolo | PASS (letter half) | Bianca Visconti, Demo (you), Lorenzo Ghiberti listed; "Write a letter" next to Lorenzo opened Letters with NEW LETTER To "Lorenzo Ghiberti @lorenzo" (D05). |
+| 349 | New deck (Proscenio) | PASS | New deck, "Talk", Enter: "Proscenio — Talk.deck". |
 | 346 | Open a PGN from Cabinet | PASS | Double-click "Opera game (Morphy, 1858).pgn": "Scacchi — Opera game (Morphy, 1858).pgn", replay of 1. e4 e5 2. Nf3 d6 ...; two Right presses marked e5 (B03). |
 | 230-244 | Lectern e2e (`tests/e2e/lectern.sh`) | PASS | Pages, Contents, highlight + note, bookmark, find, reopen on the same page, export to /Notes, second account sees nothing. |
 | 283-292 | Cantoria e2e (`tests/e2e/cantoria.sh`) | PASS | Library of four, play/seek, Space/Left/Right/Shift+Right/Shift+Left, shuffle, repeat cycle, queue, drag, playlist survives a reload. |
