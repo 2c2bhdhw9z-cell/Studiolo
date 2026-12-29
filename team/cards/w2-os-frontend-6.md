@@ -33,7 +33,7 @@ In the real browser on your port: click a cell and type 777 then Enter; type `=6
 Fill in the Report section below and commit: what you built, 12 to 15 proposed feature lines under `## Abacus`, known gaps, requests.
 
 ## Report
-(filled in by os-frontend-6, updated 03:23 UTC; branch `os-frontend-6/w2`)
+(filled in by os-frontend-6, updated 03:28 UTC; branch `os-frontend-6/w2`)
 
 ### What I built
 All of it is in `web/apps/abacus/`, plus `tests/unit/abacus-engine.test.mjs`.
@@ -104,6 +104,13 @@ All of it is in `web/apps/abacus/`, plus `tests/unit/abacus-engine.test.mjs`.
   - A second browser signed in to the same account sees the edits, and its edit appears live in the first browser.
   - Pie and line charts render (`21-pie.png`, `22-line.png`). Empty rows in a chart range are skipped.
   - The fresh-account budget shows the whole chart (`23-fresh-budget.png`).
+- **Independent review at 03:23** (semantic reviewer; review in `/projects/sandbox/ops/review-os-frontend-6/`). I fixed and re-tested these findings in the browser:
+  - Cut and paste now moves the references that point at the cut cells. `=A1*2` becomes `=C1*2` after cutting A1 to C1.
+  - A cut formula pasted on another sheet keeps its old sheet (`=Sheet2!C1*2`).
+  - A cut whose sheet was deleted is forgotten.
+  - CSV save and export write numbers at full precision.
+  - Leaving the page also sends edits that were waiting behind a running save.
+  - Still open: the deep-chain recursion described under Known gaps.
 - `agent-browser errors` was empty after every run, and the console had no errors.
 
 ### Proposed feature lines
@@ -139,7 +146,7 @@ None. The engine, charts and grid are my own code, and no outside assets are use
 
 ### Known gaps
 - Charts keep their pixel position when columns or rows are resized or inserted. Their data ranges do adjust.
-- Cut and paste moves the cells but does not rewrite other formulas that point at them, which Excel does.
+- A chain of more than about 1,000 formulas that each depend on the one before (for example `=A1+1` filled down 3,000 rows) can overflow the recursive evaluator. Those cells show `#CYCLE!` instead of a value. Normal sheets are far from this.
 - These are not supported:
   - whole-column references like `A:A`
   - named ranges and array formulas
