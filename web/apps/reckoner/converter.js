@@ -64,7 +64,7 @@ export default function ConverterPane({ os, addToTape }) {
       ${ok ? html`<span class="rk-conv-num">${fmt(result)}</span> <span class="rk-conv-unit">${label(b, cat)}</span>` : html`<span class="rk-conv-unit">Type a value to convert.</span>`}
     </div>
     <p class="rk-conv-factor">${factorLine}</p>
-    <${Button} size="s" icon="plus" disabled=${!ok} onClick=${() => addToTape(`${fmt(value)} ${short(a, cat)} → ${short(b, cat)}`, `${fmt(result)} ${short(b, cat)}`)}>Add to tape<//>
+    <${Button} size="s" icon="plus" disabled=${!ok} onClick=${() => addToTape(`${fmt(value)} ${short(a, cat)} to ${short(b, cat)}`, `${fmt(result)} ${short(b, cat)}`)}>Add to tape<//>
     ${cat === 'renaissance' && html`<div class="rk-conv-notes">
       <h3>The Renaissance corner</h3>
       <ul>${c.units.filter((u) => u.note).map((u) => html`<li key=${u.id}><strong>${u.name}</strong>: ${u.note}</li>`)}</ul>
