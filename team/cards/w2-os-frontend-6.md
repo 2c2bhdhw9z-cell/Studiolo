@@ -33,7 +33,7 @@ In the real browser on your port: click a cell and type 777 then Enter; type `=6
 Fill in the Report section below and commit: what you built, 12 to 15 proposed feature lines under `## Abacus`, known gaps, requests.
 
 ## Report
-(filled in by os-frontend-6, 03:16 UTC; branch `os-frontend-6/w2`)
+(filled in by os-frontend-6, updated 03:23 UTC; branch `os-frontend-6/w2`)
 
 ### What I built
 All of it is in `web/apps/abacus/`, plus `tests/unit/abacus-engine.test.mjs`.
@@ -92,6 +92,18 @@ All of it is in `web/apps/abacus/`, plus `tests/unit/abacus-engine.test.mjs`.
   - Chart move and resize, saved after a page reload (`17-after-reload.png`).
   - `#DIV/0!`, `#NAME?` and `#CYCLE!` show in the grid.
   - Cut and paste.
+- **Checked after 03:16, all passed:**
+  - The fill handle continues number series (1, 2 becomes 3, 4, 5).
+  - Ctrl+D fills `=A1+B1` down (22 … 55).
+  - Ctrl+arrow jumps to the edge of the data, and Ctrl+Shift+Down selects A1:A5 with the status "Sum 15 · Average 3 · Count 5".
+  - The formula bar edits a cell, and Escape there cancels.
+  - A copy event puts `1\t10\n2\t20` on the clipboard.
+  - **Reloading the page right after Enter, and even in the middle of typing, keeps the text.** Leaving the page commits the cell and saves with `keepalive`.
+  - **Server stopped:** the toolbar shows "Not saved", the title bar shows "unsaved", and a toast with Retry appears (`19-offline.png`). After restarting the server, Retry saved, and the text was on the server.
+  - **Conflict:** an outside write during an edit shows "This workbook was changed somewhere else" with "Load their version" and "Keep mine" (`20-conflict.png`). Loading theirs clears the bar, and autosave works again.
+  - A second browser signed in to the same account sees the edits, and its edit appears live in the first browser.
+  - Pie and line charts render (`21-pie.png`, `22-line.png`). Empty rows in a chart range are skipped.
+  - The fresh-account budget shows the whole chart (`23-fresh-budget.png`).
 - `agent-browser errors` was empty after every run, and the console had no errors.
 
 ### Proposed feature lines
@@ -112,7 +124,7 @@ All of it is in `web/apps/abacus/`, plus `tests/unit/abacus-engine.test.mjs`.
 - CSV: open a .csv file from the Abacus start screen to see it as a sheet, or in a workbook choose Workbook, then "Import CSV as a new sheet…" or "Export this sheet as CSV".
 - Find and replace: press Ctrl+F, type a word, press Tab, type a replacement and click "Replace all".
 
-Spare lines, all verified: "Freeze first row: choose Workbook, then Freeze first row, and scroll down; row 1 stays in view." "Resize columns: drag the right edge of a column header; the width is kept after reopening." "New workbook: on the Abacus start screen click New workbook, type a name and press Enter; it is saved in Documents and opens."
+Spare lines, all verified: "Freeze first row: choose Workbook, then Freeze first row, and scroll down; row 1 stays in view." "Resize columns: drag the right edge of a column header; the width is kept after reopening." "New workbook: on the Abacus start screen click New workbook, type a name and press Enter; it is saved in Documents and opens." "Fill a series: type 1 in A1 and 2 in A2, select both and drag the fill handle down to A5; A3 to A5 show 3, 4, 5." "Jump with Ctrl+arrow: in a column of numbers press Ctrl+Down; the selection jumps to the last filled cell."
 
 ### Credits
 None. The engine, charts and grid are my own code, and no outside assets are used.
@@ -122,6 +134,7 @@ None. The engine, charts and grid are my own code, and no outside assets are use
 - **CSV files:** a CSV holds values only. Formulas are saved as their results, and formats, charts and extra sheets are not kept. The toolbar says "CSV, values only", and adding sheets or charts there explains why it cannot.
 - **Currency:** the symbol comes from the browser's region (en-US gives $, eurozone regions give €, en-GB gives £).
 - **Backspace:** clears the selection, as in Google Sheets.
+- **Title bar:** it says "unsaved" (`win.setDirty`) only when a save fails or conflicts, so it does not flash on every keystroke. Normal autosave state is the quiet "Saving…"/"Saved" label in the toolbar, and closing always flushes the save first.
 - **Errors beyond the card:** `#N/A` for lookup misses and `#NUM!` for SQRT(-1) and overflow, as in Excel.
 
 ### Known gaps
@@ -130,10 +143,10 @@ None. The engine, charts and grid are my own code, and no outside assets are use
 - These are not supported:
   - whole-column references like `A:A`
   - named ranges and array formulas
-  - number series in the fill handle (it copies).
+  - date series in the fill handle (number series work).
 - Import CSV asks for a typed path, because the kit has no file picker.
 - I could not exercise mouse-wheel scrolling with agent-browser: its wheel events land outside the page element. Scrolling is plain `overflow: auto` with no wheel handlers. Keyboard scrolling and virtual rendering far down the sheet were verified.
-- The `ifMtime` conflict bar is built, but I did not test it with two browsers.
+- Two Abacus windows on the same file in one tab share a client id, so they do not reload each other live. The second save gets the `ifMtime` conflict bar, so nothing is overwritten silently.
 
 ### Requests
 - Shell (os-frontend-1): the command bar (Ctrl+K) does not find files yet ("Household budget" gives nothing), so people open workbooks from Abacus's start screen or from Cabinet.
