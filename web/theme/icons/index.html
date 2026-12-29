@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-accent="lapis">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studiolo icons</title>
+<link rel="icon" href="/theme/icons/studiolo.svg">
+<link rel="stylesheet" href="/theme/fonts.css">
+<link rel="stylesheet" href="/theme/tokens.css">
+<link rel="stylesheet" href="/theme/base.css">
+<style>
+  body { background: var(--st-wall); padding: var(--st-space-5); }
+  .bar { display: flex; flex-wrap: wrap; gap: var(--st-space-3); align-items: center; max-width: 1400px; margin: 0 auto var(--st-space-4); padding: var(--st-space-3) var(--st-space-4); background: var(--st-cornice); color: var(--st-cornice-ink); border-radius: var(--st-radius-m); }
+  .bar img { width: 24px; height: 24px; }
+  .bar h1 { margin: 0 auto 0 0; color: inherit; font-size: var(--st-text-l); font-variant-caps: all-small-caps; letter-spacing: 0.14em; }
+  .bar a { color: inherit; }
+  .bar nav { display: flex; flex-wrap: wrap; gap: var(--st-space-3); font-size: var(--st-text-s); }
+  .bar a[aria-current] { text-decoration: none; box-shadow: inset 0 -2px 0 var(--st-accent); }
+  .sheet { max-width: 1400px; margin: 0 auto var(--st-space-5); background: var(--st-surface); color: var(--st-ink); border-radius: var(--st-radius-m); box-shadow: var(--st-inlay-ring), var(--st-shadow-2); padding: var(--st-space-4) var(--st-space-5) var(--st-space-5); }
+  .sheet > h2 { font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); }
+  .sheet h3 { margin-top: var(--st-space-4); padding-bottom: var(--st-space-1); border-bottom: 3px double var(--st-line-strong); }
+  .sheet h3 small { font-family: var(--st-font-ui); font-weight: 400; color: var(--st-ink-3); font-size: var(--st-text-s); margin-left: var(--st-space-2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell, 150px), 1fr)); gap: var(--st-space-2); margin-top: var(--st-space-3); }
+  .cell { display: flex; flex-direction: column; gap: var(--st-space-1); padding: var(--st-space-2); border-radius: var(--st-radius-m); background: var(--st-surface-2); }
+  .sizes { display: flex; align-items: flex-end; gap: var(--st-space-2); min-height: 52px; }
+  .name { font-size: var(--st-text-xs); color: var(--st-ink-2); font-family: var(--st-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g { display: inline-block; flex: none; background: currentColor; -webkit-mask: var(--u) center / contain no-repeat; mask: var(--u) center / contain no-repeat; }
+  .accent .g { color: var(--st-accent); }
+  .shelf { display: flex; flex-wrap: wrap; gap: var(--st-space-2); align-items: center; margin-top: var(--st-space-3); padding: var(--st-space-2) var(--st-space-3); background: var(--st-cornice); border-radius: var(--st-radius-m); }
+  .shelf span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--st-radius-m); }
+  .loupe canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .empty { color: var(--st-ink-3); font-style: italic; }
+  .ui-row { display: flex; gap: var(--st-space-3); align-items: center; margin-top: var(--st-space-3); padding: var(--st-space-2) var(--st-space-3); border-radius: var(--st-radius-m); background: var(--st-accent); color: var(--st-accent-ink); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <img src="/theme/icons/studiolo.svg" alt="">
+  <h1>Studiolo icons</h1>
+  <nav id="nav" aria-label="Views"></nav>
+</header>
+<main id="main"></main>
+<script type="module">
+  // Gallery of every Studiolo icon, read from apps/index.json, ui/index.json and files/index.json.
+  // Options: ?theme=day|lamplight, ?set=apps|ui|files, ?names=a,b, ?loupe=16|20|24 (draws each icon at that
+  // pixel size and magnifies it 4x without smoothing, to check what small sizes really look like), ?accent=murex.
+  const q = new URLSearchParams(location.search);
+  const SIZES = [16, 20, 24, 48];
+  const loupe = Number(q.get('loupe')) || 0;
+  const only = q.get('names') ? q.get('names').split(',').map((s) => s.trim()).filter(Boolean) : null;
+  const themes = q.get('theme') ? [q.get('theme')] : ['day', 'lamplight'];
+  const sets = q.get('set') ? [q.get('set')] : ['apps', 'files', 'ui'];
+  if (q.get('accent')) document.documentElement.dataset.accent = q.get('accent');
+  const SET = {
+    apps: { title: 'App icons', note: 'apps/<id>.svg, shown as <img>, 64-unit grid', url: (n) => `apps/${n}.svg`, mask: false },
+    files: { title: 'File types', note: 'files/<kind>.svg, shown as <img>, 48-unit grid', url: (n) => `files/${n}.svg`, mask: false },
+    ui: { title: 'Interface glyphs', note: 'ui/<name>.svg, CSS masks in currentColor, 24-unit grid', url: (n) => `ui/${n}.svg`, mask: true },
+  };
+
+  const nav = document.getElementById('nav');
+  const link = (label, params) => {
+    const p = new URLSearchParams(params);
+    const a = document.createElement('a');
+    a.href = '?' + p.toString();
+    a.textContent = label;
+    if (p.toString() === q.toString()) a.setAttribute('aria-current', 'page');
+    nav.append(a);
+  };
+  link('Everything', {});
+  link('Apps', { set: 'apps' }); link('Files', { set: 'files' }); link('Glyphs', { set: 'ui' });
+  link('Loupe 16 px', { loupe: '16' }); link('Loupe 20 px', { loupe: '20' });
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'style') e.style.cssText = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v);
+    }
+    e.append(...kids);
+    return e;
+  };
+
+  const cache = new Map();
+  const load = (url) => {
+    if (!cache.has(url)) cache.set(url, new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; }));
+    return cache.get(url);
+  };
+
+  // Draws the icon at `px` real pixels (no device-pixel scaling) and shows it 4x bigger without smoothing.
+  function loupeCanvas(set, name, px, colour) {
+    const c = el('canvas', { width: px, height: px, style: `width:${px * 4}px;height:${px * 4}px` });
+    load(SET[set].url(name)).then((img) => {
+      if (!img) return;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, px, px);
+      if (SET[set].mask) { g.globalCompositeOperation = 'source-in'; g.fillStyle = colour; g.fillRect(0, 0, px, px); }
+    });
+    return c;
+  }
+
+  function icon(set, name, px) {
+    if (SET[set].mask) return el('i', { class: 'g', style: `--u:url(${SET[set].url(name)});width:${px}px;height:${px}px`, title: `${name} ${px}px` });
+    return el('img', { src: SET[set].url(name), width: px, height: px, alt: '', title: `${name} ${px}px` });
+  }
+
+  async function names(set) {
+    try {
+      const r = await fetch(`${set}/index.json`, { cache: 'no-store' });
+      if (!r.ok) return [];
+      const list = await r.json();
+      return only ? list.filter((n) => only.includes(n)) : list;
+    } catch { return []; }
+  }
+
+  const main = document.getElementById('main');
+  for (const theme of themes) {
+    const sheet = el('section', { class: 'sheet' + (loupe ? ' loupe' : ''), 'data-theme': theme, 'aria-label': theme });
+    sheet.append(el('h2', {}, theme === 'day' ? 'Day' : 'Lamplight', loupe ? ` · loupe ${loupe} px` : ''));
+    main.append(sheet);
+    const ink = getComputedStyle(sheet).getPropertyValue('--st-ink').trim() || '#000';
+    for (const set of sets) {
+      const list = await names(set);
+      sheet.append(el('h3', {}, SET[set].title, el('small', {}, `${list.length} · ${SET[set].note}`)));
+      if (!list.length) { sheet.append(el('p', { class: 'empty' }, 'None drawn yet.')); continue; }
+      const grid = el('div', { class: 'grid', style: loupe ? `--cell:${loupe * 4 + 24}px` : (set === 'ui' ? '--cell:132px' : '--cell:150px') });
+      for (const n of list) {
+        const sizes = el('div', { class: 'sizes' });
+        if (loupe) sizes.append(loupeCanvas(set, n, loupe, ink));
+        else for (const px of SIZES) sizes.append(icon(set, n, px));
+        grid.append(el('div', { class: 'cell' }, sizes, el('span', { class: 'name' }, n)));
+      }
+      sheet.append(grid);
+      if (set === 'apps' && !loupe) {
+        // The shelf (26 px) and the command bar (20 px) put app icons on the dark cornice colour.
+        const shelf = el('div', { class: 'shelf', 'aria-label': 'On the shelf' });
+        for (const n of list) shelf.append(el('span', {}, icon(set, n, 26)));
+        const small = el('div', { class: 'shelf', 'aria-label': 'In the command bar' });
+        for (const n of list) small.append(icon(set, n, 20));
+        sheet.append(shelf, small);
+      }
+      if (set === 'ui' && !loupe) {
+        // Glyphs on an accent fill (selected list rows, primary buttons).
+        const row = el('div', { class: 'ui-row', 'aria-label': 'On the accent' });
+        for (const n of list) row.append(icon(set, n, 20));
+        sheet.append(row);
+      }
+    }
+  }
+</script>
+</body>
+</html>
