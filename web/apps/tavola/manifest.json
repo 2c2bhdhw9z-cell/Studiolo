@@ -1,0 +1,14 @@
+{
+  "id": "tavola",
+  "name": "Tavola",
+  "subtitle": "Whiteboard",
+  "icon": "/theme/icons/apps/tavola.svg",
+  "entry": "/apps/tavola/app.js",
+  "css": "/apps/tavola/app.css",
+  "fileTypes": [".tavola"],
+  "size": { "w": 1200, "h": 760 },
+  "minSize": { "w": 640, "h": 420 },
+  "single": false,
+  "category": "create",
+  "order": 62
+}
