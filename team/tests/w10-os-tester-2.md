@@ -2,6 +2,9 @@
 
 `main` at 99d0158, `PORT=18115 ./start.sh` with a fresh `DATA_DIR`, Chrome 1440×900 through agent-browser, signed in as demo / demo. Real clicks and keys. Numbers are the order of `- ` lines in FEATURES.md (1 = line 6, 181 = line 206). Screenshots: `/projects/sandbox/ops/shots/os-tester-2-w10/`.
 
+## Summary
+81 of my 181 lines tried, chosen for the areas later work touched (shell and command bar, Cabinet, file opening, search, Letters, Folio), plus a few from each other section. **1 FAIL, 2 REWORD, 78 PASS.** Lines not listed below were not tried.
+
 ## Lines that FAIL or need REWORD (exact current text)
 
 ```
@@ -12,6 +15,7 @@ FAIL (57, line 68): - Preview: in Pictures double-click "Lute.svg" to see it ins
 REWORD (115, line 134): - App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
   What happens: there is now a fifth shelf, Play (Scacchi), between Connect and System.
   Replace with: - App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, Play, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
+
 REWORD (140, line 159): - File dialogs: in Proscenio choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
   What happens: Proscenio opened from the shelf or Ctrl+K now shows a start page (New deck, Open…, The art of the studiolo) with no Export button. After opening the deck, the rest works exactly as written.
   Replace with: - File dialogs: in Proscenio click "The art of the studiolo", choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
@@ -107,3 +111,28 @@ REWORD (140, line 159): - File dialogs: in Proscenio choose Export ▸ HTML file
 - 114 Sign out: PASS (sign-in page at once).
 - 137 Welcome on first sign-in: PASS (new account "tester2w10": Welcome opens by itself; closed, signed out and in again: no Welcome).
 - 140 File dialogs: REWORD. Proscenio now opens on a start page with no Export; after clicking "The art of the studiolo", Export ▸ HTML file…, New folder, Talks, Enter, talk, Enter saved /Documents/Talks/talk.html ("Exported to /Documents/Talks/talk.html."). The name field preselects the base name, so typing "talk" gives talk.html.
+
+### Other sections (spot checks)
+- 16 Docket, Quick add in plain words: PASS (chips Pay rent, Due Tomorrow, At 09:00, Priority High, Tag #home, List Personal; Enter saves it to Personal, due 2026-12-30 09:00, and clears the box).
+- 60 Commonplace, Autosave: PASS (New note, "Market day", Enter, a sentence, "Saved", more words, reload: /Notes/Market day.md has every word).
+- 83 Letters, Search: PASS (/ and "palace": "Search results", 1 letter; Escape clears the box).
+- 84 Letters, Archive: PASS for E ("Archived. Undo"; Archive lists the letter). Move to Inbox and Trash not tried.
+- 89 Salon, Rooms and direct messages: PASS (General with its last message; Bianca Visconti's direct message with unread count 1).
+- 142 Settings, Accent: PASS in this tab (`--st-accent` becomes #a8361f). Second browser not tried.
+- 152 Settings, Storage: PASS ("15 MB used of 1 GB", Free 1009 MB, In the Trash 0 B, Open Cabinet).
+- 153 Settings, About: PASS for version 0.1.0 and "Server running for 31 s"; I did not scroll to the credits.
+- 156 Folio, Never loses a word: PASS (three sentences, "Saved" after the first two, window closed at once after the third: all three are in the saved file).
+- 157 Folio, New from a template: PASS (Letter, "New document" name prompt, Enter: Letter.folio with Demo, December 29, 2026, "Dear …"; listed in Documents).
+- 170 Almanac, Calendar views: PASS for A (Agenda "Tue, Dec 29 – Fri, Feb 26") and still Agenda after a reload. M, W, D, Y not tried.
+
+### Not a FEATURES line, but seen
+- Letters: in a new letter, after "bia" + Enter made the Bianca chip, pressing Tab did not move to Subject; the next typed text became a To chip and lost its first letter ("Test w10" became "est w10"). Clicking Subject works, so line 76 passes. Not isolated further.
+
+## Paste-ready Cabinet lines (both PASS as written below)
+
+```
+## Cabinet
+- File kinds: open Documents in Cabinet; Plan for a studiolo.tavola shows Kind "Tavola board", The art of the studiolo.deck "Proscenio deck", La Monocorda.mono "Monochord song" and Opera game (Morphy, 1858).pgn "Chess game (PGN)", the first three with their own file icons.
+- Open in Console: in Cabinet right-click the Pictures folder in Home and choose Open in Console; Console opens with the title "Console — ~/Pictures" and pwd prints /Pictures.
+```
+The second line is narrowed from the proposal to what I clicked myself: the sidebar place menu does list Open in Console, but I did not try it from there or from empty space.
