@@ -1,0 +1,14 @@
+{
+  "id": "lectern",
+  "name": "Lectern",
+  "subtitle": "Reader",
+  "icon": "/theme/icons/apps/lectern.svg",
+  "entry": "/apps/lectern/app.js",
+  "css": "/apps/lectern/app.css",
+  "fileTypes": [".txt", ".md"],
+  "size": { "w": 1120, "h": 720 },
+  "minSize": { "w": 560, "h": 380 },
+  "single": false,
+  "category": "work",
+  "order": 35
+}
