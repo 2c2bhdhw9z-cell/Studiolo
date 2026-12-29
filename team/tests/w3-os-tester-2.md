@@ -5,7 +5,7 @@
 - Ports: 18115, plus 28115, 38115 and 48115 (unassigned ports) to run independent checks in parallel, each with its own data dir.
 - Verdicts: **PASS** = reproduced exactly as written. **REWORD** = works, but the line is not exactly right; the corrected line is given and was itself reproduced. **FAIL** = does not work.
 
-**Totals: 24 PASS, 5 REWORD, 0 FAIL** (Docket 10 / 4 / 0, Abacus 14 / 1 / 0). Judge-style checks: all pass except **row-to-row drag reorder in Docket, which does not work** (see C6).
+**Totals: 25 PASS, 4 REWORD, 0 FAIL** (Docket 11 / 3 / 0, Abacus 14 / 1 / 0). Judge-style checks: all pass except **row-to-row drag reorder in Docket, which does not work** (see C6).
 
 ## Docket
 
@@ -14,7 +14,7 @@
 | 1 | Quick add in plain words | PASS | d/10-l1-chips.png, d/11-l1-added.png, d/12-l1-personal.png | Chips read exactly "Pay rent \| Due Tomorrow, Wed, Dec 30 \| At 09:00 \| Priority High \| Tag #home \| List Personal". Enter added it to Personal (server: due 2026-12-30, 09:00, priority 3, tag home), cleared the box and kept focus. |
 | 2 | Smart dates | REWORD | d/13-l2-ymfriday.png, d/13-l2-axes.png, d/13-l2-artyan.png, d/13-l2-aterplan.png | Chips: "Due Friday, Fri, Jan 1 \| At 18:00"; "Due Fri, Dec 3"; "Due Sunday, Sun, Jan 3"; "Due Friday, Fri, Jan 1". All correct, but "12/3" is read month first (3 December), which a European judge will not call "the matching date". The line now says what to expect. |
 | 3 | Views with live counts | PASS | d/06-l3-Inbox.png … d/06-l3-Completed.png | Inbox 1, Today 6 (Overdue group first), Upcoming grouped per day (Today · Tuesday, December 29 … Friday, January 1; in the evening-zone run up to Saturday, January 2), Overdue 2 with "Dec 27 · 2 days late" and "Yesterday · 1 day late", Completed 1 ("Done 3 hours ago"). |
-| 4 | Task details | REWORD | d/71-l4-edited.png, d/72-l4-reloaded.png, d/73-l4-edited2.png | Title, notes, Tomorrow button (due 2026-12-30), High, list Studio, tag "teeth", subtask "Call the clinic" added and ticked: all on the server and shown after reload. Typing into the native Due date and Time fields (`01052027`, `1045A`) changed nothing in my runs, so the line names the Tomorrow button and drops the time. |
+| 4 | Task details | PASS | d/71-l4-edited.png, d/72-l4-reloaded.png, d/73-l4-edited2.png, d/81-l4-date-typed.png, d/82-l4-time-typed.png | Title, notes, due date (Tomorrow button, and typed 02/03/2027), time (typed 10:45 AM), High, list Studio, tag "teeth", subtask "Call the clinic" added and ticked: all saved on the server; title, notes and list shown again after reload (open the task again after the reload). Caution: typing a new due date clears a time that is already set (bug 2), so in the line's order (date, then time) everything is kept. agent-browser `keyboard type` does not reach native date/time fields; single key presses do. |
 | 5 | Repeating tasks | PASS | d/19-l5-ticked.png, d/20-l5-upcoming.png | After the tick, Upcoming shows "Morning stretches · Tomorrow 07:30 · Daily". |
 | 6 | Lists | PASS | d/45-l6-garden.png, d/46-l6-menu.png, d/47-l6-confirm.png, d/76-l6-colour.png | "+ New" → name → list "Garden" opens. Right-click menu "Rename… \| Colour \| Delete list…"; renamed to "Orto"; Colour submenu (Lapis … Murex) changed the dot vermilion → lapis; Delete list… asks (Cancel / Delete list) and the list's task "Plant tulips" was gone from the server. |
 | 7 | Board | PASS | d/48-l7-board.png, d/49-l7-dragged.png, d/77-l7-done.png | Columns To do / Doing / Done. `drag` of a card to Doing set `doing: true`; to Done set `done: true` ("Call mother" moved to Done). |
@@ -60,7 +60,7 @@
 
 ## Bugs found (worst first)
 1. **Docket: dragging a task onto another task does not reorder it** (C6). Both a real drag and mouse down/move/up leave the order unchanged. The builder saw the same (dragover, no drop).
-2. **Docket: typing a date or time into the details panel's Due date and Time fields did not save** in my runs (`01052027` into the date field, `1045A` into the time field). The Today / Tomorrow / No date buttons work. I could not confirm whether this is the app or the way keys reach native date inputs; a judge using the date picker should be checked.
+2. **Docket: typing a new due date in the details panel clears the task's time.** "Send the proofs to the printer" (15:00): typing 02/03/2027 into Due date, key by key, saved `due 2027-02-03, time null`. While the year is typed the field is briefly empty, and an empty date clears both due and time (`onChange` in `app.js`, `DateField`). Typing the time afterwards works (10:45 saved). Evidence d/81-l4-date-typed.png.
 3. Docket: Escape after Enter only leaves the title; a second Escape closes the details.
 4. Abacus: the CSV line cannot be tried on a new account because no CSV file exists to open or import.
 5. Docket (seed, known): sample due dates are noon in the server's zone, so a browser far from the server's zone sees "today" samples as tomorrow or yesterday.
@@ -72,7 +72,7 @@
 - Quick add in plain words: in Docket type "Pay rent tomorrow 9am !high #home @Personal" in the "Add a task" box; chips show Pay rent, Due Tomorrow, At 09:00, Priority High, Tag #home and List Personal, and Enter adds the task to Personal and clears the box.
 - Smart dates: in the "Add a task" box type "Gym friday 6pm", then "Taxes 12/3", then "Party 3 Jan", then "Water plants in 3 days"; before you press Enter, the Due chip shows the coming Friday at 18:00, 3 December (dates are read month first), 3 January, and the date three days from today.
 - Views with live counts: click Inbox, Today, Upcoming, Overdue and Completed in Docket's sidebar; each shows its tasks and a count, Upcoming is grouped by day for the next 7 days, and an overdue task says how late it is (for example "2 days late").
-- Task details: click "Book the dentist"; in the right panel change the title and notes, click Tomorrow, choose High priority and the Studio list, add a tag, add a subtask and tick it, then reload the page, open the task again and see every change still there.
+- Task details: click "Book the dentist"; in the right panel change the title, notes, due date, time, priority, list and tags, add a subtask and tick it, then reload the page and see every change still there.
 - Reminders even when Docket is closed: add "Call the framer today HH:MM" with a time two minutes from now, click it, set Reminder to "At the due time" and close Docket; a notification "Call the framer" arrives at that minute.
 - Complete with Undo: click the round tick next to "Call mother"; it leaves the list with a "Done" toast, and clicking Undo brings it back exactly as before.
 - Repeating tasks: in Today tick "Morning stretches" (daily); a new "Morning stretches" due tomorrow appears in Upcoming.

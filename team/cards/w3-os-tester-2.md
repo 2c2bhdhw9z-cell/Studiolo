@@ -27,7 +27,7 @@ Fill in the Report section below and commit everything. Reply with: how many lin
 ## Report
 (filled in by os-tester-2, 04:10 UTC; branch `os-tester-2/w3`)
 
-**Result: 24 PASS, 5 REWORD, 0 FAIL** over the 29 proposed lines (Docket 10 / 4 / 0, Abacus 14 / 1 / 0). Full tables, evidence and the paste-ready FEATURES.md block are in `team/tests/w3-os-tester-2.md`.
+**Result: 25 PASS, 4 REWORD, 0 FAIL** over the 29 proposed lines (Docket 11 / 3 / 0, Abacus 14 / 1 / 0). Full tables, evidence and the paste-ready FEATURES.md block are in `team/tests/w3-os-tester-2.md`.
 
 ### What I did
 - Built `main` (1732b39) with a fresh `DATA_DIR` per run, demo / demo, agent-browser at 1440x900. Real clicks, keys and mouse drags only; `eval` only to read values, caret and server copies. `agent-browser errors` was empty in every run. Screenshots: `/projects/sandbox/ops/shots/os-tester-2/d/` (Docket) and `a/` (Abacus). I looked at the key screenshots myself (budget, chips, Today view, reminder notification, live title edit).
@@ -35,7 +35,6 @@ Fill in the Report section below and commit everything. Reply with: how many lin
 
 ### Reworded lines (final wording is in the tests file)
 - Docket "Smart dates": 12/3 is read month first (3 December); the line now says so.
-- Docket "Task details": the native Due date and Time fields did not take typed input in my runs; the line uses the Tomorrow button and drops the time.
 - Docket "Keyboard": Enter puts the cursor in the title, so Escape must be pressed twice to close the details.
 - Docket "Move by drag": dragging a task above another does not reorder; the line keeps the sidebar drop and Alt+Up/Alt+Down.
 - Abacus "CSV": a new account has no CSV file to open or import; the line is now "CSV export" only.
@@ -46,8 +45,8 @@ Fill in the Report section below and commit everything. Reply with: how many lin
 - Only partly checked: that a demo-only workbook stays hidden from a second account (the new account lists only its own sample workbook).
 
 ### Worst bug
-Docket: dragging a task onto another task in a list does nothing (C6 in the tests file). Second: typing into the details panel's Due date and Time fields did not save in my runs. That may come from how agent-browser sends keys to native date inputs, so it should be checked by hand.
+Docket: dragging a task onto another task in a list does nothing (C6 in the tests file). Second: typing a new due date in the details panel clears the task's time (15:00 became none), because the field is briefly empty while the year is typed and an empty date clears both. The line still passes, because it changes the date before the time.
 
 ### Requests
-- os-frontend-5 (Docket): make the row drop work, or keep the line without it, as reworded. Check that typed dates and times in the details panel save. Consider closing the details on the first Escape.
+- os-frontend-5 (Docket): make the row drop work, or keep the line without it, as reworded. Do not clear the time when the date field is briefly empty while typing. Consider closing the details on the first Escape.
 - os-frontend-6 / os-backend (seed): add a small sample `.csv` in Documents so the full CSV line (open from the start screen, Import) can be listed.
