@@ -49,7 +49,7 @@ kbd { font-family: var(--st-font-mono); font-size: var(--st-text-xs); padding: 1
 .st-search-trigger { font: inherit; display: flex; align-items: center; gap: var(--st-space-2); color: inherit; background: color-mix(in srgb, var(--st-cornice-ink) 9%, transparent); border: 1px solid color-mix(in srgb, var(--st-cornice-ink) 20%, transparent); border-radius: var(--st-radius-s); padding: 2px var(--st-space-2); cursor: pointer; }
 .st-search-trigger kbd { background: none; color: inherit; opacity: .75; border-color: color-mix(in srgb, var(--st-cornice-ink) 30%, transparent); }
 .st-search-trigger:hover { background: color-mix(in srgb, var(--st-cornice-ink) 16%, transparent); }
-.st-badge { position: absolute; top: -2px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--st-accent); color: var(--st-accent-ink); font-size: 10px; line-height: 16px; font-weight: 700; }
+.st-badge { position: absolute; top: -2px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--st-accent); color: var(--st-accent-ink); line-height: 16px; font-weight: 700; font-size: var(--st-text-xs); }
 .st-bell-wrap, .st-clock-wrap { position: relative; }
 .st-clock { font: inherit; font-variant-numeric: tabular-nums; background: none; border: 0; color: inherit; cursor: pointer; padding: 3px var(--st-space-2); border-radius: var(--st-radius-s); }
 .st-clock:hover { background: color-mix(in srgb, var(--st-cornice-ink) 14%, transparent); }
@@ -177,17 +177,17 @@ kbd { font-family: var(--st-font-mono); font-size: var(--st-text-xs); padding: 1
 .st-toast-main { flex: 1; display: grid; gap: 2px; text-align: left; padding: var(--st-space-3); font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .st-toast-title { font-weight: 600; }
 .st-toast-body { color: var(--st-ink-2); font-size: var(--st-text-s); }
-.st-toast-x { border: 0; background: none; color: var(--st-ink-3); font-size: 18px; padding: var(--st-space-2) var(--st-space-3); cursor: pointer; }
+.st-toast-x { border: 0; background: none; color: var(--st-ink-3); font-size: var(--st-text-l); padding: var(--st-space-2) var(--st-space-3); cursor: pointer; }
 
 /* Lock card */
 .st-lock { position: fixed; inset: 0; display: grid; place-items: center; align-content: center; gap: var(--st-space-6); background-color: var(--st-wall);
   background-image: linear-gradient(45deg, color-mix(in srgb, var(--st-ink) 7%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--st-ink) 7%, transparent) 75%);
   background-size: 56px 56px; }
 .st-lock-time { text-align: center; color: var(--st-ink); }
-.st-lock-clock { font-family: var(--st-font-display); font-size: calc(96px * var(--st-text-scale, 1)); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px color-mix(in srgb, var(--st-surface) 60%, transparent); }
+.st-lock-clock { font-family: var(--st-font-display); font-size: calc(var(--st-text-xl) * 4 * var(--st-text-scale, 1)); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px color-mix(in srgb, var(--st-surface) 60%, transparent); }
 .st-lock-date { font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); color: var(--st-ink-2); margin-top: var(--st-space-2); }
 .st-lock-card { width: 320px; display: grid; gap: var(--st-space-3); justify-items: stretch; text-align: center; padding: var(--st-space-5); background: var(--st-surface); border: 1px solid var(--st-line-strong); border-radius: var(--st-radius-l); box-shadow: var(--st-shadow-3); }
-.st-avatar { justify-self: center; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--st-accent); color: var(--st-accent-ink); font-family: var(--st-font-display); font-size: 30px; box-shadow: 0 0 0 3px var(--st-surface), 0 0 0 4px var(--st-line-strong); }
+.st-avatar { justify-self: center; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--st-accent); color: var(--st-accent-ink); font-family: var(--st-font-display); font-size: calc(var(--st-text-xl) * 1.25); box-shadow: 0 0 0 3px var(--st-surface), 0 0 0 4px var(--st-line-strong); }
 .st-lock-name { font-family: var(--st-font-display); font-size: calc(var(--st-text-xl) * var(--st-text-scale, 1)); }
 .st-lock-sub { margin: 0; color: var(--st-ink-3); font-size: var(--st-text-s); }
 
