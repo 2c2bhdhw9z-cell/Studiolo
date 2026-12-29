@@ -1,0 +1,14 @@
+{
+  "id": "almanac",
+  "name": "Almanac",
+  "subtitle": "Calendar",
+  "icon": "/theme/icons/apps/almanac.svg",
+  "entry": "/apps/almanac/app.js",
+  "css": "/apps/almanac/app.css",
+  "fileTypes": [],
+  "size": { "w": 1100, "h": 680 },
+  "minSize": { "w": 640, "h": 420 },
+  "single": true,
+  "category": "work",
+  "order": 25
+}

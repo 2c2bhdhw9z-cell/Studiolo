@@ -1,0 +1,5 @@
+[
+  { "id": "personal", "name": "Personal", "color": "lapis", "visible": true, "order": 1 },
+  { "id": "studio", "name": "Studio", "color": "verdigris", "visible": true, "order": 2 },
+  { "id": "feasts", "name": "Feast days", "color": "vermilion", "visible": true, "order": 3 }
+]
