@@ -358,7 +358,7 @@ export default function Cantoria({ win, os, args }) {
     const a = audioRef.current;
     if (!a.getAttribute('src')) return;
     ensureGraph();
-    try { await graph.current?.ctx.resume(); } catch { /* the browser may refuse without a click */ }
+    graph.current?.ctx.resume().catch(() => { /* the browser may refuse without a click */ });
     try { await a.play(); } catch (err) {
       if (err.name === 'NotAllowedError') setPlaying(false);
       else if (err.name !== 'AbortError') toast(`Could not play “${info(qRef.current.items[qRef.current.index] || '').title}”.`, { kind: 'error' });
@@ -594,9 +594,10 @@ export default function Cantoria({ win, os, args }) {
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
       const t = e.target;
-      const inside = t === document.body || (rootRef.current && rootRef.current.contains(t));
+      const root = rootRef.current;
+      const inside = !!root && (t === document.body || root.contains(t) || (t.contains && t.contains(root)));
       if (!inside) return;
-      if (t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role=menu], [role=dialog]')) return;
+      if (t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role=menu], [role=alertdialog]')) return;
       if (e.key === ' ' && !e.shiftKey) {
         if (t.closest && t.closest('button, a')) return;
         e.preventDefault(); e.stopPropagation(); fns.current.toggle();
@@ -814,13 +815,13 @@ export default function Cantoria({ win, os, args }) {
           '-',
           { label: 'Ascending', checked: sort.dir > 0, onClick: () => setSort((s) => ({ ...s, dir: 1 })) },
           { label: 'Descending', checked: sort.dir < 0, onClick: () => setSort((s) => ({ ...s, dir: -1 })) },
-        ]}>Sort: ${SORTS.find((s) => s.key === sort.key).label}<//>
+        ]}>${SORTS.find((s) => s.key === sort.key).label}<//>
         <span class="cant-grow"></span>
         ${selPaths.length ? html`
-          <span class="cant-dim cant-selcount">${selPaths.length} selected</span>
+          <span class="cant-dim cant-selcount" title=${`${selPaths.length} selected`}>${selPaths.length}</span>
           <${Button} size="s" onClick=${() => enqueue(songs.filter((s) => selPaths.includes(s.path)).map((s) => s.path), true)}>Play next<//>
           <${Button} size="s" onClick=${() => enqueue(songs.filter((s) => selPaths.includes(s.path)).map((s) => s.path), false)}>Add to queue<//>
-          <${MenuButton} size="s" icon="playlist" label="Add to playlist" items=${() => playlistMenu(songs.filter((s) => selPaths.includes(s.path)).map((s) => s.path))}>Add to playlist<//>`
+          <${MenuButton} size="s" icon="playlist" label="Add to playlist" items=${() => playlistMenu(songs.filter((s) => selPaths.includes(s.path)).map((s) => s.path))}>Playlist<//>`
         : html`
           <${Button} size="s" variant="primary" icon="play" disabled=${!songs.length} onClick=${() => playList(songs.map((s) => s.path), 0)}>Play all<//>
           <${Button} size="s" icon="shuffle" disabled=${!songs.length} onClick=${() => { const ps = shuffled(songs.map((s) => s.path)); unshuffled.current = null; setShuffle(false); const nq = { items: ps, index: 0 }; qRef.current = nq; setQueue(nq); loadPath(ps[0], true); }}>Shuffle all<//>`}

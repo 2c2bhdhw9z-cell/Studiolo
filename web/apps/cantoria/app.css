@@ -22,9 +22,10 @@
 
 /* main */
 .cant-main { grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.cant-tools { display: flex; align-items: center; gap: var(--st-space-2); padding: var(--st-space-2) var(--st-space-3); border-bottom: 1px solid var(--st-line); flex-wrap: wrap; }
-.cant-filter { width: 220px; }
-.cant-selcount { font-size: var(--st-text-s); }
+.cant-tools { display: flex; align-items: center; gap: var(--st-space-2); padding: 0 var(--st-space-3); height: 46px; flex: none; border-bottom: 1px solid var(--st-line); flex-wrap: nowrap; overflow: hidden; }
+.cant-tools > * { flex: none; }
+.cant-tools > .cant-filter { flex: 0 1 220px; min-width: 110px; }
+.cant-selcount { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; padding: 0 6px; border-radius: 9px; background: var(--st-accent); color: var(--st-accent-ink); font-size: var(--st-text-xs); font-weight: 700; text-align: center; }
 .cant-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .cant-loading { display: flex; gap: var(--st-space-2); align-items: center; justify-content: center; flex: 1; color: var(--st-ink-2); }
 .cant-songs { display: flex; flex-direction: column; min-height: 0; flex: 1; }

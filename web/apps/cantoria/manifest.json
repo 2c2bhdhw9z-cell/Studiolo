@@ -6,7 +6,7 @@
   "entry": "/apps/cantoria/app.js",
   "css": "/apps/cantoria/app.css",
   "fileTypes": [".wav", ".mp3", ".ogg", ".m4a", ".flac"],
-  "size": { "w": 1080, "h": 660 },
+  "size": { "w": 1160, "h": 680 },
   "minSize": { "w": 620, "h": 420 },
   "single": true,
   "category": "create",
