@@ -209,6 +209,10 @@ function listMd(list, depth) {
   let i = Number(list.getAttribute('start')) || 1;
   const check = list.classList.contains('fo-check');
   for (const li of list.children) {
+    if (li.tagName === 'UL' || li.tagName === 'OL') {
+      lines.push(listMd(li, depth + 1));
+      continue;
+    }
     if (li.tagName !== 'LI') continue;
     const pad = '   '.repeat(depth);
     const mark = list.tagName === 'OL' ? `${i++}.` : check ? (li.dataset.checked === 'true' ? '- [x]' : '- [ ]') : '-';

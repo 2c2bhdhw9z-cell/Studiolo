@@ -1,7 +1,7 @@
 // Folio, the writer: rich documents (.folio JSON) on a paper page, saved as you type.
 import { html, useEffect, useState, useRef, useMemo } from '/os/lib.js';
 import { api, clientId } from '/os/api.js';
-import { Button, IconButton, MenuButton, Dialog, NumberField, TextField, Checkbox, prompt, confirm, toast, Spinner, formatRelative, formatDate, formatTime } from '/ui/index.js';
+import { Button, IconButton, MenuButton, Dialog, TextField, Checkbox, prompt, confirm, toast, Spinner, formatRelative, formatDate, formatTime } from '/ui/index.js';
 import { openFileDialog, saveFileDialog } from '/ui/files.js';
 import {
   clean, cleanForeign, esc, importToHtml, templateHtml, TEMPLATES, INK, MARK, FACES, PIGMENTS,
@@ -631,10 +631,33 @@ export default function Folio({ win, os, args }) {
       s.addRange(r);
     }
   }
+  // Dialogs give focus back to the button that opened them; put it back in the page.
+  function refocus(range) {
+    setTimeout(() => {
+      ed.focus({ preventScroll: true });
+      const r = range || savedRange.current;
+      if (r && inEditor(r.startContainer)) {
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+      }
+    }, 60);
+  }
+  const caretRange = () => {
+    const s = getSelection();
+    return s.rangeCount && inEditor(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null;
+  };
   function cmd(name, value = null) {
     restoreSelection();
     document.execCommand('styleWithCSS', false, false);
     document.execCommand(name, false, value);
+    if (name === 'justifyLeft') {
+      // Left is the default: drop the inline style so lists and quotes stay clean.
+      for (const b of ed.querySelectorAll('[style*="text-align: left"]')) {
+        b.style.removeProperty('text-align');
+        if (!b.getAttribute('style')) b.removeAttribute('style');
+      }
+    }
     H.current.onSelection();
     afterEdit();
   }
@@ -732,6 +755,7 @@ export default function Folio({ win, os, args }) {
       else document.execCommand('insertHTML', false, `<a href="${esc(href)}">${esc(dlg.text.trim() || href)}</a>&nbsp;`);
     }
     afterEdit();
+    refocus(caretRange());
   }
   function removeLink() {
     setLinkDlg(null);
@@ -746,6 +770,7 @@ export default function Folio({ win, os, args }) {
     }
     document.execCommand('unlink');
     afterEdit();
+    refocus(caretRange());
   }
 
   // ---------- images ----------
@@ -757,6 +782,7 @@ export default function Folio({ win, os, args }) {
     restoreSelection();
     document.execCommand('insertHTML', false, `<img src="/api/fs/read?path=${enc(p)}" alt="${esc(baseName(p).replace(/\.[^.]+$/, ''))}" style="width: 50%;">`);
     afterEdit();
+    refocus(caretRange());
   }
   function placeImg() {
     if (!img || !img.isConnected || !pageEl.current) return setImgBox(null);
@@ -810,12 +836,21 @@ export default function Folio({ win, os, args }) {
   function insertTable(rows, cols) {
     setTableDlg(null);
     restoreSelection();
-    const r = Math.max(1, Math.min(40, rows || 3));
-    const c = Math.max(1, Math.min(12, cols || 3));
+    const r = Math.max(1, Math.min(40, parseInt(rows, 10) || 3));
+    const c = Math.max(1, Math.min(12, parseInt(cols, 10) || 3));
     const head = `<tr>${'<th><br></th>'.repeat(c)}</tr>`;
     const body = `<tr>${'<td><br></td>'.repeat(c)}</tr>`.repeat(Math.max(0, r - 1));
-    document.execCommand('insertHTML', false, `<table class="fo-table"><tbody>${head}${body}</tbody></table><p><br></p>`);
+    document.execCommand('insertHTML', false, `<table class="fo-table" data-new="1"><tbody>${head}${body}</tbody></table><p><br></p>`);
+    const t = ed.querySelector('table[data-new]');
+    let rg = null;
+    if (t) {
+      t.removeAttribute('data-new');
+      rg = document.createRange();
+      rg.selectNodeContents(t.querySelector('th,td'));
+      rg.collapse(true);
+    }
     afterEdit();
+    refocus(rg);
   }
   function tableOp(op) {
     restoreSelection();
@@ -1331,7 +1366,7 @@ export default function Folio({ win, os, args }) {
       <span class="fo-sep"></span>
       ${tb('link', fmt.link ? 'Edit link (Ctrl+K)' : 'Link (Ctrl+K)', openLink, fmt.link)}
       ${tb('image', 'Picture', insertImage)}
-      ${tb('table', 'Table', () => setTableDlg({ rows: 3, cols: 3 }))}
+      ${tb('table', 'Insert table', () => setTableDlg({ rows: 3, cols: 3 }))}
       ${tb('line', 'Horizontal line', () => cmd('insertHorizontalRule'))}
       <${MenuButton} label="Insert" items=${insertMenu} variant="quiet" size="s" align="start" class="fo-pick" />
       ${fmt.table && html`<${MenuButton} label="Table" items=${tableMenu} variant="quiet" size="s" align="start" class="fo-pick fo-pick-table" />`}
@@ -1424,9 +1459,9 @@ export default function Folio({ win, os, args }) {
       ${save.state === 'error' && html`<${Button} size="s" variant="quiet" onClick=${() => saveNow()}>Retry<//>`}
     </div>
 
-    <${Dialog} open=${!!linkDlg} title=${linkDlg?.editing ? 'Edit link' : 'Insert link'} onClose=${() => (setLinkDlg(null), restoreSelection())}
+    <${Dialog} open=${!!linkDlg} title=${linkDlg?.editing ? 'Edit link' : 'Insert link'} onClose=${() => (setLinkDlg(null), refocus())}
       footer=${html`${linkDlg?.editing && html`<${Button} variant="danger" onClick=${removeLink}>Remove link<//>`}
-        <${Button} onClick=${() => (setLinkDlg(null), restoreSelection())}>Cancel<//><${Button} variant="primary" onClick=${applyLink}>${linkDlg?.editing ? 'Save' : 'Insert'}<//>`}>
+        <${Button} onClick=${() => (setLinkDlg(null), refocus())}>Cancel<//><${Button} variant="primary" onClick=${applyLink}>${linkDlg?.editing ? 'Save' : 'Insert'}<//>`}>
       ${linkDlg &&
       html`<form class="fo-form" onSubmit=${(e) => (e.preventDefault(), applyLink())}>
         <${TextField} label="Web or email address" name="href" value=${linkDlg.href} onChange=${(v) => setLinkDlg({ ...linkDlg, href: v, error: '' })} error=${linkDlg.error} data-autofocus="" />
@@ -1435,12 +1470,12 @@ export default function Folio({ win, os, args }) {
       </form>`}
     <//>
 
-    <${Dialog} open=${!!tableDlg} title="Insert table" onClose=${() => (setTableDlg(null), restoreSelection())}
-      footer=${html`<${Button} onClick=${() => (setTableDlg(null), restoreSelection())}>Cancel<//><${Button} variant="primary" onClick=${() => insertTable(tableDlg.rows, tableDlg.cols)}>Insert<//>`}>
+    <${Dialog} open=${!!tableDlg} title="Insert table" onClose=${() => (setTableDlg(null), refocus())}
+      footer=${html`<${Button} onClick=${() => (setTableDlg(null), refocus())}>Cancel<//><${Button} variant="primary" onClick=${() => insertTable(tableDlg.rows, tableDlg.cols)}>Insert<//>`}>
       ${tableDlg &&
       html`<form class="fo-form fo-form-row" onSubmit=${(e) => (e.preventDefault(), insertTable(tableDlg.rows, tableDlg.cols))}>
-        <${NumberField} label="Rows" value=${tableDlg.rows} min=${1} max=${40} onChange=${(v) => setTableDlg({ ...tableDlg, rows: v })} data-autofocus="" />
-        <${NumberField} label="Columns" value=${tableDlg.cols} min=${1} max=${12} onChange=${(v) => setTableDlg({ ...tableDlg, cols: v })} />
+        <${TextField} label="Rows" type="number" name="rows" min="1" max="40" value=${String(tableDlg.rows)} onChange=${(v) => setTableDlg({ ...tableDlg, rows: v })} data-autofocus="" />
+        <${TextField} label="Columns" type="number" name="cols" min="1" max="12" value=${String(tableDlg.cols)} onChange=${(v) => setTableDlg({ ...tableDlg, cols: v })} />
         <button type="submit" hidden></button>
       </form>`}
     <//>
