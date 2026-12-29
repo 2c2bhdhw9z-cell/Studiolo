@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-accent="lapis">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studiolo UI kit</title>
+  <link rel="icon" href="/theme/icons/studiolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme/tokens.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "preact": "/vendor/preact.module.js",
+        "preact/hooks": "/vendor/hooks.module.js",
+        "htm": "/vendor/htm.module.js"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--st-surface-2); color: var(--st-ink); font: var(--st-text-m) var(--st-font-ui); }
+    .g-head { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--st-space-4); padding: var(--st-space-3) var(--st-space-5); background: var(--st-cornice); color: var(--st-cornice-ink); }
+    .g-head h1 { margin: 0; font: 600 var(--st-text-l) var(--st-font-display); letter-spacing: .04em; flex: 1; }
+    .g-main { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: var(--st-space-4); padding: var(--st-space-5); }
+    .g-card { background: var(--st-surface); border: 1px solid var(--st-line); border-radius: var(--st-radius-l); padding: var(--st-space-4) var(--st-space-5); box-shadow: var(--st-shadow-1); min-width: 0; }
+    .g-card--wide { grid-column: 1 / -1; }
+    .g-card h2 { margin: 0 0 var(--st-space-3); font: 600 var(--st-text-m) var(--st-font-display); color: var(--st-ink-2); letter-spacing: .05em; text-transform: uppercase; }
+    .g-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--st-space-2); margin-bottom: var(--st-space-3); }
+    .g-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--st-space-3); }
+    .g-out { margin-top: var(--st-space-2); font: var(--st-text-s) var(--st-font-mono); color: var(--st-ink-2); }
+    .g-ctx { display: grid; place-items: center; height: 110px; border: 1.5px dashed var(--st-line-strong); border-radius: var(--st-radius-m); color: var(--st-ink-3); user-select: none; }
+    .g-app { height: 300px; border: 1px solid var(--st-line); border-radius: var(--st-radius-m); overflow: hidden; display: flex; flex-direction: column; }
+    .g-app-body { flex: 1; min-height: 0; }
+    .g-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--st-space-2); }
+    .g-icons div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid var(--st-line); border-radius: var(--st-radius-s); font-size: var(--st-text-xs); color: var(--st-ink-2); }
+    .g-table { border-collapse: collapse; font-size: var(--st-text-s); }
+    .g-table td { padding: 3px 12px 3px 0; }
+    .g-table td:first-child { font-family: var(--st-font-mono); color: var(--st-ink-3); }
+  </style>
+</head>
+<body>
+  <div id="gallery"></div>
+  <script type="module" src="/ui/gallery.js"></script>
+</body>
+</html>
