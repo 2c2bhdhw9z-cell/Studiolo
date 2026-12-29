@@ -217,8 +217,15 @@
 .lec-flow:focus-visible { outline: none; }
 .lec-flow--pages { overflow: hidden; column-fill: auto; text-align: justify; }
 .lec-stage--scroll { padding-top: 0; }
-.lec-flow--scroll { overflow-y: auto; height: 100%; width: 100%; padding: 32px var(--st-space-6) 30vh; box-sizing: border-box; text-align: justify; }
-.lec-flow--scroll > * { max-width: var(--lec-measure); margin-left: auto; margin-right: auto; }
+.lec-flow--scroll {
+  overflow-y: auto;
+  height: 100%;
+  width: 100%;
+  /* the column is centred by its side padding, so the scroll bar stays at the window edge */
+  padding: 32px max(var(--st-space-6), calc((100% - var(--lec-measure)) / 2)) 30vh;
+  box-sizing: border-box;
+  text-align: justify;
+}
 .lec-flow p { margin: 0; text-indent: 1.4em; orphans: 2; widows: 2; }
 .lec-flow h1 + p, .lec-flow h2 + p, .lec-flow h3 + p, .lec-flow hr + p, .lec-flow blockquote + p, .lec-flow .lec-byline + p, .lec-flow p.lec-li { text-indent: 0; }
 .lec-flow h1, .lec-flow h2, .lec-flow h3 {

@@ -195,8 +195,8 @@ export function parseText(src, path) {
       // "CHAPTER I." then a short title line in its own paragraph.
       const nxt = paras[j + 1];
       const own = CHAPTER_RE.exec(first);
-      const bare = !own || !String(own[4] || '').trim();
-      const shortTitle = nxt && nxt.length === 1 && nxt[0].length <= 60 && (!/[.!?,;:]$/.test(nxt[0]) || nxt[0].split(/\s+/).length <= 5);
+      const bare = !!own && !String(own[4] || '').trim();
+      const shortTitle = nxt && nxt.length === 1 && nxt[0].length <= 60 && (!/[.!?,;:]$/.test(nxt[0]) || (/[!?]$/.test(nxt[0]) && nxt[0].split(/\s+/).length <= 6));
       if (p.length === 1 && bare && shortTitle && !CHAPTER_RE.test(nxt[0]) && /^[\p{Lu}"'“‘]/u.test(nxt[0])) {
         title = `${first.replace(/[.:]+$/, '')}. ${nxt[0]}`;
         j += 1;
