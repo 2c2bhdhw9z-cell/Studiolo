@@ -53,15 +53,15 @@ export const ICONS = {
 <rect x="20.5" y="11" width="4.5" height="10" rx="2.25" fill="${C.brass}" stroke-width="2"/>
 <rect x="39" y="11" width="4.5" height="10" rx="2.25" fill="${C.brass}" stroke-width="2"/>`),
 
-  // Spreadsheet: an abacus, maple frame, beads on three rods.
+  // Spreadsheet: an abacus, maple frame, big beads on three rods.
   abacus: appIcon('Abacus', TILE.work, `
 <rect x="11" y="13" width="42" height="38" rx="2.5" fill="${C.maple}"/>
-<rect x="16" y="18" width="32" height="28" fill="#5e4129"/>
-<path d="M16 25h32M16 32h32M16 39h32" stroke="${C.pear}" stroke-width="2"/>
+<rect x="15.5" y="17.5" width="33" height="29" fill="#5e4129"/>
+<path d="M15.5 24h33M15.5 32h33M15.5 40h33" stroke="${C.pear}" stroke-width="2"/>
 <g stroke-width="1.75">
-<rect x="17.5" y="21.5" width="5" height="7" rx="2.5" fill="${C.brass}"/><rect x="23" y="21.5" width="5" height="7" rx="2.5" fill="${C.brass}"/><rect x="41.5" y="21.5" width="5" height="7" rx="2.5" fill="${C.brass}"/>
-<rect x="17.5" y="28.5" width="5" height="7" rx="2.5" fill="${C.parchment}"/><rect x="36" y="28.5" width="5" height="7" rx="2.5" fill="${C.parchment}"/><rect x="41.5" y="28.5" width="5" height="7" rx="2.5" fill="${C.parchment}"/>
-<rect x="17.5" y="35.5" width="5" height="7" rx="2.5" fill="${C.brass}"/><rect x="23" y="35.5" width="5" height="7" rx="2.5" fill="${C.brass}"/><rect x="28.5" y="35.5" width="5" height="7" rx="2.5" fill="${C.brass}"/>
+<rect x="16.5" y="20.25" width="6.5" height="7.5" rx="3" fill="${C.brass}"/><rect x="23" y="20.25" width="6.5" height="7.5" rx="3" fill="${C.brass}"/><rect x="41" y="20.25" width="6.5" height="7.5" rx="3" fill="${C.brass}"/>
+<rect x="16.5" y="28.25" width="6.5" height="7.5" rx="3" fill="${C.parchment}"/><rect x="34.5" y="28.25" width="6.5" height="7.5" rx="3" fill="${C.parchment}"/><rect x="41" y="28.25" width="6.5" height="7.5" rx="3" fill="${C.parchment}"/>
+<rect x="16.5" y="36.25" width="6.5" height="7.5" rx="3" fill="${C.brass}"/><rect x="23" y="36.25" width="6.5" height="7.5" rx="3" fill="${C.brass}"/><rect x="29.5" y="36.25" width="6.5" height="7.5" rx="3" fill="${C.brass}"/>
 </g>`),
 
   // Documents: a folio leaf with a vermilion rubric initial.
@@ -204,14 +204,13 @@ export const ICONS = {
 <rect x="34" y="30" width="16" height="7" rx="1.5" fill="#5e4129"/>
 <rect x="38" y="28.5" width="8" height="10" rx="1.5" fill="${C.brass}" stroke-width="2"/>`),
 
-  // System monitor: an armillary sphere on its stand.
+  // System monitor: an armillary sphere on its stand: globe, meridian ring and the tilted ecliptic band.
   orrery: appIcon('Orrery', TILE.system, `
 <rect x="29" y="44" width="6" height="6" fill="${C.pear}"/>
 <rect x="21" y="49" width="22" height="4.5" rx="1.5" fill="${C.maple}"/>
-<circle cx="32" cy="28.5" r="5.5" fill="${C.lapisLight}" stroke-width="2"/>
-${ring('<ellipse cx="32" cy="28.5" rx="15.5" ry="5.5" transform="rotate(-22 32 28.5)"/>')}
-${ring('<circle cx="32" cy="28.5" r="15.5"/>')}
-${ring('<ellipse cx="32" cy="28.5" rx="5.5" ry="15.5"/>')}`),
+${ring('<circle cx="32" cy="28.5" r="15"/>')}
+<circle cx="32" cy="28.5" r="7.5" fill="${C.lapisLight}" stroke-width="2"/>
+${ring('<ellipse cx="32" cy="28.5" rx="15" ry="5.5" transform="rotate(-24 32 28.5)"/>')}`),
 
   // Handbook: a pocket book with a compass rose on the cover.
   vademecum: appIcon('Vademecum', TILE.library, `
@@ -264,13 +263,13 @@ ${ring('<ellipse cx="32" cy="28.5" rx="5.5" ry="15.5"/>')}`),
 <rect x="26.5" y="27" width="11" height="13" rx="1.5" fill="${C.brass}"/>
 <circle cx="32" cy="32" r="1.8" fill="${C.walnut}" stroke="none"/><path d="M32 33v3.5" stroke-width="2"/>`),
 
-  // Welcome: the open door of the studiolo, its star inside.
+  // Welcome: the arch of the studiolo with its certosina star inside.
   welcome: appIcon('Welcome', TILE.system, `
-<path d="M15 51V28a17 17 0 0 1 34 0v23z" fill="${C.pear}"/>
+<path d="M14.5 51V28a17.5 17.5 0 0 1 35 0v23z" fill="${C.pear}"/>
 <path d="M20 51V28.5a12 12 0 0 1 24 0V51z" fill="${C.maple}" stroke-width="2"/>
-<path d="M20 51V30l7.5 3.5V48z" fill="${C.pear}" stroke-width="2"/>
-<polygon points="${star(36, 36, 6.5, 2.8, 8)}" fill="${C.brass}" stroke-width="1.5"/>
-<rect x="12" y="49.5" width="40" height="4" rx="1.5" fill="${C.maple}"/>`),
+<polygon points="${star(32, 34, 9.5, 4, 8)}" fill="${C.brass}" stroke-width="1.75"/>
+<circle cx="32" cy="34" r="2.25" fill="${C.lapis}" stroke="none"/>
+<rect x="11.5" y="49.5" width="41" height="4" rx="1.5" fill="${C.maple}"/>`),
 };
 
 if (isMain(import.meta.url)) writeSet('apps', ICONS);
