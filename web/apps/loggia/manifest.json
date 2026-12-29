@@ -1,0 +1,14 @@
+{
+  "id": "loggia",
+  "name": "Loggia",
+  "subtitle": "Photos",
+  "icon": "/theme/icons/apps/loggia.svg",
+  "entry": "/apps/loggia/app.js",
+  "css": "/apps/loggia/app.css",
+  "fileTypes": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"],
+  "size": { "w": 1120, "h": 720 },
+  "minSize": { "w": 640, "h": 420 },
+  "single": false,
+  "category": "create",
+  "order": 58
+}
