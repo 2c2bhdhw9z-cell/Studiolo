@@ -36,8 +36,16 @@ Fill in the Report section below and commit: the exact endpoints and events as b
   - `tests/api/chat.test.mjs`: 8 tests, port 18119 (`CHAT_TEST_PORT`).
   - `tests/api/mailchat-input.test.mjs`: sends about 1,000 malformed requests to every Letters and Salon endpoint and checks none gets a 500. Port 18120 (`MAILCHAT_TEST_PORT`).
   - `tests/api/lib/harness.mjs`: shared helpers.
-  - The whole suite, `node --test "tests/**/*.test.mjs"` with the files running in parallel, passes 96/96 on every run except one. In that run, every test in `services.test.mjs` failed within milliseconds; it passed alone straight after and in the four full runs since. My guess is that another seat's server was on its port 18103 at the time.
+  - The whole suite, `node --test "tests/**/*.test.mjs"` with the files running in parallel, passed 96/96 in 9 of 11 runs. Both failures were in os-backend-2's `services.test.mjs` on its shared port 18103:
+    - Once, every test in the file failed within milliseconds.
+    - Once, the "reminders that came due while the server was off" test got a 401 after its server restart.
+  - With `TEST_PORT=18121` the full suite passed 3 out of 3 runs, and `services.test.mjs` passed alone on 18103 4 out of 4. My guess is that another seat's server sometimes holds 18103. I could not prove it: nothing was listening when I checked.
 - Two independent reviews (mail, chat); all four findings fixed, each with a test: archived drafts can be edited and sent, a reaction named `valueOf` no longer gives a 500, a mention added by an edit notifies once, and the room-name error states the 40-character limit.
+- A third review compared this report with the code; all four mismatches it found are fixed:
+  - Mail search accepts `folder=starred`.
+  - A newcomer sees at most 6 unread in General.
+  - Lorenzo's 🎉 on the greeting is sent as `chat.updated`.
+  - The search snippet starts at the earliest query word found in the body.
 - Upgrade check: I made a data dir with `main`'s server (demo plus one registered account), then started this branch on it. Both accounts got the welcome letter, General (4 unread) and Bianca's DM. A second restart doubled nothing (1 letter, 4 General messages).
 - Final browser check with the finished code, on a fresh data dir, as demo using `agent-browser eval`:
   - The welcome letter from Lorenzo Ghiberti opens with "Dear Demo,".
@@ -51,7 +59,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - Lorenzo Ghiberti (`lorenzo`) and Bianca Visconti (`bianca`) are created at first start with 32-byte random passwords that are never stored or shown. Their ids are kept in `data/residents.json`. If someone already registered `lorenzo`, the resident becomes `lorenzo.ghiberti`. They appear in `GET /api/users` and can be written to.
 - General (`id: "general"`) is created once, with 4 messages from the residents spread over the last 2.5 hours.
 - Every new account, demo included, gets three things. Lorenzo's welcome letter, with the guide attached, lands in their inbox; there is no copy in Lorenzo's sent folder. They join General, and Bianca greets them there by name (Lorenzo reacts 🎉). Bianca also sends them a direct message.
-- Joining shows at most the last 6 messages as unread.
+- Joining shows at most the last 6 messages as unread (for a newcomer: Bianca's greeting plus 5 earlier ones).
 - Accounts made before this code existed get the letter, the General membership and Bianca's DM at the next start, with no greeting in General. Each user carries a `welcomed` flag, so nobody is welcomed twice.
 - Seeding sends no notifications (decision: no pop-ups at first sign-in; other seats' tests count notifications).
 
@@ -81,7 +89,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - `POST /api/mail/drafts { to, cc, subject, body, attachments }` -> draft.
 - `PUT /api/mail/drafts/:id { to?, cc?, subject?, body?, attachments?: [path] (added), removeAttachments?: [attId] }` -> draft. Every field is checked before anything changes.
 - `POST /api/mail/drafts/:id/send { same optional fields }` -> sent copy; the draft becomes the sent letter. A draft in the trash gives 409; a letter that was already sent gives 409 `not_draft`.
-- `GET /api/mail/search?q=&folder=&limit=` -> `{ query, messages }`. Every word must appear in the subject, body, sender, recipients or an attachment name. The trash is left out unless `folder=trash`. `snippet` is taken from around the first match in the body.
+- `GET /api/mail/search?q=&folder=&limit=` -> `{ query, messages }`. Every word must appear in the subject, body, sender, recipients or an attachment name. `folder` may be any folder id, `starred` included. The trash is left out unless `folder=trash`. `snippet` is taken from around the earliest query word found in the body.
 - `GET /api/mail/threads/:threadId` -> `{ threadId, subject, messages }`, oldest first with full bodies and no trash. A letter you sent to yourself appears once.
 - `GET /api/mail/messages/:id/attachments/:attId[?download=1]` -> the bytes. Active types (html, svg and the like) are always sent as downloads, with a sandbox CSP.
 - `POST /api/mail/messages/:id/attachments/:attId/save { folder? = "/Downloads" }` -> `{ entry }`, with a free name such as `plan (2).txt`. `/Downloads` is created if it is missing.

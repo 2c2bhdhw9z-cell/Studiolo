@@ -240,15 +240,17 @@ export default function chatRoutes(router, s) {
     r.save();
     const general = ensureGeneral();
     const { lorenzo, bianca } = residents;
-    addMember(general, user.id);
     if (greet && bianca) {
       const hello = post(general, bianca, `Everyone, please welcome ${user.displayName}, who has just moved into the Studiolo!`, { notify: false });
       const m = lorenzo && msgDoc(GENERAL).data.messages.find((x) => x.id === hello.id);
       if (m) {
         m.reactions = { '🎉': [lorenzo.id] };
         msgDoc(GENERAL).save();
+        toMembers(general, 'chat.updated', { roomId: GENERAL, message: messageView(general, m), origin: '' });
       }
     }
+    // Joined after the greeting, so the newcomer sees it plus at most 5 earlier messages as new.
+    addMember(general, user.id);
     if (bianca) {
       const { room } = dmBetween(bianca.id, user.id);
       post(room, bianca, `Ciao ${user.displayName}! I'm Bianca, one of the two residents of this Studiolo. This is a direct conversation: only the two people in it can read it. Start one with anyone on this Studiolo, or say hello to everyone in General.`, { notify: false });

@@ -627,19 +627,24 @@ export default function mailRoutes(router, s) {
   router.get('/api/mail/search', (ctx) => {
     const query = String(ctx.query.q || '').trim().slice(0, 200);
     const folder = ctx.query.folder ? String(ctx.query.folder) : '';
-    if (folder && !FOLDERS.includes(folder)) throw new HttpError(400, `folder is one of ${FOLDERS.join(', ')}.`, 'bad_folder');
+    if (folder && !FOLDERS.includes(folder) && folder !== 'starred') throw new HttpError(400, `folder is one of ${[...FOLDERS, 'starred'].join(', ')}.`, 'bad_folder');
     const limit = Math.min(Math.max(Number(ctx.query.limit) || 50, 1), 200);
     if (!query) return { query, messages: [] };
+    const inFolder = (m) => {
+      if (folder === 'starred') return m.starred && m.folder !== 'trash';
+      return folder ? m.folder === folder : m.folder !== 'trash';
+    };
     const terms = query.toLowerCase().split(/\s+/);
     const hits = [];
     for (const m of box(ctx.user.id).data.messages) {
-      if (folder ? m.folder !== folder : m.folder === 'trash') continue;
+      if (!inFolder(m)) continue;
       const sender = person(m.from);
       const hay = [m.subject, m.body, sender.displayName, sender.username || '', ...[...m.to, ...m.cc].map(nameOf), ...m.attachments.map((a) => a.name)].join('\n').toLowerCase();
       if (!terms.every((t) => hay.includes(t))) continue;
       const v = view(m, { full: false });
-      const at = String(m.body || '').replace(/\s+/g, ' ').trim().toLowerCase().indexOf(terms[0]);
-      if (at > 0) v.snippet = snippetOf(m.body, at);
+      const flat = String(m.body || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const at = Math.min(...terms.map((term) => flat.indexOf(term)).filter((i) => i >= 0), Infinity);
+      if (at > 0 && at !== Infinity) v.snippet = snippetOf(m.body, at);
       hits.push([m, v]);
     }
     hits.sort((a, b) => newestFirst(a[0], b[0]));

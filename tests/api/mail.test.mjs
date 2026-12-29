@@ -271,6 +271,8 @@ test('search finds subject, body and sender words in your own mailbox only', asy
   const bySubject = await ana.get('/api/mail/search?q=shelves');
   assert.ok(bySubject.data.messages.some((m) => m.subject === 'Shelves'));
   assert.deepEqual((await ana.get('/api/mail/search?q=')).data.messages, []);
+  assert.equal((await ana.get('/api/mail/search?q=shelves&folder=starred')).status, 200);
+  assert.deepEqual((await ana.get('/api/mail/search?q=shelves&folder=starred')).data.messages, [], 'nothing of Ana is starred');
 });
 
 test('an outsider can reach none of their letters, threads or attachments', async () => {
