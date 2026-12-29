@@ -62,6 +62,7 @@ Screenshots are in `/projects/sandbox/ops/shots/os-frontend-3/`.
 - **Both themes.** Lamplight (`01-week.png`, `19-month-fixed.png`) and Day (`16-month-day-theme.png`, `17-week-day-theme.png`). Year view: `24-year.png`.
 - **Unit tests.** `node --test tests/unit/almanac-model.test.mjs` passes 8/8 in UTC, Europe/Rome and America/New_York (7/7 also in Pacific/Kiritimati before the 8th test was added).
 - **Independent review (05:39).** It found two bugs, both fixed and tested. First: a monthly or yearly series whose reminder fell on another day ("The day before"), or a monthly series on the 29th to 31st, would have had its reminder shifted by the server's repeat rule. Such series now get a one-shot reminder for the next occurrence (`serverRepeat` in `model.js`). Second: `.ics` import turned a typed `\\n` in notes into a line break.
+- **Team smoke test.** `tests/e2e/smoke.sh 18108` at 05:43 reported SMOKE PASS: all 10 apps opened, Almanac among them, and there were no page errors.
 - **Unsaved edits.** While the event dialog holds changes, the window shows the unsaved dot and closing it asks first (checked in the browser).
 
 ### Proposed feature lines
