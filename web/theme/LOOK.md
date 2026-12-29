@@ -16,7 +16,7 @@ Live reference: `/theme/guide.html` (no sign-in; `?theme=lamplight&accent=murex`
 - Elevation: `--st-shadow-1` (chips, menus inside windows), `-2` (unfocused windows, popovers), `-3` (focused window, dialogs, the lock card).
 - The inlay: `box-shadow: var(--st-inlay-ring), var(--st-shadow-N);` gives three 1 px rings outside the edge (`--st-inlay-dark`, `--st-inlay-light`, `--st-inlay-dark`). Helper: `.st-inlay`. A horizontal inlaid rule is a plain `<hr>`.
 - Motion: `--st-dur-1` (120 ms) for hover/press, `--st-dur-2` (220 ms) for opening windows and overlays, easing `--st-ease`. Opening = fade + 4 px rise or scale from 0.98; no bounces. `prefers-reduced-motion` is honoured in base.css.
-- Controls: native `button`, `input`, `select`, `textarea`, tables and checkboxes are already styled by base.css with zero specificity (`:where`), so any class wins. Control height `--st-control-h` (30 px). `button[type=submit]` and `.st-primary` are filled with the accent.
+- Controls: native `button`, `input`, `select`, `textarea`, tables and checkboxes are already styled by base.css with zero specificity (`:where`), so any class wins. Control height `--st-control-h` (30 px). Field borders use `--st-line-input` (3:1 or more on every surface); `--st-line` and `--st-line-strong` are for decorative rules and dividers only. `button[type=submit]` and `.st-primary` are filled with the accent.
 
 ## Walls
 

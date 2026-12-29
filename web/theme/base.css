@@ -133,7 +133,7 @@
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
   min-height: var(--st-control-h);
   padding: 0 var(--st-space-2);
-  border: 1px solid var(--st-line-strong);
+  border: 1px solid var(--st-line-input);
   border-radius: var(--st-radius-s);
   background: var(--st-surface-3);
   color: var(--st-ink);

@@ -49,6 +49,7 @@
   --st-ink-3: #6b5b4a;
   --st-line: #e3d7c4;
   --st-line-strong: #b9a587;
+  --st-line-input: #8f7b64; /* field borders: 3:1 or more on every surface (WCAG 1.4.11) */
   --st-danger: #a12f1b;
   --st-warn: #85530a;
   --st-ok: #346630;
@@ -81,6 +82,7 @@
   --st-ink-3: #ab9a82;
   --st-line: #43362b;
   --st-line-strong: #685645;
+  --st-line-input: #8c7863;
   --st-danger: #f08f76;
   --st-warn: #e8b45e;
   --st-ok: #93c98c;
