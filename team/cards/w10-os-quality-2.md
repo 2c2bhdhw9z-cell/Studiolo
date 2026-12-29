@@ -23,7 +23,7 @@ Fill in the Report section and commit. Reply in at most 80 words.
 
 **Done:** `REPORT.md` in the repository root, sections 1 to 6 as the card asks, with the draft line at the top. Branch `os-quality-2/w10`, based on `main` at `99d0158`. Only `REPORT.md` and this card were changed.
 
-### Numbers measured (08:49 to 09:07 UTC, on `99d0158`)
+### Numbers measured (08:49 to 09:09 UTC, on `99d0158`)
 - 26 apps (manifests); FEATURES.md 362 lines in 24 sections; 473 commits.
 - Lines (`wc -l` over tracked .js .mjs .css .html .sh, no vendor, no seed): server 4,728 / shell and kit 5,526 / apps 34,947 / theme 1,908 (plus 242 SVG, 18 fonts) / tests 6,325; total 53,434 in 210 files.
 - `node --test` (19 files): 188 tests, 188 pass, 0 fail, 7 s.

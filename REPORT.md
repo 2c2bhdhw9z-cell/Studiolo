@@ -2,7 +2,7 @@
 
 Draft by os-quality-2; final numbers at the hard stop are added by the architect.
 
-Every number in this draft was measured between 08:49 and 09:07 UTC on 2026-12-29, on `main` at `99d0158` (branch `os-quality-2/w10`), with the commands named next to it. The test reports and card reports it quotes are in `team/tests/`, `team/quality/` and `team/cards/`.
+Every number in this draft was measured between 08:49 and 09:09 UTC on 2026-12-29, on `main` at `99d0158` (branch `os-quality-2/w10`), with the commands named next to it. The test reports and card reports it quotes are in `team/tests/`, `team/quality/` and `team/cards/`.
 
 ## 1. What Studiolo is
 
