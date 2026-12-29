@@ -1,0 +1,14 @@
+{
+  "id": "docket",
+  "name": "Docket",
+  "subtitle": "Tasks",
+  "icon": "/theme/icons/apps/docket.svg",
+  "entry": "/apps/docket/app.js",
+  "css": "/apps/docket/app.css",
+  "fileTypes": [],
+  "size": { "w": 980, "h": 600 },
+  "minSize": { "w": 520, "h": 340 },
+  "single": true,
+  "category": "work",
+  "order": 30
+}
