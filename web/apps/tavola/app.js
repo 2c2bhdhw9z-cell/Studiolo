@@ -188,8 +188,9 @@ export default function Tavola({ win, os, args }) {
       setExternal(null);
       show('saved');
       win.setArgs({ path: p });
-      if (!doc.view.fitted && doc.items.length && text.indexOf('"view"') < 0) setTimeout(() => fit(), 0);
+      if (doc.items.length && text.indexOf('"view"') < 0) setTimeout(() => fit(), 0);
       bump();
+      setTimeout(() => rootRef.current?.focus({ preventScroll: true }), 0);
     } catch (err) {
       setLoadError(err.status === 404 ? `“${baseName(p)}” is no longer there. It may have been moved or deleted.` : `The board could not be opened: ${err.message}`);
       S.doc = null;
@@ -769,7 +770,9 @@ export default function Tavola({ win, os, args }) {
   }
   function onDblClick(e) {
     if (!S.doc || S.present || S.readOnly) return;
-    const hitId = e.target.closest?.('[data-hit]')?.getAttribute('data-hit');
+    // With pointer capture the dblclick lands on the svg itself, so look at what is under the pointer.
+    const under = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+    const hitId = under.closest?.('[data-hit]')?.getAttribute('data-hit');
     if (hitId) return startEdit(hitId);
     if (S.tool !== 'select') return;
     const p = toWorld(e);
