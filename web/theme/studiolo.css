@@ -110,6 +110,8 @@ html, body, #root { height: 100%; margin: 0; }
   color: inherit;
 }
 .topbar button:hover { background: color-mix(in srgb, var(--st-cornice-ink) 12%, transparent); }
+/* Dark chrome: a day pigment is too dark to show as a ring on the cornice, so the ring uses the cornice ink. */
+.topbar :focus-visible { outline-color: var(--st-cornice-ink); }
 .topbar .user { color: color-mix(in srgb, var(--st-cornice-ink) 80%, transparent); font-size: var(--st-text-s); }
 .app-button { display: flex; align-items: center; gap: 6px; padding: 0 var(--st-space-2); border-radius: var(--st-radius-s); }
 .app-button img { width: 18px; height: 18px; }

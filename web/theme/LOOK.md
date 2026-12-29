@@ -30,7 +30,7 @@ Live reference: `/theme/guide.html` (no sign-in; `?theme=lamplight&accent=murex`
 - Its bottom edge is a moulding: `box-shadow: 0 1px 0 var(--st-inlay-light), 0 2px 0 var(--st-inlay-dark), var(--st-shadow-2);`.
 - Left: the mark (`/theme/icons/studiolo.svg`, 20 px) and the brand "Studiolo" in display small caps, `--st-text-l`, letter-spacing 0.14em. Then the room tabs (Study, Workshop, Library): UI face `--st-text-m`; the current room gets `--st-cornice-ink` text with a 2 px accent underline at the cornice bottom (`box-shadow: inset 0 -2px 0 var(--st-accent)`), the others `color-mix(in srgb, var(--st-cornice-ink) 72%, transparent)`.
 - Right: the Commonplace box (Ctrl+K) as a quiet field: background `color-mix(in srgb, var(--st-cornice-ink) 10%, transparent)`, 1 px border `color-mix(in srgb, var(--st-cornice-ink) 22%, transparent)`, radius `--st-radius-s`, placeholder `--st-cornice-ink` at 65%, then the clock (UI face, tabular numbers) and the person's name.
-- Cornice buttons: transparent, hover `color-mix(in srgb, var(--st-cornice-ink) 12%, transparent)`, focus ring `--st-focus` (it is visible on the dark cornice in both themes because lamplight accents are light and day accents sit on a near-black cornice; if a day accent looks weak there, use `--st-cornice-ink` for the ring).
+- Cornice buttons: transparent, hover `color-mix(in srgb, var(--st-cornice-ink) 12%, transparent)`. Focus ring on the cornice and the shelf uses `outline-color: var(--st-cornice-ink)` (a deep day pigment does not show on dark walnut); everywhere else it is `--st-focus`.
 
 ## The window
 
