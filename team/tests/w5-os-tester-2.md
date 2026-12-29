@@ -7,7 +7,7 @@
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line contains only what I reproduced. **FAIL** = could not be done as written. **UNTESTED** = my tool could not drive that step, so the line is not approved.
 - Tool limit: in every run, a session signed in as a newly made third account (dora, vito) showed its desktop, but no click reached it, not even closing the Welcome window (`r-01-vito-letters.png`). So the third-account checks are API calls made from that account's signed-in page, not screens.
 
-**Totals: 45 PASS, 2 REWORD, 1 FAIL, 1 UNTESTED** (Letters 13 / 1 / 0 / 1, Salon 13 / 1 / 1, Docket 1 / 0 / 0, System 18 / 0 / 0).
+**Totals: 45 PASS, 2 REWORD, 0 FAIL, 2 UNTESTED** (Letters 13 / 1 / 0 / 1, Salon 13 / 1 / 0 / 1, Docket 1 / 0 / 0, System 18 / 0 / 0).
 
 ## Letters
 
@@ -46,7 +46,7 @@
 | 11 | Reactions | PASS | s3-12-reaction | ana saw "👍 Like 1", tooltip "Demo reacted with 👍"; clicking the chip again removed it on both sides. |
 | 12 | Direct message | PASS | q-01-dm-unread, q-02-seen | New message → "ana" → Enter opened the DM; ana saw it with 1 unread; "Seen" appeared after she opened it. "Only Ana": vito's page got 404 for the DM and no search hits (API, tool limit). |
 | 13 | Drafts per room | PASS | s3-14-draft | "Unsent draft for the workshop" was back after General → Workshop (caret 29, focus). |
-| 14 | History and Jump to latest | **FAIL** | s3-16-history-top, q-03-history-top, q-04-jump | Workshop and General held 73 messages, and 50 were loaded ("History line 21" first). Mouse wheel over the list, `scroll up` and PageUp left the list at scrollTop 941 in two runs, so older pages never loaded and no "Jump to latest" appeared. Either Salon pulls the view back to the bottom or my tool's wheel does not reach the list; a person must check. |
+| 14 | History and Jump to latest | UNTESTED | s3-16-history-top, q-03-history-top, h-01-after-diag | Mouse wheel, `scroll up` and PageUp over the list never moved `.salon-list` (scrollTop stayed 941 or 1864), so I could not scroll up with real input. Diagnostic (05:46, not a test): setting `scrollTop = 0` from the console stayed at 0 (no pull back down) and "Jump to latest" appeared. So the cause is most likely my tool's wheel; a person with a mouse should try the line before it goes in. |
 | 15 | Search | PASS | s3-19-search-jump | "History line 7" listed its hit ("#Workshop 05:37 ana: History line 7"), and clicking it opened the room with that message highlighted. |
 
 ## Docket
@@ -91,8 +91,8 @@ Typing a new due date key by key now keeps the time: "Pay the rent" 09:00, typed
 | C5 | Docket mouse drag reorder | PASS | See Docket line 1. |
 
 ## Bugs found (worst first)
-1. **Salon: scrolling up through history could not be done** (Salon 14). Wheel, `scroll up` and PageUp over the message list left scrollTop at 941 in two runs; no older page loaded and no "Jump to latest" appeared. Cause unknown (Salon pulling the view down, or the tool); needs a check with a real mouse.
-2. **No app opens a .txt file.** Open on "Reading list.txt" (and so any .txt) says "No app opens "Reading list.txt"". The demo files include .txt files (Reading list.txt, Ideas.txt on the desk), so a judge who double-clicks one may hit the same message.
+1. **Letters: Open on a .txt attachment does nothing useful.** On "Reading list.txt" it says "No app opens "Reading list.txt"; it is in /Downloads/Reading list.txt." (l3-03-carla-open). The proposed Attach line promised "or open it". The demo files include .txt files (Reading list.txt in Documents, Ideas.txt on the desk); I did not check whether double-clicking them in Cabinet hits the same message.
+2. **Salon history could not be scrolled with my tool** (Salon 14). Most likely a tool limit (see the diagnostic), but the line is unproven until a person scrolls with a mouse.
 3. Salon: Leave room asks first; the line did not say so (reworded).
 
 ## Final lines for FEATURES.md (all reproduced as written)
@@ -154,4 +154,4 @@ Typing a new due date key by key now keeps the time: "Pay the rent" 09:00, typed
 - Reactions and edits: react 👍 to a message and edit your own message, and the other person sees the reaction and "(edited)" without reloading.
 ```
 
-Left out: Letters "Private mail" (UNTESTED on screen; the API shows the mail is private) and Salon "History and Jump to latest" (FAIL above). The System Welcome letter, Search letters and General lines above replace the API versions now in FEATURES.md.
+Left out: Letters "Private mail" (UNTESTED on screen; the API shows the mail is private) and Salon "History and Jump to latest" (UNTESTED: real scrolling not reproduced). The System Welcome letter, Search letters and General lines above replace the API versions now in FEATURES.md.
