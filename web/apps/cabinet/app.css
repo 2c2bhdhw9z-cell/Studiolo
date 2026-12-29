@@ -334,4 +334,5 @@
   word-break: break-word;
   user-select: text;
 }
+.cab-preview__x { width: 12px; height: 12px; }
 .cab-preview__msg { color: var(--st-ink-2); max-width: 36em; text-align: center; }

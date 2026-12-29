@@ -1,7 +1,7 @@
 // Cabinet's own preview for files no app claims: text (Markdown as text), pictures, SVG, audio, video.
 import { html, useEffect, useRef, useState } from '/os/lib.js';
 import { api } from '/os/api.js';
-import { Button, IconButton, Spinner, formatBytes } from '/ui/index.js';
+import { Button, Glyph, Spinner, formatBytes } from '/ui/index.js';
 import { enc, previewKind, downloadEntry } from './util.js';
 
 const MAX_TEXT = 512 * 1024;
@@ -58,7 +58,7 @@ export function Preview({ entry, apps = [], os, onClose }) {
       <span class="cab-preview__meta">${formatBytes(entry.size || 0)}</span>
       ${apps.map((a) => html`<${Button} size="s" key=${a.id} onClick=${() => { os.openApp(a.id, { path: entry.path }); onClose(); }}>Open in ${a.name}<//>`)}
       <${Button} size="s" onClick=${() => downloadEntry(entry)}>Download<//>
-      <${IconButton} icon="close" label="Close preview (Escape)" size="s" onClick=${onClose} />
+      <${Button} variant="quiet" size="s" aria-label="Close preview" title="Close preview (Escape)" onClick=${onClose}><${Glyph} name="close" class="cab-preview__x" /><//>
     </div>
     <div class="cab-preview__body">${content}</div>
   </div>`;
