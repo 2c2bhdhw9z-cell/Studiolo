@@ -421,7 +421,8 @@ test('stats, history and presence report real numbers', async () => {
   assert.ok(d.memory.process.heapUsed > 0);
   assert.equal(d.memory.system.total, os.totalmem());
   assert.ok(d.memory.system.free > 0 && d.memory.system.used > 0);
-  assert.equal(d.users.total, 2);
+  // demo, bob and the residents of every Studiolo (Lorenzo and Bianca, see server/lib/residents.js)
+  assert.equal(d.users.total, (await demo.get('/api/users')).data.users.length);
   assert.ok(d.users.sessions >= 2);
   assert.equal(d.users.online, 1, 'demo has an open event stream');
   assert.ok(expected >= 1234);
