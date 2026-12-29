@@ -589,7 +589,7 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
 
   function trashItem(userId, id) {
     const doc = trashDoc(userId);
-    const item = TRASH_ID_RE.test(String(id || '')) ? doc.data.items[id] : null;
+    const item = TRASH_ID_RE.test(String(id || '')) && Object.hasOwn(doc.data.items, id) ? doc.data.items[id] : null;
     if (!item) throw new HttpError(404, 'That item is not in the trash.', 'not_found');
     const abs = path.join(trashDir(userId), id);
     return { doc, item, abs };

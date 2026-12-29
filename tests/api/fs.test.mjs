@@ -413,6 +413,11 @@ test('trash, restore, delete forever and empty', async () => {
   assert.equal((await post(a, '/api/fs/restore', { id: t3.data.id })).status, 404);
   assert.equal((await del(a, `/api/fs/trash/${t3.data.id}`)).status, 404);
   assert.equal((await del(a, '/api/fs/trash/..')).status, 404);
+  for (const id of ['constructor', 'toString', 'hasownproperty']) {
+    assert.equal((await del(a, `/api/fs/trash/${id}`)).status, 404, id);
+    assert.equal((await post(a, '/api/fs/restore', { id })).status, 404, id);
+  }
+  assert.equal((await post(a, '/api/fs/restore', {})).status, 404);
   assert.ok((await get(a, '/api/fs/trash')).data.items.some((i) => i.id === t4.data.id));
   const emptied = await del(a, '/api/fs/trash');
   assert.equal(emptied.status, 200);
