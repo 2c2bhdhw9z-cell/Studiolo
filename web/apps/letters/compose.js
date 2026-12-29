@@ -273,7 +273,7 @@ export function Compose({ os, win, draftId, fresh, onClose }) {
     <div class="lt-compose__foot">
       <${Button} variant="primary" icon="send" onClick=${send} disabled=${sending} title="Send (Ctrl+Enter)">${sending ? 'Sending…' : 'Send'}<//>
       <${Button} icon="attach" onClick=${attach}>Attach<//>
-      <span class="lt-compose__hint">Markdown works: **bold**, *italic*, lists, links.</span>
+      <span class="lt-compose__hint" title="**bold**, *italic*, lists and links">Markdown works</span>
       <span class="lt-compose__spacer"></span>
       <${Button} variant="danger" icon="trash" onClick=${discard}>Discard<//>
     </div>

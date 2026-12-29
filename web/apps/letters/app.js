@@ -148,11 +148,12 @@ export default function Letters({ os, win, args }) {
   function closeReading() { setOpenId(null); setThread(null); }
   function chooseFolder(id) {
     if (st.current.compose) closeCompose();
-    setFolder(id);
+    const same = id === st.current.folder && !st.current.query.trim();
+    if (!same) { setMessages(null); setFolder(id); }
     setQuery('');
     setSelected([]);
-    setMessages(null);
     closeReading();
+    if (same) loadList();
   }
   function rowClick(e, m) {
     if (e.ctrlKey || e.metaKey) { toggleSel(m.id); return; }
