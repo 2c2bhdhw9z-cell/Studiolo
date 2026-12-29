@@ -29,8 +29,8 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 
 ### What I built
 Salon (`salon`, "Chat", category `connect`, order 55, `single: true`), against os-backend-3's chat API. No server or shell files changed.
-- `web/apps/salon/manifest.json`, `app.js` (980 lines), `app.css` (366 lines, tokens only, scoped under `.salon`).
-- `web/apps/salon/model.js` (220 lines): pure helpers for message text (bold, italic, strike, inline and fenced code, quotes, http(s) links, @mentions), grouping and the New line, the mention picker, typing and "who reacted" labels, and "seen by".
+- `web/apps/salon/manifest.json`, `app.js` (1018 lines), `app.css` (369 lines, tokens only, scoped under `.salon`).
+- `web/apps/salon/model.js` (224 lines): pure helpers for message text (bold, italic, strike, inline and fenced code, quotes, http(s) links, @mentions), grouping and the New line, the mention picker, typing and "who reacted" labels, and "seen by".
 - `tests/unit/salon-model.test.mjs`: 12 tests, including code fences, links, mentions inside words and e-mail addresses, and the New line. `node --test tests/unit/*.test.mjs` passes 50/50.
 
 What a person gets:
@@ -49,7 +49,7 @@ What a person gets:
   - Enter sends and Shift+Enter makes a new line.
   - "@" opens a picker of the room's members: arrows move, Enter or Tab picks, Escape closes.
   - Reply quotes the message above the composer; Escape or × cancels it.
-  - Each room keeps its own draft and reply while you switch rooms.
+  - Each room keeps its own draft, reply and open edit while you switch rooms.
   - If sending fails, the text comes back. This is in the code but I did not try it in the browser.
 - **Your messages.** Up in an empty composer edits your last message in place: Enter saves, Escape cancels. Delete asks first. Saving an empty edit offers to delete.
 - **Reactions.** Six emoji (👍 ❤️ 😂 🎉 😮 🙏) appear on hover or focus. Chips show counts; a tooltip says who reacted ("You and Ana Ferrara reacted with 👍"). Clicking a chip toggles your reaction.
@@ -73,7 +73,7 @@ The scripts are `tests/browser/salon/t1.sh` to `t6.sh`; see the README there. `t
 - **History:** Ana posted 90 messages. Demo scrolled to the top, and older pages loaded (92 messages held). While Ana posted 3 more, the view stayed at the top and "Jump to latest · 3 new" appeared (`t12`). The button went to the bottom.
 - **Reload:** the reload reopened the last room with its messages (`t13`).
 - **Third account** `vito`: `GET` on the Demo–Ana DM gives 404, and searching "private" finds nothing.
-- **Day theme** (`t20` to `t31`) and **Lamplight** (all others):
+- **Day theme** (`t20` to `t32`) and **Lamplight** (all others):
   - The draft stayed in Workshop while demo visited General, and survived a delete in that room.
   - The notification opened the message (`t21`, `t32` with Salon closed). Clicking the same notification a second time worked again (`t41`).
   - A search hit 80 messages back paged and highlighted it (`t30`). The members panel works (`t31`).
@@ -116,7 +116,7 @@ The scripts are `tests/browser/salon/t1.sh` to `t6.sh`; see the README there. `t
 - Mentions are highlighted only for usernames of the room's members, the same people the server notifies.
 - The emoji set is fixed at six. There is no full emoji picker.
 - The hover toolbar is also reachable from the keyboard: it shows on `:focus-within` when you Tab into a message's buttons.
-- Switching rooms while editing a message cancels the edit and leaves the message as it was. The composer draft and reply are kept.
+- Each room also keeps an edit that is in progress. Switch away and back, and the edit box is open again with your text and has the focus. I tried this in the browser.
 
 ### Known gaps
 - **The sandbox browser has no emoji font.** Salon checks this once with a canvas test. Where colour emoji cannot be drawn, each reaction also shows a word: Like, Love, Haha, Hooray, Wow, Thanks (`t65-a-reaction-names.png`). Other emoji sent by other clients still show blank on such systems. Real Windows, macOS, desktop Linux and phone browsers show only the emoji.

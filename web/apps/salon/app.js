@@ -253,8 +253,10 @@ export default function Salon({ win, os, args }) {
   const openToken = useRef(0);
   const loading = useRef(null);
   const hlTimer = useRef();
+  const editingRef = useRef(null);
   textRef.current = text;
   replyRef.current = reply;
+  editingRef.current = editing;
 
   const putConv = (next) => {
     convRef.current = next;
@@ -291,11 +293,12 @@ export default function Salon({ win, os, args }) {
       // The same room is still loading: wait for it, then jump.
       await loading.current;
     } else if (prev !== id || !convRef.current) {
-      if (prev && prev !== id) drafts.current.set(prev, { text: textRef.current, reply: replyRef.current });
-      const d = drafts.current.get(id) || { text: '', reply: null };
+      if (prev && prev !== id) drafts.current.set(prev, { text: textRef.current, reply: replyRef.current, editing: editingRef.current });
+      const d = drafts.current.get(id) || { text: '', reply: null, editing: null };
       setText(d.text);
       setReply(d.reply);
-      setEditing(null);
+      setEditing(d.editing || null);
+      editingRef.current = d.editing || null;
       setMention(null);
       setLoadError(null);
       currentRef.current = id;
@@ -330,7 +333,8 @@ export default function Salon({ win, os, args }) {
       // Forget the message in args, so the same notification works again and a reload opens the latest.
       if (currentRef.current === id) win.setArgs({ roomId: id });
     }
-    focusComposer();
+    // An edit that was open in this room keeps the focus (its box focuses itself when it mounts).
+    if (!editingRef.current) focusComposer();
   }
 
   async function jumpTo(messageId) {
