@@ -33,7 +33,7 @@ Real browser on your port at 1440×900, with real key presses: every toolbar com
 Fill in the Report section and commit: what you built, 12 to 15 proposed feature lines under `## Folio`, gaps, requests.
 
 ## Report
-(filled in by os-frontend-4, 04:52 UTC; branch `os-frontend-4/w4`)
+(filled in by os-frontend-4, 04:56 UTC; branch `os-frontend-4/w4`)
 
 ### What I built (`web/apps/folio/`)
 - `manifest.json` (id `folio`, "Documents", work, order 15, `.folio`), `app.js` (the app), `convert.js` (sanitising, templates, import, export), `app.css`, and the sample `seed/files/Documents/On the art of the studiolo.folio` (title, headings, quote, list, table, the Certosina star SVG from Pictures, a check list, a link, a pigment colour and a highlight).
@@ -56,6 +56,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - Screenshots in `/projects/sandbox/ops/shots/os-frontend-4/`.
 - Comments: added with Ctrl+Alt+M, saved, still there after a reload, resolved from the panel; typing right after a new comment stays outside it (`18-comment.png`). Page break: 2 pages (`17-pagebreak.png`). Paste of styled HTML with a script, an onclick and an outside picture keeps only the text and bold. Ctrl+click on a link and the new "Open link" button in the link dialog both open it in a new tab.
 - Independent review (fresh context) found two text-loss bugs, both fixed and retested: switching to another document while an autosave was pending could drop the last keystrokes or, on a slow server, save the new document's text into the old file (the save loop now stops when the editor shows another document, the page is read-only while the next document loads, and the old one is saved first); "Show that version" on a conflict replaced unsaved text without a backup (it now keeps it as a version first).
+- Second independent review (04:51) found: two Opens in quick succession could leave the first document unsaved (now only the latest Open wins and whatever document is shown is saved before the swap; retested: typing then opening another document at once saves the text into the right file), Ctrl+Alt+M matched `e.key` (fails on macOS; now `e.code`), and a triple-clicked paragraph was refused for a comment (fixed, not verifiable with the test browser). Its fourth finding is listed under Gaps.
 - Bug found and fixed on the way: a save with nothing to do finished before `d.running` was assigned, so after Ctrl+S, Rename or Open on a saved document every later save was silently skipped. Fixed with `await null` first (commit "a save with nothing to do no longer blocks later saves").
 
 ### Proposed feature lines
@@ -85,7 +86,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 
 ### Gaps
 - Comments are listed in a side panel next to the page rather than drawn beside each line; no replies. The page count is an estimate from the page height (no on-screen page boundaries other than forced page breaks).
-- Undo history does not survive switching document or reload; restoring a version and table row/column edits are not undoable with Ctrl+Z (they save, and restoring keeps a backup version).
+- Undo history does not survive switching document or reload; restoring a version, table row/column edits, ticking a check box and adding or resolving a comment are not undoable with Ctrl+Z (they are changed outside the browser's editing commands; they save, and restoring keeps a backup version). Pressing Ctrl+Z right after one of them can undo an earlier typing step instead.
 - Find does not match across a line break or two table cells; Replace all on thousands of matches is slow.
 - Typing right after a link or a bold word continues that formatting (browser behaviour of contentEditable).
 - The keepalive flush on page hide is limited by the browser to about 64 KB; larger documents rely on the 700 ms autosave having run.
