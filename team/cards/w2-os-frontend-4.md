@@ -34,7 +34,7 @@ In the real browser on your port: create a note, type with real key presses, wai
 Fill in the Report section below and commit: what you built, 12 to 15 proposed feature lines under `## Commonplace`, credits, known gaps, requests.
 
 ## Report
-(filled in by os-frontend-4 at 03:22 UTC; branch `os-frontend-4/w2`)
+(filled in by os-frontend-4, last updated 03:29 UTC; branch `os-frontend-4/w2`)
 
 ### What I built
 All P1 items and all three P2 items. Code is in `web/apps/commonplace/`:
@@ -89,6 +89,7 @@ All of this was done with real clicks and key presses, and `agent-browser errors
   - Sort → Title keeps pinned notes first, then sorts by name.
   - Notebook rename "Errands" → "Chores": the folder is renamed and pins follow. Escape in the title field reverts the name.
   - Deleting the open note opens its neighbour in the list, and Undo brings the deleted note back, open, in its old place.
+  - Long notes: a 40 KB note took about 58 ms per preview render. Notes over 12,000 characters now update the preview 250 ms after typing stops, while shorter notes update on every key. Checked both: "ZEBRA" showed in the preview after the pause and was saved.
   - Dragging a note onto a notebook moves it. I checked this with real HTML5 drag events sent from the page, because `agent-browser drag` does not fire HTML5 drag-and-drop. More → Move to was checked with real clicks.
 
 Screenshots: `/projects/sandbox/ops/shots/os-frontend-4/`. The final run is in `final/` (`01-followed.png`, `02-undo-toast.png`, `03-search.png`, `04-second-account.png`, `05-ticked.png`, `06-notebook-undo.png`). Others: `03-ideas.png`, `08-today.png`, `13-conflict.png`, `14-openfile.png`, `15-two-windows.png`, `17-graph-day.png`.
@@ -139,6 +140,7 @@ An independent review found three bugs and all are fixed in commit 8c40b80:
 - The `pagehide` keepalive save cannot carry notes over 64 KB (a browser limit). The normal 700 ms autosave still covers them.
 - Every note's text is read once when the app opens, and after that only when its mtime changes. Search, tags and backlinks run in the browser. This is fine for hundreds of notes but not tested with thousands.
 - The graph shows only the open note's neighbourhood (up to 16 notes), not the whole book.
+- Browser-test note: some `agent-browser` clicks sent right after sign-in had no effect until the desktop had settled (about 4 s). Clicks sent later worked. The app itself was fine; testers should wait a moment after sign-in.
 - Danger confirms in the kit focus Cancel, so Enter cancels a Delete. That is deliberate in the kit; testers must click Delete.
 
 ### Requests

@@ -39,6 +39,7 @@ const SORT_KEY = 'app.commonplace.sort';
 const MODE_KEY = 'app.commonplace.mode';
 const OPEN_KEY = 'app.commonplace.open';
 const SAVE_DELAY = 700;
+const LIVE_PREVIEW_CHARS = 12000; // longer notes update the preview after a short pause
 
 const enc = encodeURIComponent;
 const baseName = (p) => p.slice(p.lastIndexOf('/') + 1);
@@ -995,9 +996,22 @@ export default function Commonplace({ win, os, args }) {
     });
   }, [notes, view, query, sort, pinned, openPath, liveTags]);
 
+  // Long notes render the preview a moment after typing stops, so every key press stays quick.
+  const [lateText, setLateText] = useState('');
+  const lastPreviewPath = useRef(null);
+  useEffect(() => {
+    if (lastPreviewPath.current !== openPath || text.length < LIVE_PREVIEW_CHARS) {
+      lastPreviewPath.current = openPath;
+      setLateText(text);
+      return undefined;
+    }
+    const t = setTimeout(() => setLateText(text), 250);
+    return () => clearTimeout(t);
+  }, [text, openPath]);
+  const previewSource = text.length < LIVE_PREVIEW_CHARS ? text : lateText;
   const previewHtml = useMemo(
-    () => (openPath && mode !== 'edit' ? renderMarkdown(text, { resolve, folder: parentOf(openPath) }) : ''),
-    [text, resolve, mode, openPath],
+    () => (openPath && mode !== 'edit' ? renderMarkdown(previewSource, { resolve, folder: parentOf(openPath) }) : ''),
+    [previewSource, resolve, mode, openPath],
   );
   const stats = useMemo(() => counts(text), [text]);
   const heads = useMemo(() => outline(text), [text]);
