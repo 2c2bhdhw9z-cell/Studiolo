@@ -21,8 +21,10 @@
   border-bottom: 1px solid var(--st-line);
   min-width: 0;
 }
-.cab-toolbar__actions { display: flex; align-items: center; gap: var(--st-space-1); flex: 0 0 auto; }
-.cab-search { width: 190px; }
+.cab-toolbar__actions { display: flex; align-items: center; gap: var(--st-space-1); flex: 0 1 auto; min-width: 0; }
+.cab-search { width: 190px; flex: 0 1 190px; min-width: 96px; }
+.cab-toolbar__actions > * { flex-shrink: 0; }
+.cab-toolbar__actions > .cab-search { flex-shrink: 1; }
 .cab-crumbs {
   display: flex;
   align-items: center;

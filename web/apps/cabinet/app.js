@@ -116,7 +116,8 @@ export default function Cabinet({ win, os, args }) {
   const winKey = `app.cabinet.windows`;
   const initialPath = () => {
     const perWin = (os.settings.get(winKey) || {})[win.id];
-    return args?.path || perWin || os.settings.get('app.cabinet.last') || '/';
+    // A reload brings each window back where it was; a new window starts at args.path, else the last folder.
+    return perWin || args?.path || os.settings.get('app.cabinet.last') || '/';
   };
   const [loc, setLoc] = useState(() => ({ kind: 'folder', path: initialPath() }));
   const locRef = useRef(loc);
@@ -853,6 +854,16 @@ export default function Cabinet({ win, os, args }) {
     if (mod && (k === 'f' || k === 'F')) {
       stop();
       rootRef.current?.querySelector('.cab-search input')?.focus();
+      return;
+    }
+    if (k === 'ContextMenu' || (k === 'F10' && ev.shiftKey)) {
+      stop();
+      const key = cursor && selRef.current.has(cursor) ? cursor : keyOf(list[0] || {});
+      const el = key && filesRef.current?.querySelector(`[data-key="${CSS.escape(key)}"]`);
+      const box = (el || filesRef.current).getBoundingClientRect();
+      const fake = { preventDefault() {}, stopPropagation() {}, clientX: box.left + 24, clientY: box.top + Math.min(box.height, 24), target: el || filesRef.current };
+      if (el) itemMenu(fake, shownRef.current.find((x) => keyOf(x) === key));
+      else areaMenu({ ...fake, target: filesRef.current });
       return;
     }
     if (k === 'F2') return stop(), list.length === 1 && startRename(list[0]);
