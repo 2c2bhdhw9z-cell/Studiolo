@@ -131,7 +131,8 @@ function Overview({ os, paused, hour24 }) {
         <${Row} label="Started">${formatDate(stats.server.startedAt, { style: 'medium' })} ${formatTime(stats.server.startedAt, { hour24 })}<//>
         <${Row} label="Studiolo">${stats.server.version ? `version ${stats.server.version}` : '—'}<//>
         <${Row} label="Node">${stats.server.node}<//>
-        <${Row} label="Platform">${stats.server.platform} ${stats.server.arch}${stats.server.osRelease ? ` (${stats.server.osRelease})` : ''}<//>
+        <${Row} label="Platform">${stats.server.platform} ${stats.server.arch}<//>
+        ${stats.server.osRelease && html`<${Row} label="Kernel"><span class="orrery-muted orrery-small">${stats.server.osRelease}</span><//>`}
       <//>
       <${Plate} title="Processor">
         <${Row} label="CPUs">${stats.cpu.count}${stats.cpu.model ? html` <span class="orrery-muted">${stats.cpu.model}</span>` : ''}<//>
@@ -229,7 +230,7 @@ function History({ os, paused, hour24 }) {
       <${Chart} title="Load average" samples=${samples} hour24=${hour24} format=${(v) => (Number.isFinite(v) ? v.toFixed(2) : '—')}
         series=${[{ label: '1 min', cls: 'is-a', get: (p) => p.load1 }, { label: '15 min', cls: 'is-b', get: (p) => p.load15 }]} />
       <${Chart} title="People online" samples=${samples} hour24=${hour24}
-        max=${Math.max(2, ...samples.map((p) => p.online || 0)) + 1}
+        max=${Math.max(4, 2 * Math.ceil((Math.max(0, ...samples.map((p) => p.online || 0)) + 1) / 2))}
         format=${(v) => (Number.isFinite(v) ? String(Math.round(v)) : '—')}
         series=${[{ label: 'Online', cls: 'is-a', get: (p) => p.online }]} />
     </div>

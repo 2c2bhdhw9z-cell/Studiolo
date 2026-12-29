@@ -182,7 +182,7 @@
   background: var(--st-accent);
 }
 .orrery-swatch.is-b {
-  background: var(--st-info);
+  background: var(--st-warn);
 }
 .orrery-chart__body {
   display: flex;
@@ -218,7 +218,7 @@
   stroke-linecap: round;
 }
 .orrery-line.is-b {
-  stroke: var(--st-info);
+  stroke: var(--st-warn);
   stroke-dasharray: 5 3;
 }
 .orrery-chart__time {
@@ -297,5 +297,9 @@
   border-radius: var(--st-radius-s);
   background: var(--st-accent-soft);
   color: var(--st-ink);
+  font-size: calc(var(--st-text-xs) * var(--st-text-scale, 1));
+}
+
+.orrery-small {
   font-size: calc(var(--st-text-xs) * var(--st-text-scale, 1));
 }
