@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>Pictures folder</title>
+<g stroke="#2b1c11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 12a2 2 0 0 1 2-2h11l3.5 4H41a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#c99d62"/>
+<path d="M5 18.5h38V38a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#f4e7cb"/>
+<rect x="15" y="23.5" width="18" height="13" rx="1" fill="#8aa8dc" stroke-width="1.75"/><path d="M15 36.5v-3.5l4.5-4.5 4 4 2.5-2.5 7 6.5z" fill="#7dbd8c" stroke-width="1.5"/>
+</g>
+</svg>

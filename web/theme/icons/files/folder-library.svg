@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>Library folder</title>
+<g stroke="#2b1c11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 12a2 2 0 0 1 2-2h11l3.5 4H41a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#c99d62"/>
+<path d="M5 18.5h38V38a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#f4e7cb"/>
+<rect x="15" y="23" width="4.5" height="14" fill="#2a4d8c" stroke-width="1.5"/><rect x="19.5" y="23" width="4.5" height="14" fill="#a8361f" stroke-width="1.5"/><rect x="24" y="23" width="4.5" height="14" fill="#22663a" stroke-width="1.5"/><path d="M29.5 24.5l4.25-1.25 3.5 12.5-4.25 1.25z" fill="#e0b25a" stroke-width="1.5"/>
+</g>
+</svg>

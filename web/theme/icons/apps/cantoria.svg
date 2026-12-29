@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Cantoria</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#6e2f63"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(40 32 32)">
+<path d="M28.25 13l-3-4.5h13.5l-3 4.5z" fill="#c99d62" stroke-width="2"/>
+<rect x="28.25" y="12.5" width="7.5" height="18" fill="#c99d62"/>
+<circle cx="32" cy="41.5" r="14" fill="#f4e7cb"/>
+<path d="M32 27.5v28" stroke="#c99d62" stroke-width="1.5"/>
+<circle cx="32" cy="37" r="4.5" fill="#2b1c11" stroke="none"/>
+<circle cx="32" cy="37" r="2.25" fill="none" stroke="#c99d62" stroke-width="1.25"/>
+<rect x="26.5" y="46" width="11" height="3.5" rx="1.25" fill="#c99d62" stroke-width="1.75"/>
+</g>
+</g>
+</svg>

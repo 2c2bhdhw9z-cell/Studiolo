@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Tavola</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#a8361f"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 44l-4.5 9M44 44l4.5 9" stroke="#f4e7cb" stroke-width="3.5"/>
+<rect x="11" y="12" width="42" height="33" rx="2.5" fill="#c99d62"/>
+<rect x="15.5" y="16.5" width="33" height="24" rx="1" fill="#fdf8ec" stroke-width="2"/>
+<circle cx="25" cy="28.5" r="6" fill="none" stroke-width="2.5"/>
+<path d="M34 34.5l6.5-12 6.5 12z" fill="none" stroke="#2a4d8c" stroke-width="2.5"/>
+</g>
+</svg>

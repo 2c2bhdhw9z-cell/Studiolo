@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>JSON data</title>
+<g stroke="#2b1c11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4h17l9 9v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fdf8ec" stroke="none"/>
+<path d="M10 34h28v8a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#1f665c" stroke="none"/><path d="M10 34h28" stroke-width="1.5"/>
+<path d="M12 4h17l9 9v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none"/>
+<path d="M29 4v7a2 2 0 0 0 2 2h7z" fill="#f4e7cb"/>
+
+<path d="M20.5 14.5c-2.5 0-3.25 1-3.25 3v2.25c0 1.5-.75 2.25-2.25 2.25 1.5 0 2.25.75 2.25 2.25v2.25c0 2 .75 3 3.25 3M27.5 14.5c2.5 0 3.25 1 3.25 3v2.25c0 1.5.75 2.25 2.25 2.25-1.5 0-2.25.75-2.25 2.25v2.25c0 2-.75 3-3.25 3" fill="none" stroke-width="2.25"/>
+<path d="M24 20.25L25.75 22L24 23.75L22.25 22Z" fill="#2b1c11" stroke="none"/>
+</g>
+</svg>

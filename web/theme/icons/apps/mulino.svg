@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Mulino</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#6e2f63"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="10" y="10" width="44" height="44" rx="3" fill="#f4e7cb"/>
+<g fill="none" stroke-width="2.25">
+<rect x="14.5" y="14.5" width="35" height="35"/><rect x="21.5" y="21.5" width="21" height="21"/><rect x="28.5" y="28.5" width="7" height="7"/>
+<path d="M32 14.5v14M32 35.5v14M14.5 32h14M35.5 32h14"/>
+</g>
+<circle cx="21.5" cy="32" r="4.5" fill="#2b1c11" stroke="none"/>
+<circle cx="42.5" cy="21.5" r="4.5" fill="#c99d62" stroke-width="2"/>
+<circle cx="32" cy="49.5" r="4.5" fill="#2b1c11" stroke="none"/>
+</g>
+</svg>

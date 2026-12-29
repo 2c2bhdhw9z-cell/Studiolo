@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>Documents folder</title>
+<g stroke="#2b1c11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 12a2 2 0 0 1 2-2h11l3.5 4H41a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#c99d62"/>
+<path d="M5 18.5h38V38a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#f4e7cb"/>
+<path d="M15 25h18M15 30h18M15 35h11" stroke="#c99d62" stroke-width="2.25"/>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>Tavola board</title>
+<g stroke="#2b1c11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4h17l9 9v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fdf8ec" stroke="none"/>
+<path d="M10 34h28v8a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#a8361f" stroke="none"/><path d="M10 34h28" stroke-width="1.5"/>
+<path d="M12 4h17l9 9v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none"/>
+<path d="M29 4v7a2 2 0 0 0 2 2h7z" fill="#f4e7cb"/>
+
+<circle cx="19.5" cy="21.5" r="4.75" fill="none" stroke-width="2"/>
+<path d="M25 27.5l4.25-9 4.25 9z" fill="none" stroke="#2a4d8c" stroke-width="2"/>
+</g>
+</svg>

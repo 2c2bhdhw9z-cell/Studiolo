@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Bottega</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#a8361f"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 13h7.5v33h25v7.5H12z" fill="#e0b25a"/>
+<path d="M14.5 21h2.5M14.5 29h2.5M14.5 37h2.5" stroke-width="1.75"/>
+<rect x="22" y="11" width="30" height="35" rx="2" fill="#fdf8ec"/>
+<path d="M31 22.5l-5.5 6 5.5 6M43 22.5l5.5 6-5.5 6M39.5 20.5l-5 16" stroke-width="2.75"/>
+</g>
+</svg>
