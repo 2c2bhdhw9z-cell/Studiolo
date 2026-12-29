@@ -47,11 +47,11 @@ Convention: form controls are controlled. Pass `value`/`checked` and `onChange(n
 
 ### Verified in a real browser (port 18107, `/ui/gallery.html`; script `/projects/sandbox/ops/of2-test.sh`)
 - Context menu by right-click, walked with arrow keys: Down x4 reaches "Move to" (separator skipped), Right opens the submenu, Down skips the disabled "Library", Right opens a third level, Left goes back, Enter runs "Move ... to Notes" and focus returns to the target. Escape closes; outside click closes. `02-context-menu.png`, `03-submenus.png`.
-- MenuButton opens under itself; Escape closes and focus returns to the button. `04-menubutton.png`.
+- MenuButton opens under itself; Escape closes and focus returns to the button. From the keyboard, Enter or ArrowDown on the button opens it with the first item focused; ArrowUp wraps to the last. `04-menubutton.png`, `16-menubutton-keyboard.png`.
 - Confirm: Enter -> true, Escape -> false, focus back on the opener. Danger confirm focuses Cancel; Tab cycles Delete -> Close -> Cancel (trapped). `05-confirm.png`, `06-danger-confirm.png`.
 - Prompt: "ab" + Enter shows "Use at least 3 letters." inline; typing "c" clears it; Enter returns "abc"; Escape returns null; empty submit shows "A room needs a name." `07-prompt-error.png`.
-- Alert, and the Dialog component (focus on its field, Escape closes, no dialog left). `08-dialog.png`.
-- Toasts: three stacked plus an error with a Retry action; Retry runs, close button dismisses. `09-toasts.png`.
+- Alert, and the Dialog component: focus starts in its field, typing at the end and at the start keeps the caret where it is ("The Workshop II"), Tab goes field -> checkbox -> Cancel -> Save, Enter on Save saves, Escape cancels, no dialog left behind. `08-dialog.png`.
+- Toasts: three stacked plus an error with a Retry action; Retry runs, then the close button dismisses another. Pointer resting on the stack for 6.5 s keeps all three; 5.5 s after it leaves only the sticky one (timeout 0) is left. `09-toasts.png`, `09b-toasts-paused.png`, `15-toast-left-sticky.png`.
 - ListView: Down, Shift+Down x2 -> [2,3,4]; End + Enter opens the last; Ctrl+A selects all. SplitPane drag -> "Sidebar width 280px". `10-list.png`.
 - NumberField + twice, ArrowUp, typed 12 clamps to max 10 on blur; Tooltip on hover; IconButton letters. `14-p2-numberfield-tooltip.png`.
 - Lamplight + Vermilion: whole page, menu, prompt with error and three toasts. `11-lamplight.png`, `12-lamplight-menu.png`, `13-lamplight-prompt-toasts.png`. Day: `01-day.png`.
@@ -76,6 +76,8 @@ None. Only Preact and htm through `/os/lib.js`.
 - **Icon seat** (`/theme/icons/ui/<name>.svg`, single-colour line drawings; any fill/stroke colour works because they are used as masks): plus, edit, trash, copy, cut, paste, folder, file, inbox, send, archive, star, tag, search, settings, refresh, download, upload, share, more, close, check, chevron-right, chevron-down, bell, calendar, user, lock, info, warning. Until a file exists, `Icon` shows nothing, `IconButton` shows a letter, and the browser logs one 404 per missing name.
 - **Design seats**: keep the `[data-accent="..."]` selectors in `tokens.css` unscoped (not only on `html`); Avatar and ColorSwatches rely on them. Restyle `web/ui/ui.css` freely, but keep the class names.
 - **App seats**: use `onChange(value)`; put `data-autofocus` on the first field of a `Dialog`.
+
+- Toasts and tooltips repaint in a microtask. Painting synchronously let a focus event, fired while Preact removed a toast, start a second render of the same root, and after that the close buttons stopped working. Found and fixed during testing.
 
 ### Known problems / not built
 - P2 `Popover` and `TagInput` not built.
