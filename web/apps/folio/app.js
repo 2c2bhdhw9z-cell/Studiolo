@@ -130,6 +130,7 @@ export default function Folio({ win, os, args }) {
   const doc = useRef(null); // { path, mtime, savedKey, running, again, timer, editSince, paused }
   const pageRef = useRef({ size: 'a4', margins: 'normal' });
   const savedRange = useRef(null);
+  const loadSeq = useRef(0);
   const findRef = useRef();
   const H = useRef({});
 
@@ -301,7 +302,7 @@ export default function Folio({ win, os, args }) {
         if (!ok) return;
       }
     }
-    const prev = doc.current;
+    const seq = ++loadSeq.current; // only the latest open wins
     setLoading(true);
     setLoadError('');
     // No typing into the old document while the new one loads: it would be swapped away.
@@ -310,11 +311,14 @@ export default function Folio({ win, os, args }) {
       const st = await api.get('/api/fs/stat?path=' + enc(p));
       const res = await api.request('GET', '/api/fs/read?path=' + enc(p), undefined, { raw: true });
       const parsed = parseDoc(await res.text());
-      if (prev && doc.current === prev) {
+      if (seq !== loadSeq.current) return;
+      const cur = doc.current;
+      if (cur) {
         await saveNow();
-        if (prev.running) await prev.running;
-        clearTimeout(prev.timer);
+        if (cur.running) await cur.running;
+        clearTimeout(cur.timer);
       }
+      if (seq !== loadSeq.current) return;
       pageRef.current = parsed.page;
       setPageState(parsed.page);
       ed.innerHTML = clean(parsed.html) || '<p><br></p>';
@@ -342,8 +346,10 @@ export default function Folio({ win, os, args }) {
       if (!quiet) setLoadError(err.status === 404 ? `“${baseName(p)}” is not there any more. It may have been moved or deleted.` : err.message);
       if (!doc.current) setPath(null);
     } finally {
-      ed.contentEditable = 'true';
-      setLoading(false);
+      if (seq === loadSeq.current) {
+        ed.contentEditable = 'true';
+        setLoading(false);
+      }
     }
   }
 
@@ -928,6 +934,11 @@ export default function Folio({ win, os, args }) {
     const r = s.rangeCount && inEditor(s.anchorNode) && !s.isCollapsed ? s.getRangeAt(0).cloneRange() : null;
     if (!r) return toast('Select the words you want to comment on first.');
     const blockOf = (n) => (n.nodeType === 1 ? n : n.parentElement).closest(BLOCKS);
+    // A triple-click ends at the start of the next paragraph: keep it to the first one.
+    if (r.endOffset === 0 && blockOf(r.startContainer) !== blockOf(r.endContainer) && blockOf(r.startContainer)) {
+      const b = blockOf(r.startContainer);
+      r.setEnd(b, b.childNodes.length);
+    }
     if (blockOf(r.startContainer) !== blockOf(r.endContainer)) return toast('Select words within one paragraph to comment on them.');
     const text = await prompt({ title: 'Add a comment', label: 'Comment', value: '', confirmLabel: 'Add comment', validate: (v) => (v.trim() ? null : 'Write the comment first.') });
     if (text == null) return refocus(r);
@@ -1275,7 +1286,7 @@ export default function Folio({ win, os, args }) {
     else if (k === 'e' && shift) cmd('justifyCenter');
     else if (k === 'r' && shift) cmd('justifyRight');
     else if (k === 'j' && shift) cmd('justifyFull');
-    else if (e.altKey && k === 'm' && !shift) addComment();
+    else if (e.altKey && e.code === 'KeyM' && !shift) addComment();
     else if (e.altKey && /^Digit[1-4]$/.test(e.code) && shift) setBlock(['h1', 'h2', 'h3', 'h4'][Number(e.code[5]) - 1]);
     else done = false;
     if (done) {
