@@ -189,26 +189,27 @@ body.st-dragging .st-shelf-app::before { display: none; }
 .st-toast-x { border: 0; background: none; color: var(--st-ink-3); font-size: var(--st-text-l); padding: var(--st-space-2) var(--st-space-3); cursor: pointer; }
 
 /* Lock card */
-.st-lock { position: fixed; inset: 0; display: grid; place-items: center; align-content: center; gap: var(--st-space-6); background-color: var(--st-wall);
-  background-image: linear-gradient(45deg, color-mix(in srgb, var(--st-ink) 7%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--st-ink) 7%, transparent) 75%);
-  background-size: 56px 56px; }
+.st-lock { position: fixed; inset: 0; display: grid; place-items: center; }
+.st-lock::before { content: ""; position: absolute; inset: 0; background: var(--st-scrim); }
 .st-lock-time { text-align: center; color: var(--st-ink); }
-.st-lock-clock { font-family: var(--st-font-display); font-size: calc(var(--st-text-xl) * 4 * var(--st-text-scale, 1)); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px color-mix(in srgb, var(--st-surface) 60%, transparent); }
-.st-lock-date { font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); color: var(--st-ink-2); margin-top: var(--st-space-2); }
-.st-lock-card { width: 320px; display: grid; gap: var(--st-space-3); justify-items: stretch; text-align: center; padding: var(--st-space-5); background: var(--st-surface); border: 1px solid var(--st-line-strong); border-radius: var(--st-radius-l); box-shadow: var(--st-shadow-3); }
+.st-lock-clock { font-family: var(--st-font-display); font-size: calc(var(--st-text-xxl) * var(--st-text-scale, 1)); font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.st-lock-date { font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); color: var(--st-ink-2); margin-top: var(--st-space-1); }
+.st-lock-card { position: relative; width: 340px; box-sizing: border-box; display: grid; gap: var(--st-space-3); justify-items: stretch; text-align: center; padding: var(--st-space-5); background: var(--st-surface); border-radius: var(--st-radius-m); box-shadow: var(--st-inlay-ring), var(--st-shadow-3); }
 .st-avatar { justify-self: center; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--st-accent); color: var(--st-accent-ink); font-family: var(--st-font-display); font-size: calc(var(--st-text-xl) * 1.25); box-shadow: 0 0 0 3px var(--st-surface), 0 0 0 4px var(--st-line-strong); }
-.st-lock-name { font-family: var(--st-font-display); font-size: calc(var(--st-text-xl) * var(--st-text-scale, 1)); }
+.st-lock-name { font-family: var(--st-font-ui); font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); color: var(--st-ink); }
 .st-lock-sub { margin: 0; color: var(--st-ink-3); font-size: var(--st-text-s); }
 
 /* Sign-in */
-.st-signin { position: fixed; inset: 0; display: grid; place-items: center; background-color: var(--st-wall);
-  background-image: linear-gradient(45deg, color-mix(in srgb, var(--st-ink) 7%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--st-ink) 7%, transparent) 75%);
-  background-size: 56px 56px; }
-.st-signin-card { width: 340px; display: grid; gap: var(--st-space-3); padding: var(--st-space-6); background: var(--st-surface); color: var(--st-ink); border: 1px solid var(--st-line-strong); border-radius: var(--st-radius-l); box-shadow: var(--st-shadow-3); }
-.st-signin-card h1 { margin: 0; font-family: var(--st-font-display); font-weight: 500; font-size: calc(var(--st-text-xl) * var(--st-text-scale, 1)); }
+.st-signin { position: fixed; inset: 0; display: grid; place-items: center; overflow: auto; }
+.st-signin-card { width: 360px; box-sizing: border-box; display: grid; gap: var(--st-space-3); padding: var(--st-space-6); background: var(--st-surface); color: var(--st-ink); border-radius: var(--st-radius-m); box-shadow: var(--st-inlay-ring), var(--st-shadow-3); }
+.st-signin-mark { justify-self: start; max-width: none; }
+.st-signin-card h1 { margin: 0; font-family: var(--st-font-display); font-weight: 500; font-size: calc(var(--st-text-xxl) * var(--st-text-scale, 1)); line-height: 1.1; }
+.st-signin-card > .st-muted:first-of-type { color: var(--st-ink-2); }
+.st-signin-card .st-link { color: var(--st-accent); text-decoration: underline; justify-self: center; }
+.st-signin-card .st-small { font-size: var(--st-text-s); }
 .st-signin-card p { margin: 0; }
 .st-field { display: grid; gap: var(--st-space-1); font-size: var(--st-text-s); color: var(--st-ink-2); }
-.st-signin-card .st-btn.is-primary { min-height: 38px; }
+.st-signin-card .st-btn.is-primary { min-height: 34px; }
 
 /* Desk on the wall: /Desk files and folders */
 .st-deskicons { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }

@@ -59,7 +59,9 @@ export default function Docket({ win, os, args }) {
 | `os.api` | `get/post/put/patch/del(url, body)` from `/os/api.js`. Adds `X-Requested-With: studiolo`, parses JSON, throws `ApiError { status, message, code }`. |
 | `os.events` | `os.events.on(type, fn)` returns an unsubscribe function. Server-sent events of this user (`data.changed`, `settings.changed`, `fs.changed`, `notification`, ...). |
 | `os.openApp(id, args)` | Opens a window of app `id` in the current room and returns its window id. A `single` app is brought to the current room and focused instead; non-empty `args` replace its args. |
-| `os.openFile(path)` | Picks the app whose manifest `fileTypes` matches the end of `path` and opens it with `{ path }`. If no app matches, the shell shows a short message and returns `null`. |
+| `os.openFile(path, { app })` | Picks the app whose manifest `fileTypes` matches the end of `path` (or the app `app`) and opens it with `{ path }`. If a window of that app already shows `path`, that window is focused instead (the shell switches to its room). If no app matches, the shell shows a short message and returns `null`. |
+| `os.appsFor(path)` | The manifests of every app whose `fileTypes` match `path` (for an "Open with" menu); the first one is what `openFile` uses. |
+| `os.registerSearch({ id, label, search })` | Adds results to the Commonplace bar (Ctrl+K). `search(query)` returns (or resolves to) up to 6 items `{ label, sub, icon, run }`; they show under the heading `label`. Returns an unregister function; register while your app is open, unregister on unmount. |
 | `os.notify({ title, body, app, action, silent })` | `POST /api/notifications`. `action` is `{ app, args }` (or an app id); clicking the notification opens it. Without the notifications API it shows a toast instead. |
 | `os.settings.get(key)` | The current value (sync). `get()` returns a copy of all settings. |
 | `os.settings.set(key, value)` | `PATCH /api/settings`. Also `set({ a: 1, b: 2 })`. Resolves to all settings; rejects with the server's message. App-specific keys must look like `app.<id>.<name>`. |
@@ -71,7 +73,8 @@ export default function Docket({ win, os, args }) {
 |---|---|
 | `win.id` | Window id (stable across reloads; the layout is saved on the server). |
 | `win.setTitle(text)` | Title bar text. Empty text falls back to the app name. |
-| `win.setDirty(bool)` | While `true`, the title bar says "unsaved" and closing asks "Close without saving?" first. |
+| `win.setArgs(args)` | Replaces this window's args (a plain JSON object, e.g. `{ path }`). They are saved with the layout, so a reload or another browser reopens the window on the same thing. The app gets the new `args` prop. |
+| `win.setDirty(bool)` | While `true`, the title bar shows a small accent dot before the title and closing asks "Close without saving?" first. |
 | `win.close()` | Closes politely: runs `onBeforeClose` hooks, then asks if dirty. Resolves to `true` when the window closed. |
 | `win.onBeforeClose(fn)` | `fn()` may return (or resolve to) `false` to keep the window open. Returns an unsubscribe function. Runs before the dirty check, so an app can save and `setDirty(false)` here. |
 | `win.focused` | `true` while this window is the focused one. The component re-renders when it changes. Bind app shortcuts only while it is `true`. |

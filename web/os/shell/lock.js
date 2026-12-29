@@ -29,13 +29,13 @@ export function LockScreen({ user, onUnlocked, onSignOut }) {
     }
   }
   const h24 = settings.get('clock24') !== false;
-  return html`<main class="st-lock" aria-label="Locked">
-    <div class="st-lock-time">
-      <div class="st-lock-clock">${formatTime(now, h24)}</div>
-      <div class="st-lock-date">${fullDate(now)}</div>
-    </div>
+  const wall = settings.get('wall') || 'certosina';
+  return html`<main class="st-lock st-wall" data-wall=${wall} aria-label="Locked">
     <form class="st-lock-card" onSubmit=${submit}>
-      <div class="st-avatar" aria-hidden="true">${(user.displayName || user.username || '?').slice(0, 1).toUpperCase()}</div>
+      <div class="st-lock-time">
+        <div class="st-lock-clock">${formatTime(now, h24)}</div>
+        <div class="st-lock-date">${fullDate(now)}</div>
+      </div>
       <div class="st-lock-name">${user.displayName}</div>
       <p class="st-lock-sub">Your studiolo is locked.</p>
       <input ref=${input} class="st-input" name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"
