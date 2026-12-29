@@ -638,7 +638,7 @@ function Viewer({ os, entries, index, setIndex, onClose, onEdit, onStar, onTrash
     if (hidden || ev.target.closest('input, textarea, select')) return;
     const k = ev.key;
     const handled = () => { ev.preventDefault(); ev.stopPropagation(); };
-    if (k === 'Escape') { handled(); if (info) setInfo(false); else onClose(); }
+    if (k === 'Escape') { handled(); onClose(); }
     else if (k === 'ArrowRight' || k === 'PageDown') { handled(); go(1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { handled(); go(-1); }
     else if (k === 'Home') { handled(); setIndex(0); }
