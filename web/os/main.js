@@ -59,9 +59,24 @@ function Root() {
       setSt((s) => (s.phase === 'signin' ? s : { phase: 'signin', user: null, notice: 'You were signed out.' }));
     });
     const offLock = events.on('locked', () => setSt((s) => (s.user && s.phase === 'desktop' ? { ...s, phase: 'locked' } : s)));
+    // Another tab of this session may have locked, unlocked or signed out: check when this tab comes back.
+    const recheck = () => {
+      if (document.visibilityState !== 'visible') return;
+      api.get('/api/auth/me').then((me) => setSt((s) => {
+        if (s.phase === 'loading' || s.phase === 'signin') return s;
+        if (!me.user) return { phase: 'signin', user: null, notice: 'You were signed out.' };
+        if (me.locked && s.phase === 'desktop') return { ...s, phase: 'locked' };
+        if (!me.locked && s.phase === 'locked') return { ...s, phase: 'desktop' };
+        return s;
+      })).catch(() => {});
+    };
+    document.addEventListener('visibilitychange', recheck);
+    window.addEventListener('focus', recheck);
     return () => {
       offOut();
       offLock();
+      document.removeEventListener('visibilitychange', recheck);
+      window.removeEventListener('focus', recheck);
     };
   }, []);
 
