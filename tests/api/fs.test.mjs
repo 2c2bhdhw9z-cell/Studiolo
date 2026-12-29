@@ -12,7 +12,21 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PORT = Number(process.env.FS_TEST_PORT || 18102);
 const BASE = `http://127.0.0.1:${PORT}`;
-const QUOTA = 3 * 1024 * 1024; // small quota so the limit can be tested
+// Every new account gets the apps' sample files (web/apps/*/seed/files: books, pictures, music);
+// the quota leaves 3 MB on top of them, small enough that the limit can be tested.
+function treeBytes(dir) {
+  let n = 0;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    n += e.isDirectory() ? treeBytes(p) : e.isFile() ? fs.statSync(p).size : 0;
+  }
+  return n;
+}
+const SEED_BYTES = fs.readdirSync(path.join(ROOT, 'web', 'apps')).reduce((n, app) => {
+  const d = path.join(ROOT, 'web', 'apps', app, 'seed', 'files');
+  return fs.existsSync(d) ? n + treeBytes(d) : n;
+}, 0);
+const QUOTA = SEED_BYTES + 3 * 1024 * 1024;
 const SEEDED = ['Desk', 'Documents', 'Downloads', 'Library', 'Music', 'Notes', 'Pictures'];
 const q = encodeURIComponent;
 
@@ -527,7 +541,7 @@ test('usage, the quota and the 50 MB limit', async () => {
   const u0 = await get(c, '/api/fs/usage');
   assert.equal(u0.status, 200);
   assert.equal(u0.data.quota, QUOTA);
-  assert.ok(u0.data.used > 0 && u0.data.used < 500_000, 'the seeded files are counted');
+  assert.ok(u0.data.used >= SEED_BYTES && u0.data.used < SEED_BYTES + 500_000, 'the seeded files are counted');
   const two = Buffer.alloc(2 * 1024 * 1024, 7);
   assert.equal((await write(c, '/Desk/one.bin', two)).status, 200);
   assert.equal((await get(c, '/api/fs/usage')).data.used, u0.data.used + two.length);
@@ -616,8 +630,13 @@ test('one user never reaches another user\'s files, trash or meta', async () => 
   assert.equal((await read(b, '/Documents/secret-plan.txt')).status, 404);
   assert.equal((await stat(b, '/Documents/secret-plan.txt')).status, 404);
   assert.ok(!names(await list(b, '/Documents')).includes('secret-plan.txt'));
-  assert.deepEqual((await get(b, '/api/fs/search?q=treasure')).data.entries, []);
-  assert.deepEqual((await get(b, '/api/fs/search?q=secret')).data.entries, []);
+  // The sample books mention treasure and secrets too: Bob finds exactly Alice's hits minus her own file.
+  const hits = async (u, w) => (await get(u, `/api/fs/search?q=${w}`)).data.entries.map((e) => e.path).sort();
+  for (const w of ['treasure', 'secret']) {
+    const aliceHits = await hits(a, w);
+    assert.ok(aliceHits.includes('/Documents/secret-plan.txt'), w);
+    assert.deepEqual(await hits(b, w), aliceHits.filter((x) => x !== '/Documents/secret-plan.txt'), w);
+  }
   assert.ok(!(await get(b, '/api/fs/starred')).data.entries.some((e) => e.path === '/Documents/secret-plan.txt'));
   assert.ok(!(await get(b, '/api/fs/recent')).data.entries.some((e) => e.path === '/Documents/secret-plan.txt'));
   assert.equal((await post(b, '/api/fs/meta', { path: '/Documents/secret-plan.txt', starred: false })).status, 404);
