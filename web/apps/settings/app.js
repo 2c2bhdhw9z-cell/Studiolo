@@ -1,7 +1,7 @@
 // Settings: appearance, account, date and time, notifications, storage and about. Everything is saved on the server;
 // theme, accent, text size and motion apply in every tab through `settings.changed` (the shell's theme.js).
 import { html, useEffect, useRef, useState } from '/os/lib.js';
-import { Button, TextField, Switch, Segmented, ProgressBar, Icon, Badge, toast, formatBytes, formatTime, formatDate, formatRelative, cx } from '/ui/index.js';
+import { Button, TextField, Switch, Segmented, ProgressBar, Icon, toast, formatBytes, formatTime, formatDate, formatRelative, cx } from '/ui/index.js';
 
 const SECTIONS = [
   { id: 'appearance', label: 'Appearance', icon: 'palette' },
@@ -293,7 +293,7 @@ function Account({ os }) {
                 (x) => html`<li class="settings-session" key=${x.id}>
                   <${Icon} name="monitor" size=${20} />
                   <div class="settings-session__text">
-                    <div class="settings-session__name">${describeUA(x.userAgent)} ${x.current && html`<${Badge} kind="accent">This browser<//>`}</div>
+                    <div class="settings-session__name">${describeUA(x.userAgent)} ${x.current && html`<span class="settings-tag">This browser</span>`}</div>
                     <div class="settings-row__hint">Signed in ${formatDate(x.createdAt)} · last active ${formatRelative(x.lastSeen)}</div>
                   </div>
                   ${!x.current && html`<${Button} size="s" onClick=${() => signOut(x)}>Sign out<//>`}
