@@ -1,0 +1,9 @@
+@import url('/apps/reckoner/converter.css');
+@import url('/apps/reckoner/programmer.css');
+
+/* Reckoner shell and the Standard / Scientific calculator. */
+.rk { display: flex; flex-direction: column; height: 100%; background: var(--st-surface); color: var(--st-ink); font-family: var(--st-font-ui); }
+.rk-bar { flex: none; padding: var(--st-space-2) var(--st-space-3); border-bottom: 1px solid var(--st-line); }
+.rk-body { flex: 1; min-height: 0; position: relative; }
+.rk-mode { position: absolute; inset: 0; overflow: auto; }
+.rk-mode[hidden] { display: none; }

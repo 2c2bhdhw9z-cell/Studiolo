@@ -1,0 +1,14 @@
+{
+  "id": "reckoner",
+  "name": "Reckoner",
+  "subtitle": "Calculator",
+  "icon": "/theme/icons/apps/reckoner.svg",
+  "entry": "/apps/reckoner/app.js",
+  "css": "/apps/reckoner/app.css",
+  "fileTypes": [],
+  "size": { "w": 760, "h": 560 },
+  "minSize": { "w": 420, "h": 460 },
+  "single": true,
+  "category": "work",
+  "order": 46
+}

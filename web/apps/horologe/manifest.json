@@ -1,0 +1,14 @@
+{
+  "id": "horologe",
+  "name": "Horologe",
+  "subtitle": "Clocks",
+  "icon": "/theme/icons/apps/horologe.svg",
+  "entry": "/apps/horologe/app.js",
+  "css": "/apps/horologe/app.css",
+  "fileTypes": [],
+  "size": { "w": 880, "h": 620 },
+  "minSize": { "w": 560, "h": 440 },
+  "single": true,
+  "category": "work",
+  "order": 45
+}
