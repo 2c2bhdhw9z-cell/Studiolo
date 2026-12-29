@@ -36,3 +36,10 @@ These books are copied into every new account's `/Library` folder. Each is a pub
 - Source: Project Gutenberg eBook #4028, https://www.gutenberg.org/ebooks/4028 (plain text: https://www.gutenberg.org/cache/epub/4028/pg4028.txt)
 - Licence: public domain in the United States (Project Gutenberg).
 - File: 1,020,771 bytes.
+
+## Giorgio Vasari - Lives of the Artists, Volume IV.md
+
+- Work: Giorgio Vasari, *Lives of the Most Eminent Painters, Sculptors and Architects*, Volume IV (1550, enlarged 1568), translated by Gaston du C. de Vere (1912–1915): Filippino Lippi to Il Cronaca, with Leonardo da Vinci, Giorgione, Correggio, Bramante and Raphael. Illustration captions and the index of names were left out.
+- Source: Project Gutenberg eBook #28420, https://www.gutenberg.org/ebooks/28420 (plain text: https://www.gutenberg.org/cache/epub/28420/pg28420.txt)
+- Licence: public domain in the United States (Project Gutenberg).
+- File: 500,645 bytes.
