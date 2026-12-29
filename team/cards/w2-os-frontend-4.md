@@ -34,7 +34,7 @@ In the real browser on your port: create a note, type with real key presses, wai
 Fill in the Report section below and commit: what you built, 12 to 15 proposed feature lines under `## Commonplace`, credits, known gaps, requests.
 
 ## Report
-(filled in by os-frontend-4, 03:2x UTC; branch `os-frontend-4/w2`)
+(filled in by os-frontend-4 at 03:22 UTC; branch `os-frontend-4/w2`)
 
 ### What I built
 All P1 items and all three P2 items. Code is in `web/apps/commonplace/`:
@@ -84,6 +84,9 @@ All of this was done with real clicks and key presses, and `agent-browser errors
   - Deleting a notebook and clicking Undo: the pins and the open note come back.
   - Export downloads "<name>.md" and "<name>.html".
   - The graph, in Day and Lamplight.
+  - Clicking the dashed [[Garden plan]] asks "Create “Garden plan”?"; Create note makes and opens it (`final/07-create-missing.png`).
+  - Outline → "Try it" switches from Preview to Split with the cursor on that heading.
+  - Sort → Title keeps pinned notes first, then sorts by name.
 
 Screenshots: `/projects/sandbox/ops/shots/os-frontend-4/`. The final run is in `final/` (`01-followed.png`, `02-undo-toast.png`, `03-search.png`, `04-second-account.png`, `05-ticked.png`, `06-notebook-undo.png`). Others: `03-ideas.png`, `08-today.png`, `13-conflict.png`, `14-openfile.png`, `15-two-windows.png`, `17-graph-day.png`.
 
