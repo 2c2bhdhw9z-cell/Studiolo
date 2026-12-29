@@ -1,0 +1,14 @@
+{
+  "id": "coffer",
+  "name": "Coffer",
+  "subtitle": "Vault",
+  "icon": "/theme/icons/apps/coffer.svg",
+  "entry": "/apps/coffer/app.js",
+  "css": "/apps/coffer/app.css",
+  "fileTypes": [],
+  "size": { "w": 1040, "h": 640 },
+  "minSize": { "w": 760, "h": 440 },
+  "single": true,
+  "category": "system",
+  "order": 830
+}

@@ -6,6 +6,7 @@
 import { WORDS } from './words.js';
 
 export const ITERATIONS = 310000;
+export const WORDS_COUNT = WORDS.length;
 export const MAX_ITERATIONS = 5000000; // refuse absurd counts in a tampered backup instead of hanging the tab
 const VERIFIER_TEXT = 'coffer-verifier-v1';
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
