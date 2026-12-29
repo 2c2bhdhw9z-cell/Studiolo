@@ -61,7 +61,7 @@ Convention: form controls are controlled. Pass `value`/`checked` and `onChange(n
 ### Proposed feature lines
 ## UI kit
 - Component gallery: open `/ui/gallery.html`, choose Lamplight and the Vermilion swatch at the top; every button, field, menu and list changes with it.
-- Context menus with submenus: in the gallery, right-click the dashed box, press Down four times and Right, then Enter on "Notes"; the line under the box says "Move the wall to Notes".
+- Context menus with submenus: in the gallery, right-click the dashed box, press Down four times, then Right, Down and Enter; the line under the box says "Move the wall to Notes".
 - Prompt with inline validation: in the gallery click Prompt, type "ab" and press Enter; "Use at least 3 letters." appears under the field, and the dialog closes after you type one more letter and press Enter.
 - Stacked toasts: in the gallery click "Stack three"; three notes stack at the bottom right; while the pointer rests on the stack none of them closes, and 5 seconds after it leaves only the third (which stays until dismissed) is left.
 
