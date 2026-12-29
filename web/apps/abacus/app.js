@@ -317,8 +317,21 @@ function Workbook({ os, win, path }) {
     [],
   );
   useEffect(() => {
+    // Leaving the page: commit a cell being typed and send the last save with keepalive,
+    // so a reload right after typing loses nothing.
     const flushNow = () => {
-      if (saver.current.timer) flush();
+      live.current.commitEdit?.();
+      const s = saver.current;
+      if (!s.timer || !wbRef.current) return;
+      clearTimeout(s.timer);
+      s.timer = null;
+      const body = serialize();
+      const q = `/api/fs/write?path=${enc(path)}&overwrite=1${s.mtime && !s.inFlight ? `&ifMtime=${s.mtime}` : ''}`;
+      try {
+        fetch(q, { method: 'PUT', body, keepalive: body.length < 60000, credentials: 'same-origin', headers: { 'X-Requested-With': 'studiolo', 'X-Client-Id': clientId } });
+      } catch {
+        /* the page is going away */
+      }
     };
     window.addEventListener('pagehide', flushNow);
     return () => {
