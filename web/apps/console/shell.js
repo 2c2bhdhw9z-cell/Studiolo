@@ -730,7 +730,7 @@ def('tree', 'tree [-a] [path]', 'Draw the folders and files under a path', async
   let root;
   try { root = await c.sys.fs.stat(p); } catch (err) { throw new ShellError(`tree: ${why(err, start)}`); }
   if (root.type !== 'dir') throw new ShellError(`tree: “${start}” is a file, not a folder.`);
-  io.out(start + '\n', { path: p, dir: true });
+  io.out((p === '/' && (start === '/' || start === '~') ? '~' : start) + '\n', { path: p, dir: true });
   let nd = 0;
   let nf = 0;
   const budget = { left: 3000 };
