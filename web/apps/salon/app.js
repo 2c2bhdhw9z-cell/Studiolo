@@ -311,7 +311,7 @@ export default function Salon({ win, os, args }) {
         putConv({ ...c });
         setHighlight(messageId);
         clearTimeout(hlTimer.current);
-        hlTimer.current = setTimeout(() => setHighlight(null), 2600);
+        hlTimer.current = setTimeout(() => setHighlight(null), 4000);
         return;
       }
       if (!c.hasMore || !c.messages.length) {
