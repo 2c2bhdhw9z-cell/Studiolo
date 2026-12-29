@@ -1,0 +1,14 @@
+{
+  "id": "monochord",
+  "name": "Monochord",
+  "subtitle": "Music studio",
+  "icon": "/theme/icons/apps/monochord.svg",
+  "entry": "/apps/monochord/app.js",
+  "css": "/apps/monochord/app.css",
+  "fileTypes": [".mono"],
+  "size": { "w": 1120, "h": 700 },
+  "minSize": { "w": 760, "h": 480 },
+  "single": false,
+  "category": "create",
+  "order": 66
+}
