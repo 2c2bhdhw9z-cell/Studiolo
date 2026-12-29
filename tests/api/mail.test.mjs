@@ -149,7 +149,7 @@ test('reply keeps the thread and quotes the original; the thread view shows both
   assert.match(r.data.body, /^Thank you, Ana\. Shelves are fine\.\n\nOn .+, Ana Rossi wrote:\n> Dear Ben,\n>\n> here is the \*\*plan\*\*\.$/);
   await anaLive.wait('mail.changed', (d) => d.reason === 'new');
 
-  const all = await ben.post(`/api/mail/messages/${ids.benGot}/reply`, { body: 'To everyone.', all: true });
+  const all = await ben.post(`/api/mail/messages/${ids.benGot}/reply`, { body: 'Agreed by all.', all: true });
   assert.deepEqual(all.data.to, [ana.id]);
   assert.deepEqual(all.data.cc, [cy.id], 'reply all goes to the others on the letter, not to yourself');
   assert.equal(all.data.subject, 'Re: The library plan');
@@ -207,7 +207,7 @@ test('drafts are saved and updated, stay private, and become a sent letter when 
   // A reply can start as a draft with the quote already in it.
   const rd = await ana.post(`/api/mail/messages/${ids.anaReply}/reply`, { send: false });
   assert.equal(rd.data.folder, 'drafts');
-  assert.match(rd.data.body, /^\n\nOn .+, Ben Medici wrote:\n> To everyone\.\n>\n> On /);
+  assert.match(rd.data.body, /^\n\nOn .+, Ben Medici wrote:\n> Agreed by all\.\n>\n> On /);
   assert.equal(rd.data.threadId, ids.thread);
 
   const s = await ana.post(`/api/mail/drafts/${d.data.id}/send`, { subject: 'Shelves' });
@@ -256,10 +256,10 @@ test('star, unread, archive, trash and delete forever', async () => {
 });
 
 test('search finds subject, body and sender words in your own mailbox only', async () => {
-  const body = await cy.get('/api/mail/search?q=everyone');
+  const body = await cy.get('/api/mail/search?q=agreed');
   assert.equal(body.status, 200);
   assert.equal(body.data.messages.length, 1);
-  assert.match(body.data.messages[0].snippet, /To everyone/);
+  assert.match(body.data.messages[0].snippet, /Agreed by all/);
   assert.equal(body.data.messages[0].subject, 'Re: The library plan');
   const bySender = await ana.get('/api/mail/search?q=ben%20medici');
   assert.ok(bySender.data.messages.length >= 2);
@@ -287,7 +287,7 @@ test('an outsider can reach none of their letters, threads or attachments', asyn
     await eve.del(`/api/mail/messages/${anaSent.id}`),
   ];
   for (const r of checks) assert.equal(r.status, 404, JSON.stringify(r.data));
-  assert.deepEqual((await eve.get('/api/mail/search?q=everyone')).data.messages, []);
+  assert.deepEqual((await eve.get('/api/mail/search?q=agreed')).data.messages, []);
   assert.deepEqual((await eve.get('/api/mail/search?q=ana')).data.messages, []);
   assert.deepEqual((await eve.get('/api/mail/search?q=library')).data.messages, []);
   const mine = await eve.get('/api/mail/messages?folder=inbox');

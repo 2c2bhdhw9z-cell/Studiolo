@@ -217,7 +217,7 @@ export default function chatRoutes(router, s) {
       roomsDoc.save();
       if (lorenzo && bianca) {
         post(room, lorenzo, 'Welcome to General, the room where everyone on this Studiolo meets. Pull up a chair.', { at: ago(150), notify: false });
-        post(room, bianca, "Ciao a tutti! I'm Bianca. Ask me anything about the apps: I know where every cupboard key is kept.", { at: ago(140), notify: false });
+        post(room, bianca, "Ciao a tutti! I'm Bianca. Lorenzo and I are the residents here: we keep the room warm until everyone arrives.", { at: ago(140), notify: false });
         post(room, lorenzo, "A tip: type @ and someone's username to get their attention. They receive a notification.", { at: ago(120), notify: false });
         const last = post(room, bianca, 'And in Letters you can attach any file from your Cabinet. The other person can save it straight into their own files.', { at: ago(90), notify: false });
         const m = msgDoc(GENERAL).data.messages.find((x) => x.id === last.id);
@@ -249,7 +249,7 @@ export default function chatRoutes(router, s) {
     }
     if (bianca) {
       const { room } = dmBetween(bianca.id, user.id);
-      post(room, bianca, `Ciao ${user.displayName}! I'm Bianca. If you get lost, write to me here, or say hello to everyone in General.`, { notify: false });
+      post(room, bianca, `Ciao ${user.displayName}! I'm Bianca, one of the two residents of this Studiolo. This is a direct conversation: only the two people in it can read it. Start one with anyone on this Studiolo, or say hello to everyone in General.`, { notify: false });
     }
   }
   s.bus.on('user:created', (user) => {

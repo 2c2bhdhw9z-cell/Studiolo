@@ -85,8 +85,8 @@ This little palace is yours to work in. A few things to try first:
 
 - **Cabinet** keeps your files, **Commonplace** your notes and **Docket** your tasks.
 - Press **Ctrl+K** to open the Commonplace bar and find anything.
-- Write to anyone here from **Letters**. Reply to this letter if you like; I read everything.
-- Come and say hello in **Salon**: Bianca is usually in General.
+- Write to anyone here from **Letters**. They can save your attachments straight into their own files.
+- Say hello to everyone in **Salon**, in the room called General.
 
 I have attached a short guide. Choose "Save to my files" to keep it in your Downloads.
 
@@ -556,12 +556,15 @@ export default function mailRoutes(router, s) {
     if (b.starred !== undefined) m.starred = b.starred;
     if (labels) m.labels = labels;
   }
-  function moveTo(m, folder) {
+  function checkMove(m, folder) {
     if (typeof folder !== 'string' || !FOLDERS.includes(folder)) throw new HttpError(400, `folder is one of ${FOLDERS.join(', ')}.`, 'bad_folder');
     const home = HOME[m.kind];
     if (folder !== home && folder !== 'archive' && folder !== 'trash') {
       throw new HttpError(400, `This letter can go to ${FOLDER_NAMES[home]}, Archive or Trash.`, 'bad_folder');
     }
+  }
+  function moveTo(m, folder) {
+    checkMove(m, folder);
     m.folder = folder;
   }
 
@@ -585,6 +588,9 @@ export default function mailRoutes(router, s) {
     const b = await body(ctx);
     if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 1000) throw new HttpError(400, 'ids is a list of letter ids.', 'bad_input');
     const list = [...new Set(b.ids)].map((id) => find(ctx.user.id, id));
+    if (b.read !== undefined && typeof b.read !== 'boolean') throw new HttpError(400, 'read is true or false.', 'bad_input');
+    if (b.starred !== undefined && typeof b.starred !== 'boolean') throw new HttpError(400, 'starred is true or false.', 'bad_input');
+    if (b.folder !== undefined) for (const m of list) checkMove(m, b.folder); // all or nothing
     for (const m of list) {
       applyFlags(m, { read: b.read, starred: b.starred });
       if (b.folder !== undefined) moveTo(m, b.folder);
