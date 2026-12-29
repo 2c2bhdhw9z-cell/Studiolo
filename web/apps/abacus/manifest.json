@@ -1,0 +1,14 @@
+{
+  "id": "abacus",
+  "name": "Abacus",
+  "subtitle": "Spreadsheet",
+  "icon": "/theme/icons/apps/abacus.svg",
+  "entry": "/apps/abacus/app.js",
+  "css": "/apps/abacus/app.css",
+  "fileTypes": [".abacus", ".csv"],
+  "size": { "w": 900, "h": 580 },
+  "minSize": { "w": 480, "h": 320 },
+  "single": false,
+  "category": "work",
+  "order": 40
+}

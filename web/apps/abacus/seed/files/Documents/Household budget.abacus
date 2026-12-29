@@ -1,0 +1,261 @@
+{
+ "app": "abacus",
+ "version": 1,
+ "active": 0,
+ "freezeTop": false,
+ "sheets": [
+  {
+   "name": "Budget",
+   "cells": {
+    "A1": {
+     "v": "Household budget",
+     "b": true,
+     "color": "lapis"
+    },
+    "A2": {
+     "v": "December 2026",
+     "i": true
+    },
+    "A4": {
+     "v": "Income",
+     "b": true
+    },
+    "B4": {
+     "v": "Amount",
+     "b": true,
+     "align": "right"
+    },
+    "A5": {
+     "v": "Salary"
+    },
+    "B5": {
+     "v": "3200",
+     "fmt": "currency"
+    },
+    "A6": {
+     "v": "Freelance work"
+    },
+    "B6": {
+     "v": "450",
+     "fmt": "currency"
+    },
+    "A7": {
+     "v": "Total income",
+     "b": true
+    },
+    "B7": {
+     "v": "=SUM(B5:B6)",
+     "fmt": "currency",
+     "b": true
+    },
+    "A9": {
+     "v": "Expenses",
+     "b": true,
+     "fill": "ochre"
+    },
+    "B9": {
+     "v": "Budget",
+     "b": true,
+     "fill": "ochre",
+     "align": "right"
+    },
+    "C9": {
+     "v": "Actual",
+     "b": true,
+     "fill": "ochre",
+     "align": "right"
+    },
+    "D9": {
+     "v": "Difference",
+     "b": true,
+     "fill": "ochre",
+     "align": "right"
+    },
+    "A10": {
+     "v": "Rent"
+    },
+    "B10": {
+     "v": "1100",
+     "fmt": "currency"
+    },
+    "C10": {
+     "v": "1100",
+     "fmt": "currency"
+    },
+    "D10": {
+     "v": "=B10-C10",
+     "fmt": "currency"
+    },
+    "A11": {
+     "v": "Groceries"
+    },
+    "B11": {
+     "v": "420",
+     "fmt": "currency"
+    },
+    "C11": {
+     "v": "386.4",
+     "fmt": "currency"
+    },
+    "D11": {
+     "v": "=B11-C11",
+     "fmt": "currency"
+    },
+    "A12": {
+     "v": "Utilities"
+    },
+    "B12": {
+     "v": "180",
+     "fmt": "currency"
+    },
+    "C12": {
+     "v": "201.75",
+     "fmt": "currency"
+    },
+    "D12": {
+     "v": "=B12-C12",
+     "fmt": "currency"
+    },
+    "A13": {
+     "v": "Transport"
+    },
+    "B13": {
+     "v": "120",
+     "fmt": "currency"
+    },
+    "C13": {
+     "v": "96",
+     "fmt": "currency"
+    },
+    "D13": {
+     "v": "=B13-C13",
+     "fmt": "currency"
+    },
+    "A14": {
+     "v": "Insurance"
+    },
+    "B14": {
+     "v": "85",
+     "fmt": "currency"
+    },
+    "C14": {
+     "v": "85",
+     "fmt": "currency"
+    },
+    "D14": {
+     "v": "=B14-C14",
+     "fmt": "currency"
+    },
+    "A15": {
+     "v": "Eating out"
+    },
+    "B15": {
+     "v": "150",
+     "fmt": "currency"
+    },
+    "C15": {
+     "v": "172.3",
+     "fmt": "currency"
+    },
+    "D15": {
+     "v": "=B15-C15",
+     "fmt": "currency"
+    },
+    "A16": {
+     "v": "Savings"
+    },
+    "B16": {
+     "v": "500",
+     "fmt": "currency"
+    },
+    "C16": {
+     "v": "500",
+     "fmt": "currency"
+    },
+    "D16": {
+     "v": "=B16-C16",
+     "fmt": "currency"
+    },
+    "A17": {
+     "v": "Fun"
+    },
+    "B17": {
+     "v": "120",
+     "fmt": "currency"
+    },
+    "C17": {
+     "v": "88",
+     "fmt": "currency"
+    },
+    "D17": {
+     "v": "=B17-C17",
+     "fmt": "currency"
+    },
+    "A18": {
+     "v": "Total expenses",
+     "b": true
+    },
+    "B18": {
+     "v": "=SUM(B10:B17)",
+     "fmt": "currency",
+     "b": true
+    },
+    "C18": {
+     "v": "=SUM(C10:C17)",
+     "fmt": "currency",
+     "b": true
+    },
+    "D18": {
+     "v": "=SUM(D10:D17)",
+     "fmt": "currency",
+     "b": true
+    },
+    "A20": {
+     "v": "Left over this month",
+     "b": true
+    },
+    "B20": {
+     "v": "=B7-C18",
+     "fmt": "currency",
+     "b": true,
+     "color": "malachite"
+    },
+    "A21": {
+     "v": "Share of income spent"
+    },
+    "B21": {
+     "v": "=C18/B7",
+     "fmt": "percent"
+    },
+    "A22": {
+     "v": "Biggest expense"
+    },
+    "B22": {
+     "v": "=INDEX(A10:A17,MATCH(MAX(C10:C17),C10:C17,0))"
+    },
+    "A23": {
+     "v": "Categories over budget"
+    },
+    "B23": {
+     "v": "=COUNTIF(D10:D17,\"<0\")"
+    }
+   },
+   "colWidths": {
+    "0": 170,
+    "3": 104
+   },
+   "rowHeights": {},
+   "charts": [
+    {
+     "id": "budgetvsactual",
+     "type": "bar",
+     "range": "A9:C17",
+     "x": 482,
+     "y": 72,
+     "w": 350,
+     "h": 260
+    }
+   ]
+  }
+ ]
+}
