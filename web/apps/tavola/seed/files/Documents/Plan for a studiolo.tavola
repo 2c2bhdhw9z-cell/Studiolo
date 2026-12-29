@@ -1,0 +1,29 @@
+{
+ "type": "tavola",
+ "version": 1,
+ "items": [
+  {"id":"f1","type":"frame","x":-40,"y":-40,"w":1000,"h":420,"text":"1 · The room","style":{"stroke":"ink","fill":"none","width":2,"dash":"solid","size":16,"align":"left"}},
+  {"id":"f2","type":"frame","x":-40,"y":440,"w":1000,"h":380,"text":"2 · The order of work","style":{"stroke":"ink","fill":"none","width":2,"dash":"solid","size":16,"align":"left"}},
+  {"id":"n1","type":"note","x":0,"y":0,"w":200,"h":180,"text":"A small room, no more than four metres by five, with one high window to the east.","style":{"stroke":"ink","fill":"ochre","width":2,"dash":"solid","size":18,"align":"left"}},
+  {"id":"n2","type":"note","x":240,"y":0,"w":200,"h":180,"text":"Walnut panelling to the height of a person, painted shelves above.","style":{"stroke":"ink","fill":"verdigris","width":2,"dash":"solid","size":18,"align":"left"}},
+  {"id":"n3","type":"note","x":480,"y":0,"w":200,"h":180,"text":"Intarsia doors that seem half open: a lute, an armillary sphere, books.","style":{"stroke":"ink","fill":"lapis","width":2,"dash":"solid","size":18,"align":"left"}},
+  {"id":"n4","type":"note","x":720,"y":0,"w":200,"h":180,"text":"Ask: can the desk face the window without glare on the page?","style":{"stroke":"ink","fill":"vermilion","width":2,"dash":"solid","size":18,"align":"left"}},
+  {"id":"t1","type":"text","x":0,"y":220,"w":560,"h":66,"text":"Federico's studiolo in Urbino is the model:\nquiet, private, every object chosen.","style":{"stroke":"ink","fill":"none","width":2,"dash":"solid","size":24,"align":"left"}},
+  {"id":"t2","type":"text","x":600,"y":250,"w":330,"h":58,"text":"Budget: 1,200 florins, half for the woodwork.","style":{"stroke":"murex","fill":"none","width":2,"dash":"solid","size":18,"align":"left"}},
+  {"id":"s1","type":"rect","x":0,"y":520,"w":180,"h":100,"text":"Measure the room","style":{"stroke":"ink","fill":"paper","width":2,"dash":"solid","size":18,"align":"center"}},
+  {"id":"s2","type":"rect","x":280,"y":520,"w":180,"h":100,"text":"Draw the panels","style":{"stroke":"lapis","fill":"lapis","width":2,"dash":"solid","size":18,"align":"center"}},
+  {"id":"s3","type":"diamond","x":540,"y":500,"w":180,"h":140,"text":"Patron agrees?","style":{"stroke":"vermilion","fill":"vermilion","width":2,"dash":"solid","size":18,"align":"center"}},
+  {"id":"s4","type":"ellipse","x":790,"y":520,"w":150,"h":100,"text":"Order the walnut","style":{"stroke":"malachite","fill":"malachite","width":2,"dash":"solid","size":18,"align":"center"}},
+  {"id":"s5","type":"rect","x":540,"y":700,"w":180,"h":90,"text":"Change the drawings","style":{"stroke":"ochre","fill":"none","width":2,"dash":"dashed","size":18,"align":"center"}},
+  {"id":"p1","type":"pen","x":20,"y":680,"w":220,"h":70,"points":[[0,40],[20,22],[45,10],[70,14],[90,34],[110,52],[135,60],[160,50],[180,30],[200,14],[220,8]],"pw":220,"ph":70,"text":"","style":{"stroke":"murex","fill":"none","width":3,"dash":"solid","size":18,"align":"center"}},
+  {"id":"t3","type":"text","x":20,"y":756,"w":260,"h":32,"text":"Sketch of the cornice line","style":{"stroke":"murex","fill":"none","width":2,"dash":"solid","size":14,"align":"left"}}
+ ],
+ "connectors": [
+  {"id":"c1","type":"arrow","a":{"id":"s1","x":90,"y":570},"b":{"id":"s2","x":370,"y":570},"label":"two days","style":{"stroke":"ink","fill":"none","width":2,"dash":"solid","size":14,"align":"center"}},
+  {"id":"c2","type":"arrow","a":{"id":"s2","x":370,"y":570},"b":{"id":"s3","x":630,"y":570},"label":"","style":{"stroke":"ink","fill":"none","width":2,"dash":"solid","size":14,"align":"center"}},
+  {"id":"c3","type":"arrow","a":{"id":"s3","x":630,"y":570},"b":{"id":"s4","x":865,"y":570},"label":"yes","style":{"stroke":"malachite","fill":"none","width":2,"dash":"solid","size":14,"align":"center"}},
+  {"id":"c4","type":"arrow","a":{"id":"s3","x":630,"y":570},"b":{"id":"s5","x":630,"y":745},"label":"no","style":{"stroke":"vermilion","fill":"none","width":2,"dash":"solid","size":14,"align":"center"}},
+  {"id":"c5","type":"line","a":{"id":"n3","x":580,"y":90},"b":{"id":"n4","x":820,"y":90},"label":"","style":{"stroke":"ink","fill":"none","width":1,"dash":"dotted","size":14,"align":"center"}}
+ ],
+ "view": {"x": -80, "y": -90, "zoom": 0.8, "grid": true}
+}
