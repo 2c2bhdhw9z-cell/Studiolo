@@ -1239,7 +1239,7 @@ export default function Tavola({ win, os, args }) {
       <svg ref=${svgRef} class="tv-svg" style=${{ cursor, background: pal.surface }} role="application" aria-label="Board"
         onPointerDown=${onPointerDown} onPointerMove=${onPointerMove} onPointerUp=${onPointerUp} onPointerCancel=${onPointerUp}
         onDblClick=${onDblClick} onContextMenu=${onContextMenu} onAuxClick=${(e) => e.button === 1 && e.preventDefault()}>
-        ${v.grid && html`<defs><pattern id=${gid} width=${gridStep} height=${gridStep} patternUnits="userSpaceOnUse" x=${-((v.x * z) % gridStep)} y=${-((v.y * z) % gridStep)}>
+        ${v.grid && !S.present && html`<defs><pattern id=${gid} width=${gridStep} height=${gridStep} patternUnits="userSpaceOnUse" x=${-((v.x * z) % gridStep)} y=${-((v.y * z) % gridStep)}>
           <circle cx=${gridStep / 2} cy=${gridStep / 2} r="1.1" fill=${pal.lineStrong} /></pattern></defs>
           <rect x="0" y="0" width="100%" height="100%" fill=${`url(#${gid})`} pointer-events="none" />`}
         <g transform=${`scale(${z}) translate(${-v.x} ${-v.y})`}>
