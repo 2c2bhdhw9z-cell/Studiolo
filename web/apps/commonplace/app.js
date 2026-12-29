@@ -37,6 +37,7 @@ const ROOT = '/Notes';
 const PIN_KEY = 'app.commonplace.pinned';
 const SORT_KEY = 'app.commonplace.sort';
 const MODE_KEY = 'app.commonplace.mode';
+const OPEN_KEY = 'app.commonplace.open';
 const SAVE_DELAY = 700;
 
 const enc = encodeURIComponent;
@@ -124,6 +125,20 @@ export default function Commonplace({ win, os, args }) {
   const [saveState, setSaveState] = useState('saved'); // saved | unsaved | saving | error | conflict
   const [saveError, setSaveError] = useState('');
 
+  // Each window has its own origin, so two Commonplace windows in one tab still see each other's changes.
+  const origin = useMemo(() => `${clientId}.${win.id}`.slice(0, 100), []);
+  const mut = { headers: { 'X-Client-Id': origin } };
+  // Which note each window shows, so a reload brings every window back to its own note.
+  function remember(path) {
+    const cur = os.settings.get(OPEN_KEY);
+    const map = cur && typeof cur === 'object' && !Array.isArray(cur) ? { ...cur } : {};
+    if (map[win.id] === path) return;
+    delete map[win.id];
+    map[win.id] = path;
+    const keys = Object.keys(map);
+    for (const k of keys.slice(0, Math.max(0, keys.length - 24))) delete map[k];
+    os.settings.set(OPEN_KEY, map).catch(() => {});
+  }
   const doc = useRef(null); // { path, text, saved, mtime, timer, running, again, force }
   const cache = useRef(new Map()); // path -> { mtime, text }
   const notesRef = useRef(notes);
@@ -148,7 +163,7 @@ export default function Commonplace({ win, os, args }) {
         res = await api.get('/api/fs/list?path=' + enc(dir));
       } catch (err) {
         if (err.status === 404 && dir === ROOT) {
-          await api.post('/api/fs/mkdir', { path: ROOT, parents: true });
+          await api.post('/api/fs/mkdir', { path: ROOT, parents: true }, mut);
           return;
         }
         throw err;
@@ -242,7 +257,7 @@ export default function Commonplace({ win, os, args }) {
   useEffect(() => {
     refreshNow();
     const offFs = os.events.on('fs.changed', (e) => {
-      if (e.origin === clientId) return;
+      if (e.origin === origin) return;
       const paths = e.paths || [];
       if (!paths.some((p) => inside(p, ROOT) || inside(ROOT, p))) return;
       const d = doc.current;
@@ -250,6 +265,7 @@ export default function Commonplace({ win, os, args }) {
         d.path = paths[1] + d.path.slice(paths[0].length);
         setOpenPath(d.path);
         setTitleDraft(titleOf(d.path));
+        remember(d.path);
       }
       scheduleRefresh();
     });
@@ -282,7 +298,7 @@ export default function Commonplace({ win, os, args }) {
           method: 'PUT',
           keepalive: true,
           credentials: 'same-origin',
-          headers: { 'X-Requested-With': 'studiolo', 'X-Client-Id': clientId, 'Content-Type': 'text/plain;charset=utf-8' },
+          headers: { 'X-Requested-With': 'studiolo', 'X-Client-Id': origin, 'Content-Type': 'text/plain;charset=utf-8' },
           body: d.text,
         }).catch(() => {});
       } catch {
@@ -298,7 +314,8 @@ export default function Commonplace({ win, os, args }) {
     const p = args?.path;
     if (p && /\.md$/i.test(p)) openNote(p);
     else if (!doc.current) {
-      const last = os.settings.get('app.commonplace.last');
+      const map = os.settings.get(OPEN_KEY);
+      const last = map && typeof map === 'object' ? map[win.id] : null;
       if (typeof last === 'string' && last) openNote(last, { quiet: true });
     }
   }, [args?.path]);
@@ -334,7 +351,7 @@ export default function Commonplace({ win, os, args }) {
           const body = d.text;
           showState(d, 'saving');
           const q = d.force || d.mtime == null ? '&overwrite=1' : '&ifMtime=' + d.mtime;
-          const entry = await api.put('/api/fs/write?path=' + enc(d.path) + q, body);
+          const entry = await api.put('/api/fs/write?path=' + enc(d.path) + q, body, mut);
           d.force = false;
           d.mtime = entry.mtime;
           d.saved = body;
@@ -426,7 +443,7 @@ export default function Commonplace({ win, os, args }) {
     setSaveState('saved');
     setSaveError('');
     win.setDirty(false);
-    if (os.settings.get('app.commonplace.last') !== path) os.settings.set('app.commonplace.last', path).catch(() => {});
+    remember(path);
     if (focus) requestAnimationFrame(() => ta.current?.focus());
     return true;
   }
@@ -441,10 +458,10 @@ export default function Commonplace({ win, os, args }) {
     const path = `${folder}/${name.trim()}.md`;
     const initial = body ?? (view.kind === 'tag' ? `#${view.tag}\n\n` : '');
     try {
-      if (folder !== ROOT) await api.post('/api/fs/mkdir', { path: folder, parents: true }).catch((e) => {
+      if (folder !== ROOT) await api.post('/api/fs/mkdir', { path: folder, parents: true }, mut).catch((e) => {
         if (e.code !== 'exists') throw e;
       });
-      await api.put('/api/fs/write?path=' + enc(path), initial);
+      await api.put('/api/fs/write?path=' + enc(path), initial, mut);
     } catch (err) {
       if (err.code === 'exists') toast(`There is already a note called “${name.trim()}” in ${bookLabel(folder)}.`, { kind: 'warning' });
       else toast(`Could not create the note: ${err.message}`, { kind: 'error' });
@@ -472,10 +489,10 @@ export default function Commonplace({ win, os, args }) {
     if (notesRef.current.some((n) => n.path === path)) return openNote(path, { focus: true });
     const heading = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     try {
-      await api.post('/api/fs/mkdir', { path: `${ROOT}/Daily`, parents: true }).catch((e) => {
+      await api.post('/api/fs/mkdir', { path: `${ROOT}/Daily`, parents: true }, mut).catch((e) => {
         if (e.code !== 'exists') throw e;
       });
-      await api.put('/api/fs/write?path=' + enc(path), `# ${heading}\n\n`).catch((e) => {
+      await api.put('/api/fs/write?path=' + enc(path), `# ${heading}\n\n`, mut).catch((e) => {
         if (e.code !== 'exists') throw e;
       });
     } catch (err) {
@@ -523,7 +540,7 @@ export default function Commonplace({ win, os, args }) {
     const before = notesRef.current;
     const oldResolve = makeResolver(before);
     try {
-      await api.post('/api/fs/move', { from: path, to });
+      await api.post('/api/fs/move', { from: path, to }, mut);
     } catch (err) {
       toast(err.code === 'exists' ? `There is already a note called “${name}” there.` : `Could not rename: ${err.message}`, { kind: 'error' });
       return false;
@@ -533,7 +550,7 @@ export default function Commonplace({ win, os, args }) {
       if (doc.current === d) {
         setOpenPath(to);
         setTitleDraft(name);
-        os.settings.set('app.commonplace.last', to).catch(() => {});
+        remember(to);
       }
     }
     cache.current.delete(path);
@@ -546,7 +563,7 @@ export default function Commonplace({ win, os, args }) {
       const next = renameLinks(n.text, isOld, name);
       if (next === n.text) continue;
       try {
-        await api.put(`/api/fs/write?path=${enc(n.path)}&ifMtime=${n.mtime}`, next);
+        await api.put(`/api/fs/write?path=${enc(n.path)}&ifMtime=${n.mtime}`, next, mut);
         fixed++;
       } catch {
         /* changed elsewhere: leave it */
@@ -575,7 +592,7 @@ export default function Commonplace({ win, os, args }) {
     const d = doc.current && doc.current.path === n.path ? doc.current : null;
     if (d) await saveDoc(d);
     try {
-      await api.post('/api/fs/move', { from: n.path, to });
+      await api.post('/api/fs/move', { from: n.path, to }, mut);
     } catch (err) {
       toast(err.code === 'exists' ? `${bookLabel(folder)} already has a note called “${n.name}”.` : `Could not move the note: ${err.message}`, { kind: 'error' });
       return;
@@ -584,7 +601,7 @@ export default function Commonplace({ win, os, args }) {
       d.path = to;
       if (doc.current === d) {
         setOpenPath(to);
-        os.settings.set('app.commonplace.last', to).catch(() => {});
+        remember(to);
       }
     }
     cache.current.delete(n.path);
@@ -606,7 +623,7 @@ export default function Commonplace({ win, os, args }) {
     const wasPinned = pinnedRef.current.includes(n.path);
     let item;
     try {
-      item = await api.post('/api/fs/trash', { path: n.path });
+      item = await api.post('/api/fs/trash', { path: n.path }, mut);
     } catch (err) {
       toast(`Could not delete the note: ${err.message}`, { kind: 'error' });
       return;
@@ -621,7 +638,7 @@ export default function Commonplace({ win, os, args }) {
         label: 'Undo',
         onClick: async () => {
           try {
-            const r = await api.post('/api/fs/restore', { id: item.id });
+            const r = await api.post('/api/fs/restore', { id: item.id }, mut);
             if (wasPinned) setPins([...pinnedRef.current.filter((p) => p !== r.path), r.path]);
             await refreshNow();
             if (wasOpen) openNote(r.path);
@@ -653,7 +670,7 @@ export default function Commonplace({ win, os, args }) {
     if (!name) return;
     const path = `${parent}/${name.trim()}`;
     try {
-      await api.post('/api/fs/mkdir', { path, parents: true });
+      await api.post('/api/fs/mkdir', { path, parents: true }, mut);
     } catch (err) {
       toast(err.code === 'exists' ? `There is already a notebook called “${name.trim()}”.` : `Could not create the notebook: ${err.message}`, { kind: 'error' });
       return;
@@ -669,7 +686,7 @@ export default function Commonplace({ win, os, args }) {
     const d = doc.current;
     if (d && inside(d.path, path)) await saveDoc(d);
     try {
-      await api.post('/api/fs/move', { from: path, to });
+      await api.post('/api/fs/move', { from: path, to }, mut);
     } catch (err) {
       toast(err.code === 'exists' ? `There is already a notebook called “${name.trim()}”.` : `Could not rename the notebook: ${err.message}`, { kind: 'error' });
       return;
@@ -677,6 +694,7 @@ export default function Commonplace({ win, os, args }) {
     if (d && inside(d.path, path)) {
       d.path = to + d.path.slice(path.length);
       setOpenPath(d.path);
+      remember(d.path);
     }
     for (const k of [...cache.current.keys()]) if (inside(k, path)) cache.current.delete(k);
     movePins(path, to);
@@ -698,7 +716,7 @@ export default function Commonplace({ win, os, args }) {
     if (wasOpen) await saveDoc(d);
     let item;
     try {
-      item = await api.post('/api/fs/trash', { path });
+      item = await api.post('/api/fs/trash', { path }, mut);
     } catch (err) {
       toast(`Could not delete the notebook: ${err.message}`, { kind: 'error' });
       return;
@@ -712,7 +730,7 @@ export default function Commonplace({ win, os, args }) {
         label: 'Undo',
         onClick: async () => {
           try {
-            await api.post('/api/fs/restore', { id: item.id });
+            await api.post('/api/fs/restore', { id: item.id }, mut);
             await refreshNow();
           } catch (err) {
             toast(`Could not bring it back: ${err.message}`, { kind: 'error' });

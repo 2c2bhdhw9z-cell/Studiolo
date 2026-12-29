@@ -215,6 +215,7 @@ export function excerpt(text, max = 110) {
   const body = withoutCode(text)
     .split('\n')
     .filter((l) => l.trim() && !/^#{1,6}\s/.test(l) && !/^\s*\|?\s*:?-{3,}/.test(l))
+    .map((l) => l.replace(/^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/, '').replace(/^\s*>\s?/, ''))
     .join(' ')
     .replace(/\[\[([^\]|]+)\|?([^\]]*)\]\]/g, (m, a, b) => b || a)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
