@@ -49,6 +49,7 @@ Fill in the Report section below and commit: what you built, 12 to 15 proposed f
 - Keys: Escape closes the details; ArrowDown moves the selection; Space ticks it; N focuses quick add; / focuses search. Alt+Up reordered "Morning stretches" above "Book the dentist".
 - Reminder: I added "Call the framer today 03:23" at 03:21, set Reminder to "At the due time", and closed Docket. The notification "Call the framer / Due today at 03:23" arrived at 03:23:00. `07-reminder-set.png`, `08-notification.png`.
 - Slow typing with two sessions (`os-frontend-5-a` and `-b`, same user). A typed "Buy fresh basil" into quick add at one character per second, then " with Dr Bassi" into a task title the same way. Meanwhile B added 5 tasks and completed 5 (a repeating one, so new occurrences were created). Both times A's text was intact, the caret was at the end and the field kept focus. A's list and counts updated live, and B saw the new title. `11-typing-quick.png`, `12-typing-title.png`.
+- Reload: in Studio and Board view I typed " Sent by mail." at the end of a task's notes, then reloaded. Docket came back in Studio, in Board view, with the notes saved. `14-after-reload.png`.
 - Second account: I signed up "bianca" on the sign-in page. Its Docket shows its own sample tasks and none of demo's ("Call the framer" and the #secret tag were absent). `13-second-account.png`.
 
 ### Proposed feature lines
@@ -77,7 +78,7 @@ Fill in the Report section below and commit: what you built, 12 to 15 proposed f
 
 ### Known gaps
 - **Row-to-row drag reorder is not verified by a real drag.** agent-browser's `drag` gives `dragover` on the target row but never a `drop`, although drops on sidebar lists and board columns work in the same tool. Dispatched DragEvents moved "Book the dentist" above "Pay the rent", which proves the drop logic, and Alt+Up/Down reorder works. A tester should try the mouse drag by hand.
-- Remembering view, layout and sort across reloads was not checked in the browser. If the settings API refuses the `app.docket.*` keys, Docket silently opens Today/List/Manual.
+- Under load, the shell sometimes ignored Ctrl+K and shelf clicks for the first seconds after sign-in. Several of my scripted runs at 03:24 to 03:27 opened no app at all, Welcome included. Waiting 6 s after sign-in fixed it. This is not caused by Docket, but testers' scripts should wait.
 - Seeded due dates arrive as ISO instants (noon in the server's zone, written `"@today+1d 12:00"`). Docket reads them as local dates, which is right for people within about 11 hours of the server's zone.
 - The UI icons plus, trash and close do not exist yet, so I used text buttons ("+ New", "Delete", "Close", "×").
 
