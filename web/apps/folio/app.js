@@ -686,6 +686,75 @@ export default function Folio({ win, os, args }) {
     H.current.onSelection();
     afterEdit();
   }
+  // Font and size with only a cursor: like word processors, style the word at the cursor (or the
+  // whole paragraph when the cursor is not next to a word) and keep the cursor where it was, inside
+  // the styled text, so typing goes on in that style. An empty paragraph keeps the browser's own
+  // behaviour: the style applies to what is typed next.
+  function fontCmd(name, value) {
+    restoreSelection();
+    const s = getSelection();
+    const caret = s.rangeCount && s.isCollapsed && inEditor(s.anchorNode) ? s.getRangeAt(0) : null;
+    const el = caret && (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement);
+    const block = el?.closest(BLOCKS);
+    if (!caret || !block || block === ed || !ed.contains(block)) return cmd(name, value);
+    // Only the block's own text (a nested list inside a list item is left alone); a <br> counts as "\n".
+    const own = () => {
+      const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+        acceptNode: (n) => (n.nodeType === 3 || n.tagName === 'BR' ? NodeFilter.FILTER_ACCEPT : n.matches(BLOCKS) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP),
+      });
+      const nodes = [];
+      while (w.nextNode()) nodes.push(w.currentNode);
+      return nodes;
+    };
+    const lenOf = (n) => (n.nodeType === 3 ? n.data.length : 1);
+    const after = (n) => [n.parentNode, [...n.parentNode.childNodes].indexOf(n) + 1];
+    let pos = 0;
+    let text = '';
+    for (const n of own()) {
+      if (n === caret.startContainer) pos = text.length + caret.startOffset;
+      else if (caret.comparePoint(...(n.nodeType === 3 ? [n, n.data.length] : after(n))) <= 0) pos = text.length + lenOf(n);
+      text += n.nodeType === 3 ? n.data : '\n';
+    }
+    const isWord = (ch) => !!ch && /[\p{L}\p{M}\p{N}'’]/u.test(ch);
+    let from = pos;
+    let to = pos;
+    while (from > 0 && isWord(text[from - 1])) from -= 1;
+    while (to < text.length && isWord(text[to])) to += 1;
+    if (from === to) {
+      if (!text.trim()) return cmd(name, value);
+      from = 0;
+      to = text.length;
+    }
+    const point = (at, later) => {
+      let seen = 0;
+      let last = null;
+      for (const n of own()) {
+        const len = lenOf(n);
+        if (n.nodeType !== 3) {
+          if (at === seen) return [n.parentNode, after(n)[1] - 1];
+          if (at === seen + 1 && !later) return after(n);
+        } else if (at < seen + len || (at === seen + len && !later && len)) return [n, at - seen];
+        seen += len;
+        last = n;
+      }
+      return last ? (last.nodeType === 3 ? [last, last.data.length] : after(last)) : [block, block.childNodes.length];
+    };
+    const r = document.createRange();
+    r.setStart(...point(from, true));
+    r.setEnd(...point(to, false));
+    s.removeAllRanges();
+    s.addRange(r);
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand(name, false, value);
+    const back = document.createRange();
+    back.setStart(...point(pos, pos === from));
+    back.collapse(true);
+    s.removeAllRanges();
+    s.addRange(back);
+    savedRange.current = back.cloneRange();
+    H.current.onSelection();
+    afterEdit();
+  }
   function closestInEditor(sel) {
     const s = getSelection();
     let n = s.rangeCount ? s.getRangeAt(0).startContainer : null;
@@ -1417,8 +1486,8 @@ export default function Folio({ win, os, args }) {
       ${tb('redo', 'Redo (Ctrl+Shift+Z)', () => cmd('redo'))}
       <span class="fo-sep"></span>
       <${MenuButton} label=${styleLabel} items=${STYLES.map((s) => ({ label: s.label, checked: fmt.block === s.value, onClick: () => setBlock(s.value) }))} variant="quiet" size="s" align="start" class="fo-pick fo-pick-style" />
-      <${MenuButton} label=${fontLabel} items=${FONT_OPTS.map((f) => ({ label: f.label, checked: fmt.face === f.value, onClick: () => cmd('fontName', FACES[f.value]) }))} variant="quiet" size="s" align="start" class="fo-pick" />
-      <${MenuButton} label=${sizeLabel} items=${SIZE_OPTS.map((s) => ({ label: s.label, checked: fmt.size === s.value, onClick: () => cmd('fontSize', s.value) }))} variant="quiet" size="s" align="start" class="fo-pick" />
+      <${MenuButton} label=${fontLabel} items=${FONT_OPTS.map((f) => ({ label: f.label, checked: fmt.face === f.value, onClick: () => fontCmd('fontName', FACES[f.value]) }))} variant="quiet" size="s" align="start" class="fo-pick" />
+      <${MenuButton} label=${sizeLabel} items=${SIZE_OPTS.map((s) => ({ label: s.label, checked: fmt.size === s.value, onClick: () => fontCmd('fontSize', s.value) }))} variant="quiet" size="s" align="start" class="fo-pick" />
       <span class="fo-sep"></span>
       ${tb('bold', 'Bold (Ctrl+B)', () => cmd('bold'), !!fmt.bold)}
       ${tb('italic', 'Italic (Ctrl+I)', () => cmd('italic'), !!fmt.italic)}

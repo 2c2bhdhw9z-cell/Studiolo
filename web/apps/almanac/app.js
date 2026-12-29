@@ -979,7 +979,7 @@ function YearView({ cursor, events, weekStart, goDay }) {
 function SearchResults({ results, query, calById, theme, h24, onPick }) {
   if (!results.length) return html`<div class="al-agenda al--center"><${EmptyState} icon="search" title=${`No events match “${query.trim()}”.`} text="Search looks in titles, places and notes." /></div>`;
   return html`<div class="al-agenda">
-    <h3 class="al-agenda__date">${results.length} event${results.length === 1 ? '' : 's'} match “${query.trim()}”</h3>
+    <h3 class="al-agenda__date">${results.length === 1 ? '1 event matches' : `${results.length} events match`} “${query.trim()}”</h3>
     <ul class="al-agenda__list">
       ${results.map((r) => html`<li key=${r.ev.id} class="al-agenda__row">
         <span class="al-agenda__time">${F_DAY_MED.format(r.occ.start)}${r.occ.allDay ? '' : ` ${formatTime(r.occ.start, { hour24: h24 })}`}</span>
