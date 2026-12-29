@@ -118,13 +118,14 @@ function authorFrom(text) {
   return /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 8 ? name : '';
 }
 
-// An all-italic line right under the title that starts with a name and a comma, as in
+// An all-italic imprint line right under the title that starts with a name and a comma, as in
 // "*Niccolò Machiavelli, written 1513, published 1532. Translated by ...*", names the author.
 const NAME_WORD = /^(?:\p{Lu}[\p{L}'’.-]*|da|de|di|del|della|van|von|der|la|le)$/u;
 function imprintAuthor(b) {
   if (!b || b.type !== 'p' || !b.em.length || b.em[0][0] !== 0 || b.em[0][1] < b.text.length - 1) return '';
   const m = /^([^,.;:()\d]{2,60}),\s/u.exec(b.text);
-  if (!m) return '';
+  // Only an imprint ("written", "translated", ...), so a subtitle like "*Or, The Modern Prometheus*" is no author.
+  if (!m || !/\b(?:written|published|translated|told|edited|composed|compiled)\b/i.test(b.text.slice(m[0].length))) return '';
   const words = m[1].trim().split(/\s+/);
   return words.length <= 5 && /^\p{Lu}/u.test(words[0]) && words.every((w) => NAME_WORD.test(w)) ? m[1].trim() : '';
 }
