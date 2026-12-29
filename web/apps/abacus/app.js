@@ -253,7 +253,8 @@ function Workbook({ os, win, path }) {
       const row = [];
       for (let c = 0; c <= mc; c++) {
         const raw = sh.cells[E.cellId(c, r)]?.v ?? '';
-        row.push(isFormula(raw) ? E.formatValue(calc.valueAt(0, c, r), 'general', 'en-US') : raw);
+        const v = isFormula(raw) ? calc.valueAt(0, c, r) : null;
+        row.push(isFormula(raw) ? (typeof v === 'number' ? E.numText(v) : E.formatValue(v, 'general', 'en-US')) : raw);
       }
       rows.push(row);
     }
@@ -324,7 +325,7 @@ function Workbook({ os, win, path }) {
     const flushNow = () => {
       live.current.commitEdit?.();
       const s = saver.current;
-      if (!s.timer || !wbRef.current) return;
+      if ((!s.timer && !s.again) || !wbRef.current) return;
       clearTimeout(s.timer);
       s.timer = null;
       const body = serialize();
@@ -539,14 +540,37 @@ function Workbook({ os, win, path }) {
     }
     return { r, cells, text: E.toDelimited(text, '\t') };
   }
+  const refText = (p) => `${p.ac ? '$' : ''}${E.colName(p.c)}${p.ar ? '$' : ''}${p.r + 1}`;
+  function qualifyRefs(raw, sheetName) {
+    return E.rewriteFormula(raw, (t) => (t.sheet === undefined ? E.sheetPrefix(sheetName) + refText(t.a) + (t.b ? ':' + refText(t.b) : '') : null));
+  }
+  function moveRefs(wbk, srcName, r, dstName, dr, dc) {
+    const src = String(srcName).toLowerCase();
+    const inside = (p) => p.c >= r.c1 && p.c <= r.c2 && p.r >= r.r1 && p.r <= r.r2;
+    for (const s2 of wbk.sheets)
+      for (const cell of Object.values(s2.cells)) {
+        if (!isFormula(cell.v)) continue;
+        cell.v = E.rewriteFormula(cell.v, (t) => {
+          if (String(t.sheet ?? s2.name).toLowerCase() !== src) return null;
+          if (!inside(t.a) || (t.b && !inside(t.b))) return null;
+          const mv = (p) => ({ ...p, c: p.c + dc, r: p.r + dr });
+          const prefix = t.sheet !== undefined || dstName.toLowerCase() !== s2.name.toLowerCase() ? E.sheetPrefix(dstName) : '';
+          return prefix + refText(mv(t.a)) + (t.b ? ':' + refText(mv(t.b)) : '');
+        });
+      }
+  }
   function copy(cut = false) {
     const m = selectionMatrix();
-    clip.current = { ...m, cut, si };
+    clip.current = { ...m, cut, si, sheetName: sheet.name };
     return m.text;
   }
   function paste(text) {
     const at = norm(sel);
-    const internal = clip.current && (text === undefined || text === clip.current.text) ? clip.current : null;
+    let internal = clip.current && (text === undefined || text === clip.current.text) ? clip.current : null;
+    if (internal && internal.cut) {
+      const srcIndex = wbRef.current.sheets.findIndex((x) => x.name === internal.sheetName);
+      internal = srcIndex < 0 ? { ...internal, cut: false } : { ...internal, si: srcIndex };
+    }
     if (internal) {
       const h = internal.cells.length;
       const w = internal.cells[0].length;
@@ -554,6 +578,7 @@ function Workbook({ os, win, path }) {
       const target = tile ? at : { c1: at.c1, r1: at.r1, c2: at.c1 + w - 1, r2: at.r1 + h - 1 };
       commit((wbk) => {
         const sh = wbk.sheets[si];
+        const srcName = wbk.sheets[internal.si]?.name;
         if (internal.cut) {
           const src = wbk.sheets[internal.si];
           forRange(internal.r, (c, row) => delete src.cells[E.cellId(c, row)]);
@@ -569,8 +594,12 @@ function Workbook({ os, win, path }) {
           }
           const next = { ...cell };
           if (isFormula(next.v) && !internal.cut) next.v = E.shiftFormula(next.v, row - (internal.r.r1 + i), c - (internal.r.c1 + j));
+          // A cut formula moved to another sheet keeps reading its old sheet.
+          if (isFormula(next.v) && internal.cut && internal.si !== si) next.v = qualifyRefs(next.v, srcName);
           sh.cells[id] = next;
         });
+        // Moving cells: formulas everywhere that point into the cut block follow it.
+        if (internal.cut) moveRefs(wbk, srcName, internal.r, sh.name, target.r1 - internal.r.r1, target.c1 - internal.r.c1);
       });
       if (internal.cut) clip.current = null;
       setSel({ ac: target.c1, ar: target.r1, fc: target.c2, fr: target.r2 });
@@ -799,6 +828,7 @@ function Workbook({ os, win, path }) {
     }
     const name = wbRef.current.sheets[i].name;
     if (!(await confirm({ title: `Delete sheet “${name}”?`, message: 'Formulas that use it will show #REF!. Undo brings it back.', confirmLabel: 'Delete', danger: true }))) return focusGrid();
+    clip.current = null;
     commit((wbk) => {
       wbk.sheets.splice(i, 1);
       for (const s of wbk.sheets) for (const cell of Object.values(s.cells)) if (isFormula(cell.v)) cell.v = E.dropSheetRefs(cell.v, name);
@@ -816,7 +846,7 @@ function Workbook({ os, win, path }) {
       for (let c = 0; c <= mc; c++) {
         const cell = sheet.cells[E.cellId(c, r)];
         const v = calcNow.valueAt(si, c, r);
-        row.push(cell?.fmt === 'date' ? E.formatValue(v, 'date', LOCALE) : E.formatValue(v, 'general', 'en-US'));
+        row.push(cell?.fmt === 'date' ? E.formatValue(v, 'date', LOCALE) : typeof v === 'number' ? E.numText(v) : E.formatValue(v, 'general', 'en-US'));
       }
       rows.push(row);
     }
