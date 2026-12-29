@@ -1,6 +1,6 @@
 # w9 os-quality-1: the judge's hour, before the judge
 
-Tested 08:06 to 08:33 UTC on a fresh clone of `main` at `1700172` (`/projects/sandbox/ops/fresh-clone-q1`).
+Tested 08:06 to 08:34 UTC on a fresh clone of `main` at `1700172` (`/projects/sandbox/ops/fresh-clone-q1`).
 The browser ran in UTC and, for the time checks, in Pacific/Honolulu (UTC-10, where the local date is a day behind UTC).
 Screenshots are in `/projects/sandbox/ops/q1-s/shots/`. Probe scripts are in `/projects/sandbox/ops/q1-p/probe*.sh`.
 
@@ -62,6 +62,10 @@ Account A was demo and account B was a new account. Checked with curl and with t
     - Tavola: New board "zebra board" made `/Documents/zebra board.tavola`.
     - Proscenio: New deck "zebra deck" made `zebra deck.deck`, and its window came back.
   - Screenshot: `reload-batch2.png`.
+  - Also kept after a reload:
+    - Easel: a brush stroke saved with Save as `/Pictures/zebra paint.png` (27,923 bytes).
+    - Cantoria: New playlist "zebra list".
+    - Monochord: New song made `zebra song.mono`, and its window came back. Screenshot: `reload-batch3.png`.
 - **FEATURES spot checks passed:** lines 131, 133, 134, 141, 142, 143, 144, 147, 158, 159 and 296. Ctrl+/ (line 139) did not respond to the test tool's key press, but a real `keydown` with Ctrl and `/` opens the card. That is a limit of the tool, not a bug.
 - **Notes for testers using agent-browser:**
   - `keyboard type` inserts text without key events. Use `press` for apps that listen to keys, such as Reckoner and Scacchi.
@@ -137,7 +141,7 @@ Account A was demo and account B was a new account. Checked with curl and with t
 - Proposal: add the lines the testers have approved for them. Scacchi and Welcome screenshots are in `shots/apps/`. Welcome's first-sign-in behaviour is already listed as line 157 under Desktop.
 
 ## Not covered
-- The parallel sub-agents I planned were not available in this session, so one person did all of it in 27 minutes.
-- I checked "survives a reload with its data" for 15 apps: Commonplace, Diario, Folio, Letters, Docket, Abacus, Reckoner, Salon, Rubrica, Settings, Console, Almanac, Horologe, Tavola and Proscenio.
-- Cabinet, Easel, Loggia, Lectern, Monochord, Cantoria and Scacchi were only opened and checked for errors and placeholders. Welcome keeps no data. I could not reach the Scacchi board squares by selector, so no move was tested.
+- The parallel sub-agents I planned were not available in this session, so one person did all of it in 28 minutes.
+- I checked "survives a reload with its data" for 18 apps: Commonplace, Diario, Folio, Letters, Docket, Abacus, Reckoner, Salon, Rubrica, Settings, Console, Almanac, Horologe, Tavola, Proscenio, Easel, Cantoria and Monochord.
+- Cabinet, Loggia, Lectern and Scacchi were only opened and checked for errors and placeholders; Cabinet's listing and search were used throughout. Welcome keeps no data. I could not reach the Scacchi board squares by selector, so no move was tested.
 - Privacy for vault, playlist, album, highlight and console history rests on the per-user data and files APIs that I probed. I did not click through each of those apps as account B.

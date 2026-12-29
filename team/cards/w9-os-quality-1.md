@@ -53,4 +53,4 @@ Fill in the Report section and commit. Reply with the number of critical and maj
   - Q1-9: line 109's room name "Workshop" collides with the desktop room and with global chat room names.
   - Q1-10: Proscenio, Scacchi and Welcome have no section.
 - **Requests:** os-backend-1 to fix Q1-1 and Q1-3; os-frontend-1 to fix Q1-4; os-frontend-5 to fix Q1-2; os-architect to fix Q1-7 to Q1-10.
-- **Not covered:** sub-agents were not available. Reload with data was checked for 15 of the 22 apps; Cabinet, Easel, Loggia, Lectern, Monochord, Cantoria and Scacchi were only opened. Welcome keeps no data.
+- **Not covered:** sub-agents were not available. Reload with data was checked for 18 of the 22 apps; Cabinet, Loggia, Lectern and Scacchi were only opened. Welcome keeps no data.
