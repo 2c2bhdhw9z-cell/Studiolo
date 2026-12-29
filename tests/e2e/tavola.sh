@@ -225,6 +225,12 @@ case "$TXT" in *"Never lose this"*"Hello table"*|*"Hello table"*"Never lose this
 [ "$(saved "$COUNT")" = "$BEFORE" ] && ok "after reload: $BEFORE items,connectors" || bad "after reload $(saved "$COUNT") vs $BEFORE"
 shot 07-reloaded
 
+# An edit made somewhere else (another tab) shows up without a reload.
+js "fetch('/api/fs/read?path='+encodeURIComponent('$FILE')).then(r=>r.json()).then(d=>{d.items.push({id:'zz1',type:'note',x:-300,y:0,w:180,h:180,text:'From another tab',style:{fill:'lapis'}});return fetch('/api/fs/write?path='+encodeURIComponent('$FILE')+'&overwrite=1',{method:'PUT',headers:{'X-Requested-With':'studiolo','X-Client-Id':'another-tab'},body:JSON.stringify(d)}).then(r=>r.status)})" >/dev/null; sleep 2
+js "[...document.querySelectorAll('.tv-svg text')].map(t=>t.textContent).join(' ')" | grep -q "From another tab" && ok "a change from another tab appears on the open board" || bad "change from another tab not shown"
+$AB press n >/dev/null; clickat 1000 640; sleep 0.4; $AB keyboard type "Mine too" >/dev/null; $AB press Escape >/dev/null; sleep 1.8
+[ "$(saved "d.items.filter(i=>i.type==='note').map(i=>i.text).sort().join('|')")" = "From another tab|Mine too|Never lose this" ] && ok "after the outside change this window still saves (no conflict)" || bad "notes now: $(saved "d.items.filter(i=>i.type==='note').map(i=>i.text).sort().join('|')")"
+
 # Both themes.
 js "fetch('/api/settings',{method:'PATCH',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({theme:'day'})}).then(r=>r.status)" >/dev/null; sleep 1.2
 [ "$(js "document.documentElement.dataset.theme")" = "day" ] && ok "Day theme" || bad "theme: $(js "document.documentElement.dataset.theme")"
