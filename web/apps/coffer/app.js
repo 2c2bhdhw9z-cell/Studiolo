@@ -107,7 +107,7 @@ function lastFour(n) {
 function subtitle(it) {
   if (it.type === 'login') return it.username || it.website || 'Login';
   if (it.type === 'card') return it.number ? lastFour(it.number) : 'Card';
-  return (it.notes || '').split('\n')[0].slice(0, 60) || 'Secure note';
+  return 'Secure note'; // the note text shows only when the note is opened
 }
 function today() {
   const d = new Date();
