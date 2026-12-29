@@ -584,21 +584,21 @@ function EventDialog({ mode, initial, calendars, onSubmit, onCancel, onDelete })
   return html`<${Dialog} open title=${mode === 'new' ? 'New event' : 'Edit event'} onClose=${close} size="l" footer=${footer}>
     <form id=${formId} class="al-dlg" onSubmit=${submit}
       onKeyDown=${(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(e); }}>
-      <${TextField} label="Title" value=${d.title} onChange=${set('title')} data-autofocus="" placeholder="What is happening?" class="al-dlg__wide" />
+      <${TextField} name="title" label="Title" value=${d.title} onChange=${set('title')} data-autofocus="" placeholder="What is happening?" class="al-dlg__wide" />
       <div class="al-dlg__row">
-        <${Select} label="Calendar" value=${d.calendarId} onChange=${set('calendarId')} options=${calendars.map((c) => ({ value: c.id, label: c.name }))} />
+        <${Select} name="calendar" label="Calendar" value=${d.calendarId} onChange=${set('calendarId')} options=${calendars.map((c) => ({ value: c.id, label: c.name }))} />
         <div class="al-dlg__check"><${Checkbox} label="All day" checked=${d.allDay} onChange=${(v) => setD((x) => ({ ...x, allDay: v, reminder: x.reminder === '' || (v ? ALLDAY_REMINDERS : TIMED_REMINDERS).some((r) => r.value === x.reminder) ? x.reminder : '' }))} /></div>
       </div>
       <div class="al-dlg__row">
         <${DateField} label="Starts" value=${d.startDate} onChange=${setStartDate} />
-        ${!d.allDay && html`<${TimeField} label="Start time" value=${d.startTime} onChange=${setStartTime} />`}
+        ${!d.allDay && html`<${TimeField} name="start-time" label="Start time" value=${d.startTime} onChange=${setStartTime} />`}
         <${DateField} label="Ends" value=${d.endDate} onChange=${(v) => v && set('endDate')(v)} />
-        ${!d.allDay && html`<${TimeField} label="End time" value=${d.endTime} onChange=${(v) => v && set('endTime')(v)} />`}
+        ${!d.allDay && html`<${TimeField} name="end-time" label="End time" value=${d.endTime} onChange=${(v) => v && set('endTime')(v)} />`}
       </div>
       <div class="al-dlg__row">
-        <${Select} label="Repeat" value=${d.repeat} onChange=${set('repeat')} options=${REPEATS} />
+        <${Select} name="repeat" label="Repeat" value=${d.repeat} onChange=${set('repeat')} options=${REPEATS} />
         ${d.repeat !== 'none' && html`<${DateField} label="Until (optional)" value=${d.until} onChange=${set('until')} />`}
-        <${Select} label="Reminder" value=${d.reminder} onChange=${set('reminder')} options=${reminders} />
+        <${Select} name="reminder" label="Reminder" value=${d.reminder} onChange=${set('reminder')} options=${reminders} />
       </div>
       <${TextField} label="Location" value=${d.location} onChange=${set('location')} class="al-dlg__wide" />
       <${TextArea} label="Notes" value=${d.notes} onChange=${set('notes')} rows=${3} class="al-dlg__wide" hint="Ctrl+Enter saves from here." />
