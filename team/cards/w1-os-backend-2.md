@@ -89,6 +89,7 @@ Stats and presence (`server/routes/stats.js`)
   - a second user gets 404 on read, patch and delete, and the owner's data is unchanged
   - stats numbers against `os`/`process`
   - restart: a missed one-shot and a missed daily reminder each fire once with `(missed at HH:MM)`, and the daily one moves to the next day
+- Manual check, by hand with curl at 02:30: two users' reminders were due 3 s ahead and the server was restarted before then. After the restart the timers were armed again and both fired on time, with no "(missed" note. A monthly reminder 30 days ahead stayed scheduled, and the server log showed no `TimeoutOverflowWarning`. A late fix also went in: turning a repeating reminder into a one-shot with `PATCH { repeat: 'none' }` now keeps its upcoming time. The test suite checks this.
 - Also passes 12/12 on this branch merged with `os-backend-1/w1` (files API). I tested this with `git merge-tree`, which reported no conflicts; nothing was committed.
 - Real browser, agent-browser, port 18103: signed in as demo; `eval` POSTed a notification and read it back from `/api/notifications` (`sameId: true`, `unread: 1`); an in-page `EventSource` received `notification`, `notifications.changed` and `reminder.fired` for a reminder 2 s ahead; `agent-browser errors` was empty. Screenshots: `/projects/sandbox/ops/shots/os-backend-2/1-desktop.png` (desktop after sign-in), `2-after-eval.png`, `3-notifications-json.png` (`/api/notifications` showing both items, `unread: 2`).
 
