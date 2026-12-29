@@ -27,15 +27,15 @@
   border: 0;
   padding: 0;
 }
-.cn-cmd { display: flex; align-items: baseline; gap: 0.6ch; white-space: pre-wrap; overflow-wrap: anywhere; }
-.cn-prompt { color: var(--st-accent); font-weight: 600; flex: none; white-space: nowrap; }
-.cn-typed { color: var(--st-ink); }
+.cn-cmd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cn-prompt { color: var(--st-accent); font-weight: 600; flex: none; max-width: 100%; overflow-wrap: anywhere; }
+.cn-typed { color: var(--st-ink); flex: 1 1 12ch; min-width: 0; }
 .cn-err { color: var(--st-danger); }
 .cn-note { color: var(--st-ink-3); }
 .cn-out { color: var(--st-ink); }
 .cn-current { margin-top: 1px; }
 .cn-input {
-  flex: 1;
+  flex: 1 1 12ch;
   min-width: 4ch;
   font: inherit;
   color: var(--st-ink);

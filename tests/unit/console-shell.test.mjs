@@ -424,3 +424,8 @@ test('stat, and Tab completes help and theme arguments', async () => {
   assert.equal(currentWord('ls -l Doc').cmd, 'ls');
 });
 
+test('ls -R lists every folder inside', async () => {
+  const { out } = await sh('ls -R Documents');
+  assert.match(out, /^Documents:\nLetters\/ +notes\.txt +Welcome to Studiolo\.md\n\nDocuments\/Letters:\nana\.md\n$/);
+});
+

@@ -517,8 +517,8 @@ function listEntries(entries, io, c, long) {
   }
 }
 
-def('ls', 'ls [-l] [-a] [path…]', 'List a folder (-l with sizes and times, -a with hidden files)', async (args, io, c) => {
-  const { o, rest } = getopts('ls', args, 'lah1');
+def('ls', 'ls [-l] [-a] [-R] [path…]', 'List a folder (-l with sizes and times, -a with hidden files, -R with every folder inside)', async (args, io, c) => {
+  const { o, rest } = getopts('ls', args, 'lah1R');
   const targets = rest.length ? rest : ['.'];
   const files = [];
   const dirs = [];
@@ -534,13 +534,21 @@ def('ls', 'ls [-l] [-a] [path…]', 'List a folder (-l with sizes and times, -a 
   if (o['1']) io.tty = false;
   listEntries(files, io, c, o.l);
   let first = !files.length;
-  for (const d of dirs) {
-    if (targets.length > 1) io.out((first ? '' : '\n') + d.label + ':\n');
+  const queue = dirs.map((d) => ({ path: d.path, label: d.label }));
+  let budget = 2000;
+  while (queue.length) {
+    const d = queue.shift();
+    if (targets.length > 1 || o.R) io.out((first ? '' : '\n') + d.label + ':\n');
     first = false;
     let entries = await c.sys.fs.list(d.path);
     if (!o.a) entries = entries.filter((e) => !e.name.startsWith('.'));
     listEntries(entries.map((e) => ({ ...e, label: e.name })), io, c, o.l);
-    if (!entries.length && io.tty && targets.length === 1) io.note('(this folder is empty)');
+    if (!entries.length && io.tty && targets.length === 1 && !o.R) io.note('(this folder is empty)');
+    if (o.R) {
+      const sub = entries.filter((e) => e.type === 'dir').map((e) => ({ path: e.path, label: (d.label.endsWith('/') ? d.label : d.label + '/') + e.name }));
+      if ((budget -= sub.length) < 0) { io.err('ls: stopped after 2000 folders.'); break; }
+      queue.unshift(...sub);
+    }
   }
   return io.code;
 }, { more: ['ls -l Documents     sizes and times', 'ls *.txt            only the .txt files here', 'Click a name to open it.'] });
