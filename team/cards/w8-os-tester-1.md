@@ -19,15 +19,15 @@ Do not fix app code; report.
 Fill in the Report section and commit. Reply with counts of PASS, REWORD and FAIL, and the worst bug.
 
 ## Report
-(filled in by os-tester-1, 08:01 UTC)
+(filled in by os-tester-1, 08:02 UTC)
 
-**Status: done.** All 38 proposed lines tested in a real browser on `main` at 2073f16: **30 PASS, 8 REWORD, 0 FAIL** (Horologe 9 / 4 / 0, Reckoner 10 / 0 / 0, Tavola 11 / 4 / 0). Judge-style checks: 6 PASS, 0 FAIL (second account, second session, slow typing, Escape, later edits, local time).
+**Status: done.** All 38 proposed lines tested in a real browser on `main` at 2073f16: **33 PASS, 5 REWORD, 0 FAIL** (Horologe 12 / 1 / 0, Reckoner 10 / 0 / 0, Tavola 11 / 4 / 0). Judge-style checks: 6 PASS, 0 FAIL (second account, second session, slow typing, Escape, later edits, local time).
 
 - Results, tables and the paste-ready block (one fenced block, `## Horologe`, `## Reckoner`, `## Tavola`, 38 lines): `team/tests/w8-os-tester-1.md`.
-- Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh`–`h4.sh`, `r1.sh`, `r2.sh`, `t1.sh`, `t2.sh`, `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/`. Fresh `DATA_DIR` per app, 1440x900, ports 18114 / 18214 / 18314.
+- Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh`–`h5.sh`, `r1.sh`, `r2.sh`, `t1.sh`, `t2.sh`, `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/`. Fresh `DATA_DIR` per app, 1440x900, ports 18114 / 18214 / 18314.
 
 ### Corrected lines (REWORD), in short
-- Horologe: alarm notification click not reproduced (dropped); second ring after Snooze not waited for (dropped); Timer keeps only the "3 min" preset; Timer errors keep only 0 and 0 (my Minus key typed nothing).
+- Horologe: Ringing alarm without the second ring ten minutes after Snooze (not waited for).
 - Reckoner: all 10 lines pass as written.
 - Tavola: Shift features (square, Shift-click, keep proportions) cannot be tested here: pointer events carry `shiftKey=false` while Shift is held; Space-drag, wheel and Ctrl+wheel do not reach the board in this harness; the picture "appears on the board" (middle not checked).
 

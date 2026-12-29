@@ -1,13 +1,13 @@
 # w8-os-tester-1: Horologe, Reckoner and Tavola lines, tested in a real browser
 
-- Tester: os-tester-1, 07:24 to 08:00 UTC, 2026-12-29. Build: `main` at 2073f16 (branch `os-tester-1/w8`), `node server/index.js` with a fresh `DATA_DIR` per app, agent-browser at 1440x900, browser zone UTC.
+- Tester: os-tester-1, 07:24 to 08:02 UTC, 2026-12-29. Build: `main` at 2073f16 (branch `os-tester-1/w8`), `node server/index.js` with a fresh `DATA_DIR` per app, agent-browser at 1440x900, browser zone UTC.
 - Ports: 18114 (Horologe), 18214 (Reckoner), 18314 (Tavola); the three runs ran at the same time (18214 and 18314 are not seat ports and were free).
 - Accounts: demo / demo in two sessions per app, plus "otto" made with "Create an account" in each app's first run.
 - Method: real mouse clicks and drags (`mouse move/down/up`), keys with `press` one key at a time. `eval` only read state (DOM text, saved files through the files API, caret) and, for evidence only, counted `createOscillator` calls (chime) and recorded export downloads. Native `<select>`s were set with `agent-browser select`.
-- Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh` to `h4.sh` Horologe, `r1.sh`/`r2.sh` Reckoner, `t1.sh`/`t2.sh` Tavola, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/` (`h-*`, `r-*`, `t-*`).
+- Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh` to `h5.sh` Horologe, `r1.sh`/`r2.sh` Reckoner, `t1.sh`/`t2.sh` Tavola, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/` (`h-*`, `r-*`, `t-*`).
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line holds only what I reproduced. **FAIL** = could not be done as written.
 
-**Totals: 30 PASS, 8 REWORD, 0 FAIL** (Horologe 9 / 4 / 0, Reckoner 10 / 0 / 0, Tavola 11 / 4 / 0). All three apps are done.
+**Totals: 33 PASS, 5 REWORD, 0 FAIL** (Horologe 12 / 1 / 0, Reckoner 10 / 0 / 0, Tavola 11 / 4 / 0). All three apps are done.
 
 ## Horologe (w6-os-frontend-5)
 
@@ -19,12 +19,12 @@
 | 4 | World clocks | PASS | h07-syd-list, h08-world-added, h13-world-reload | "syd" + Enter, "London" + Enter, "São Paulo" + Enter: Sydney 18:47 "11 h ahead", London 07:47 "Same time as here", São Paulo 04:47 "3 h behind", all "Today"; matches `TZ=… date`. |
 | 5 | City search | PASS | h09-japan, h10-sao, h11-united-moved | "japan": Tokyo, Japan, Added. "sao": São Paulo, Brazil, Added. "united" + Down, Down, Up moved the highlight to Chicago and Enter added Chicago. |
 | 6 | Reorder and remove | PASS | h12-reordered, h13-world-reload | After the up arrow on Tokyo and the trash on Kolkata, and a reload: Florence, Tokyo, New York, Sydney, London, São Paulo, Chicago. |
-| 7 | Alarm while Horologe is closed | REWORD | h19-tea-form, h20-tea-set, h23-tea-note | Time 07:50 typed digit by digit, label "Tea", Enter; Horologe closed; at 07:50:00 the notification "Tea / Alarm at 07:50 · Once" appeared. **Clicking the notification was not reproduced** (my click missed the toast), so the corrected line leaves it out. |
+| 7 | Alarm while Horologe is closed | PASS | h19-tea-form, h20-tea-set, h23-tea-note | Time 07:50 typed digit by digit, label "Tea", Enter; Horologe closed; at 07:50:00 the notification "Tea / Alarm at 07:50 · Once" appeared. In a later run (h5.sh) "Tea3" for 08:01 notified at 08:01:00 with Horologe closed, and clicking the notification's title opened "Horologe — Alarms" (h54-tea3-note, h55-after-tea3-click). |
 | 8 | Repeating alarms | PASS | h26-mwf-form, h27-mwf-set, h28-mwf-off | Row "Mon, Wed, Fri · rings in 1 day" (toast "Alarm set for 08:00, in 1 day."); the switch turned it Off and the row read "Mon, Wed, Fri · off". |
 | 9 | Ringing alarm | REWORD | h31-ringing, h32-snoozed | In a second session with Horologe open on Clock, at 07:50:00 the Alarms tab came forward with "Tea 07:50", Stop and Snooze 10 minutes; the chime made 3, then 6 oscillators (sound cannot be heard here). **I did not wait ten minutes after Snooze**, so the corrected line leaves the second ring out. |
-| 10 | Timer | REWORD | h14-timer-3min, h17-timer-zero | "3 min" started at once: 02:58, a progress bar, "Running · ends at 07:51:00", Pause and Reset. Typing 1 and 30 set "Ready: 1 min 30 s" (h17), but I did not confirm in a picture that Enter started it or that Pause/Resume changed the countdown, so the corrected line holds only the preset. |
+| 10 | Timer | PASS | h14-timer-3min, h50-typed-130, h51-paused, h52-reset | "3 min" started at once: 02:58, a progress bar, "Running · ends at 07:51:00", Pause and Reset. Later run (h50–h52): 1 and 30 + Enter started "01:29 Running · ends at 08:01:00"; Pause held it (01:26 after Resume, 6 s later); Reset gave "01:30 Ready: 1 min 30 s". |
 | 11 | Timer after closing | PASS | h42-timer-1min, h43-timer-done-note, h47-timer-note, h48-after-note-click, h49-timeisup | "1 min" started at 07:56:42 ("ends at 07:57:41"), Horologe closed; "Timer done / Your 1 min timer has finished." appeared at 07:57:42. Clicking it opened "Horologe — Timer" with "Time is up · finished at 07:57". (h3.sh/h4.sh) |
-| 12 | Timer errors | REWORD | h17-timer-zero, h18-timer-neg | 0 and 0 + Enter: "Set a time longer than zero." under the fields, nothing started. **−2 was not reproduced**: my `press Minus` typed nothing, so 2 minutes started (h18). The corrected line names only 0 and 0. |
+| 12 | Timer errors | PASS | h17-timer-zero, h53-minus2 | 0 and 0 + Enter: "Set a time longer than zero." under the fields, nothing started. −2 (typed with the - key, h53-minus2): "A timer cannot run backwards: use numbers above zero.", nothing started. (My first try with `press Minus` typed nothing and started 2 minutes, h18.) |
 | 13 | Stopwatch with laps | PASS | h40-stopwatch, h41-stopwatch-reload | Space, L three times, Space: laps 1.35 / 0.96 / 1.25 s with totals 1.35 / 2.31 / 3.57, lap 2 marked Fastest and lap 1 Slowest; stopped at 00:04.33 with Resume. After a reload the same laps and 00:04.33 were there. |
 
 ## Reckoner (w6-os-frontend-5)
@@ -76,7 +76,7 @@
 ## Bugs found (worst first)
 1. No line failed. The worst wording problems: Tavola's Shift features (square, Shift-click, keep proportions), Space-drag and the wheel cannot be reproduced in this harness. Please try them by hand before they go back in.
 2. Cabinet shows Ideas.tavola with Kind "Text" (no Tavola kind or icon), as the builder's request for a `.tavola` file icon says.
-3. Untested parts left out of corrected lines: clicking the alarm notification, the second ring after Snooze, typed timer start and Pause/Resume, −2 minutes, the picture landing in the middle.
+3. Untested parts left out of corrected lines: the second ring ten minutes after Snooze, and the picture landing in the middle.
 
 ## Final lines for FEATURES.md (all reproduced as written)
 
@@ -88,12 +88,12 @@
 - World clocks: on the World tab type "syd" in the search field and press Enter, then add "London" and "São Paulo" the same way, and each row shows the city's local time, Today or Tomorrow, and how many hours it is ahead or behind.
 - City search: type "japan" or "sao" in the World search to find Tokyo or São Paulo, move with Up and Down and add with Enter; a city already in the list is marked "Added".
 - Reorder and remove world clocks: click the up arrow next to Tokyo and the trash next to Kolkata, reload the page, and the new order is kept and Kolkata is gone.
-- Alarm while Horologe is closed: on the Alarms tab click New alarm, type a time two minutes ahead and the label "Tea", press Enter, close Horologe, and two minutes later a "Tea" notification appears.
+- Alarm while Horologe is closed: on the Alarms tab click New alarm, type a time two minutes ahead and the label "Tea", press Enter, close Horologe, and two minutes later a "Tea" notification appears; clicking it opens Horologe on the Alarms tab.
 - Repeating alarms: click New alarm, click Mon, Wed and Fri under "Repeat on", click Set alarm, and the row reads "Mon, Wed, Fri · rings in …"; its switch turns it off and the row then says "off".
 - Ringing alarm: with Horologe open on another tab when an alarm comes due, the Alarms tab comes forward with the alarm's label, a soft chime, and Stop and Snooze 10 minutes buttons.
-- Timer: on the Timer tab click "3 min" and the countdown starts with a progress bar and the time it ends, with Pause and Reset buttons.
+- Timer: on the Timer tab click "3 min", or type 1 minute and 30 seconds and press Enter, and see the countdown, a progress bar and the end time; Pause, Resume and Reset work.
 - Timer after closing: click the "1 min" preset, close Horologe, and a minute later a "Timer done" notification appears; reopening Horologe shows "Time is up · finished at" that time.
-- Timer errors: type 0 minutes and 0 seconds and press Enter; "Set a time longer than zero." appears under the fields and nothing starts.
+- Timer errors: type 0 minutes and 0 seconds, or −2 minutes, and press Enter; a plain message under the fields says what is wrong and nothing starts.
 - Stopwatch with laps: on the Stopwatch tab press Space, press L three times, press Space again, and see each lap's split and total with the fastest and slowest marked; it is still there after a reload.
 
 ## Reckoner
@@ -126,4 +126,4 @@
 - Frames and presenting: press F and drag two frames, click Present, press Right for the next frame and Escape to stop; select three shapes and click Left or Space across in the panel to line them up.
 ```
 
-Left out: no line is left out; all 38 are in the block, 8 of them corrected. Parts removed from corrected lines because I could not reproduce them here: clicking the alarm notification, the second ring ten minutes after Snooze, starting a typed 1 min 30 s with Enter and Pause/Resume, −2 minutes, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel, and the picture landing in the middle.
+Left out: no line is left out; all 38 are in the block, 5 of them corrected. Parts removed from corrected lines because I could not reproduce them here: the second ring ten minutes after Snooze, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel, and the picture landing in the middle.
