@@ -74,6 +74,7 @@ Orrery, Vademecum and Coffer were merged in wave 9; at the time of this draft th
 | Automated tests | 188 tests in 19 files: 188 pass, 0 fail, in 7 s | `node --test tests/api/*.test.mjs tests/unit/*.test.mjs tests/commonplace/*.test.mjs` (Node 24.24.0) |
 | Browser scripts | 20: `tests/e2e/smoke.sh`, 13 app scripts in `tests/e2e/`, 6 Salon scripts in `tests/browser/salon/` | `ls` |
 | Smoke test | 26 of 26 apps opened, no page errors, `SMOKE PASS` in 174 s | `tests/e2e/smoke.sh 18118` on a fresh clone |
+| App browser scripts | 11 of 13 pass; `easel.sh` and `loggia.sh` each fail one out-of-date expectation (section 4) | each script on its own fresh server, 08:59 to 09:06 UTC |
 | Start time on a fresh clone | `/api/health` answered 200 after 297 ms | `git clone`, `PORT=18118 ./start.sh`, polled every 50 ms |
 
 Line counts are raw `wc -l` lines, including comments and blank lines.
@@ -90,7 +91,7 @@ Line counts are raw `wc -l` lines, including comments and blank lines.
 ## 4. How we tested it
 
 - **API and unit tests:** 188 `node --test` tests, all passing (section 2). The API tests (`tests/api/`) start a real server on a temporary data folder and cover files, sending files, mail, chat, input checks and the shared services; the unit tests (`tests/unit/`, `tests/commonplace/`) cover the spreadsheet engine, the calendar and task models, plain-word date parsing, chess rules, the vault's cryptography, the Console shell, the calculator and units, Salon's model and the sample content (including a check that the music generator rewrites the committed WAV files byte for byte).
-- **End-to-end browser scripts:** 13 app scripts in `tests/e2e/` (Cantoria, Scacchi, Coffer, Diario twice, Easel, Lectern, Loggia twice, Monochord, Proscenio, Rubrica, Tavola) and six Salon scripts with three browser sessions. They use real clicks, drags and key presses and check page errors.
+- **End-to-end browser scripts:** 13 app scripts in `tests/e2e/` (Cantoria, Scacchi, Coffer, Diario twice, Easel, Lectern, Loggia twice, Monochord, Proscenio, Rubrica, Tavola) and six Salon scripts with three browser sessions. They use real clicks, drags and key presses and check page errors. For this draft I ran the 13 app scripts on the fresh clone, each on its own fresh server: **11 passed** (cantoria, chess, coffer, diario, diario-more, lectern, loggia-more, monochord, proscenio, rubrica, tavola). The other two fail on an expectation that is out of date, not on an app fault, and I checked both by hand: `easel.sh` saves a painting, double-clicks it in Cabinet and expects Easel, but pictures now open in Loggia by default (FEATURES, Loggia, "Pictures open in Loggia"); the screenshot shows Loggia with the saved painting intact. `loggia.sh` expects `Astrolabe.svg` first when sorted by name, but the later sample "Albrecht Dürer - St Jerome in his Study.jpg" now comes first, which is the right order; its other 42 checks passed. The six Salon scripts were not run for this draft (they reset another seat's data folder).
 - **The smoke test after every merge:** `tests/e2e/smoke.sh` signs in as demo, opens every app from `/api/apps` through the App Cabinet, takes a screenshot of each and fails on a missing window, an app error panel or any page error. On a fresh clone at 08:53 UTC it opened 26 of 26 apps and passed.
 - **Tester approvals:** ten test reports in `team/tests/`. Their totals lines add up to 408 verdicts:
 
@@ -126,6 +127,9 @@ Items marked *(measured now)* were re-checked for this draft. The others come fr
 - **The sample residents look like real people.** Lorenzo Ghiberti and Bianca Visconti write to every new account and are listed under "People on this Studiolo", but nobody controls them, so replies go nowhere, and they are not marked as samples.
 - **Cantoria:** Shift+Right on the last song does nothing. **Monochord:** the App Cabinet opens a second Monochord window over an open song, and once Space right after the live keys did not start playback (not reproduced later).
 - **Lectern:** typing in Find already jumps to the next match, so the first Enter can wrap from "3 of 3" to "1 of 3".
+
+### Test scripts out of date
+- `tests/e2e/easel.sh` and `tests/e2e/loggia.sh` fail as committed *(measured now)*, for the two out-of-date expectations described in section 4. The apps behave as FEATURES.md says; the scripts need updating (a request to the test seats).
 
 ### Not built
 - Two planned apps were not built: **Bottega** (code editor with live HTML preview) and **Mulino** (Nine Men's Morris). A Mulino icon was drawn but there is no app.
