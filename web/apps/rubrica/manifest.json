@@ -1,0 +1,14 @@
+{
+  "id": "rubrica",
+  "name": "Rubrica",
+  "subtitle": "Contacts",
+  "icon": "/theme/icons/apps/rubrica.svg",
+  "entry": "/apps/rubrica/app.js",
+  "css": "/apps/rubrica/app.css",
+  "fileTypes": [],
+  "size": { "w": 1080, "h": 680 },
+  "minSize": { "w": 720, "h": 420 },
+  "single": true,
+  "category": "connect",
+  "order": 52
+}
