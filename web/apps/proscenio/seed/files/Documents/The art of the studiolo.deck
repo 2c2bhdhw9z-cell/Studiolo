@@ -1,0 +1,126 @@
+{
+ "type": "proscenio.deck",
+ "version": 1,
+ "theme": "intarsia",
+ "slides": [
+  {
+   "id": "s1",
+   "layout": "title",
+   "blocks": {
+    "title": {
+     "html": "The art of the studiolo"
+    },
+    "subtitle": {
+     "html": "Small rooms for thinking in Renaissance Italy"
+    }
+   },
+   "images": [],
+   "notes": "Welcome everyone. In the next ten minutes: what a studiolo was, who built them, and why the idea still matters.\nAsk the room: where do you do your best thinking?"
+  },
+  {
+   "id": "s2",
+   "layout": "title-text",
+   "blocks": {
+    "title": {
+     "html": "What a studiolo was"
+    },
+    "body": {
+     "html": "<ul><li>A <b>small private room</b> for reading, writing and looking</li><li>Kept by princes, scholars and merchants from about 1400</li><li>Filled with books, instruments, coins and curiosities</li><li>A picture of the owner's mind, made to be <i>shown</i> to a few guests</li></ul>"
+    }
+   },
+   "images": [],
+   "notes": "Stress that it is tiny: often only a few metres across. Privacy was the luxury, not size."
+  },
+  {
+   "id": "s3",
+   "layout": "image-caption",
+   "blocks": {
+    "title": {
+     "html": ""
+    },
+    "caption": {
+     "html": "The studiolo of Federico da Montefeltro from Gubbio, c. 1478–82. Walnut, beech, rosewood, oak and fruit woods."
+    }
+   },
+   "images": [
+    {
+     "id": "i1",
+     "path": "/Pictures/Francesco di Giorgio Martini - Studiolo from the Ducal Palace in Gubbio.jpg",
+     "x": 0.24,
+     "y": 0.06,
+     "w": 0.5199,
+     "h": 0.74
+    }
+   ],
+   "notes": "Every cupboard, book and instrument here is a picture made of wood. Nothing in it opens. Point out the lute and the half-open lattice door."
+  },
+  {
+   "id": "s4",
+   "layout": "two-columns",
+   "blocks": {
+    "title": {
+     "html": "Two famous rooms"
+    },
+    "left": {
+     "html": "<b>Urbino</b><ul><li>Built for Federico da Montefeltro, 1473–76</li><li>Still in place in the Ducal Palace</li><li>Portraits of 28 famous men above the panelling</li></ul>"
+    },
+    "right": {
+     "html": "<b>Gubbio</b><ul><li>A second, smaller room for the same duke</li><li>Taken apart and sold in the 1870s</li><li>Now in the Metropolitan Museum, New York</li></ul>"
+    }
+   },
+   "images": [],
+   "notes": "The two rooms were made by the same workshops; Gubbio is the one on the previous slide."
+  },
+  {
+   "id": "s5",
+   "layout": "quote",
+   "blocks": {
+    "quote": {
+     "html": "When evening comes, I return home and go into my study. On the threshold I take off my everyday clothes, covered with mud and dirt, and put on the garments of court and palace."
+    },
+    "attribution": {
+     "html": "— Niccolò Machiavelli, letter to Francesco Vettori, 1513"
+    }
+   },
+   "images": [],
+   "notes": "Machiavelli, in exile, describes how he enters his study every evening to talk with the ancients. Read it slowly."
+  },
+  {
+   "id": "s6",
+   "layout": "title-text",
+   "blocks": {
+    "title": {
+     "html": "Intarsia: pictures in wood"
+    },
+    "body": {
+     "html": "<ul><li>Thousands of small pieces of coloured wood, cut and fitted</li><li>Perspective drawing made the flat walls look deep</li><li>Light and shade came from woods of different colour, some stained or scorched in hot sand</li><li>Masters such as Baccio Pontelli and Giuliano da Maiano</li></ul>"
+    }
+   },
+   "images": [
+    {
+     "id": "i2",
+     "path": "/Pictures/Antonello da Messina - St Jerome in his Study.jpg",
+     "x": 0.6425,
+     "y": 0.3,
+     "w": 0.2751,
+     "h": 0.62
+    }
+   ],
+   "notes": "Antonello's St Jerome shows the same idea in paint: a study as a stage built inside a larger room. That is where this app gets its name: proscenio, the front of the stage."
+  },
+  {
+   "id": "s7",
+   "layout": "section",
+   "blocks": {
+    "title": {
+     "html": "A studiolo of your own"
+    },
+    "subtitle": {
+     "html": "This operating system borrows the idea: a quiet room for your work, open to the few you invite."
+    }
+   },
+   "images": [],
+   "notes": "Close by opening Proscenio's Present mode on this deck, or invite questions."
+  }
+ ]
+}
