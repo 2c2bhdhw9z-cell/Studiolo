@@ -1,5 +1,5 @@
 // One import point for UI code: `import { html, useState } from '/os/lib.js'`.
-import { h, render, Fragment, createContext, createRef, cloneElement, toChildArray } from 'preact';
+import { h, render, Component, Fragment, createContext, createRef, cloneElement, toChildArray } from 'preact';
 import {
   useState,
   useEffect,
@@ -17,6 +17,7 @@ export const html = htm.bind(h);
 export {
   h,
   render,
+  Component,
   Fragment,
   createContext,
   createRef,
