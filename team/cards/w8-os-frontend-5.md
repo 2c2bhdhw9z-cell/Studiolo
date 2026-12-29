@@ -67,6 +67,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 
 ### Gaps
 - Two Scacchi windows in the same browser tab don't see each other's moves (own-tab echoes are skipped by `clientId`); another tab or browser does update.
+- Pieces are moved with the mouse (or touch) only; there is no keyboard way to pick a square yet (← → Home End, Escape and all buttons and dialogs do work by keyboard).
 - Which puzzles you solved is not saved. No chess clocks. Levels are not rated or tuned beyond depth and time.
 
 ### Credits
