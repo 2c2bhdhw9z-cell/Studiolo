@@ -231,8 +231,8 @@ export function Window({ w, d, visible, focused, os }) {
     onPointerDownCapture=${() => { byPointer.current = true; focusWindow(w.id); }}>
     <header class="st-titlebar" onPointerDown=${startMove} onDblClick=${(e) => !e.target.closest('button') && toggleMaximize(w.id)} onContextMenu=${titleMenu}>
       <${AppIcon} app=${app} size=${16} />
+      ${w.dirty && html`<span class="st-win-dirty" role="img" aria-label="Unsaved changes" title="Unsaved changes"></span>`}
       <span class="st-win-title">${w.title}</span>
-      ${w.dirty && html`<span class="st-win-dirty" title="Unsaved changes">unsaved</span>`}
       <span class="st-win-controls">
         <button type="button" class="st-win-btn" aria-label="Minimize" title="Minimize" onClick=${() => minimizeWindow(w.id)}>${G.min()}</button>
         <button type="button" class="st-win-btn" aria-label=${restoreLabel} title=${restoreLabel} onClick=${() => toggleMaximize(w.id)}>${w.max || w.snap ? G.restore() : G.max()}</button>

@@ -13,7 +13,12 @@ export function findApp(id) {
   return APPS.find((a) => a.id === id) || null;
 }
 
+/** Every app whose manifest `fileTypes` match the path (".md", ".abacus"...). */
+export function appsFor(path) {
+  const lower = String(path || '').toLowerCase();
+  return APPS.filter((a) => (a.fileTypes || []).some((ext) => typeof ext === 'string' && ext && lower.endsWith(ext.toLowerCase())));
+}
+
 export function appForFile(path) {
-  const lower = String(path).toLowerCase();
-  return APPS.find((a) => (a.fileTypes || []).some((ext) => lower.endsWith(ext))) || null;
+  return appsFor(path)[0] || null;
 }

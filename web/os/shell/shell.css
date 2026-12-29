@@ -101,19 +101,22 @@ kbd { font-family: var(--st-font-mono); font-size: var(--st-text-xs); padding: 1
 .st-snap-preview.is-right { right: 0; width: 50%; }
 
 /* Windows */
-.st-window { position: absolute; display: flex; flex-direction: column; background: var(--st-surface); color: var(--st-ink); border: 1px solid var(--st-line-strong); border-radius: var(--st-radius-m); box-shadow: var(--st-shadow-2), inset 0 0 0 2px var(--st-surface), inset 0 0 0 3px var(--st-line); outline: none; min-width: 0; }
-.st-window.is-focused { box-shadow: var(--st-shadow-3), inset 0 0 0 2px var(--st-surface), inset 0 0 0 3px color-mix(in srgb, var(--st-accent) 40%, var(--st-line)); }
+.st-window { position: absolute; display: flex; flex-direction: column; background: var(--st-surface); color: var(--st-ink); border-radius: var(--st-radius-m); box-shadow: var(--st-inlay-ring), var(--st-shadow-2); outline: none; min-width: 0; }
+.st-window.is-focused { box-shadow: var(--st-inlay-ring), var(--st-shadow-3); }
 .st-window.is-hidden { display: none !important; }
 .st-window.is-max, .st-window.is-snap-left, .st-window.is-snap-right { border-radius: 0; }
-.st-titlebar { display: flex; align-items: center; gap: var(--st-space-2); height: 34px; flex: none; padding: 0 var(--st-space-1) 0 var(--st-space-3); background: var(--st-titlebar); color: var(--st-titlebar-ink); border-bottom: 1px solid var(--st-line-strong); box-shadow: 0 1px 0 var(--st-surface-3); border-radius: var(--st-radius-m) var(--st-radius-m) 0 0; user-select: none; cursor: default; touch-action: none; }
+.st-titlebar { display: flex; align-items: center; gap: var(--st-space-2); height: 34px; flex: none; padding: 0 var(--st-space-2) 0 var(--st-space-4); background: var(--st-titlebar); color: var(--st-titlebar-ink); border-bottom: 1px solid var(--st-line); border-radius: var(--st-radius-m) var(--st-radius-m) 0 0; user-select: none; cursor: default; touch-action: none; }
 .st-window.is-max .st-titlebar, .st-window[class*="is-snap"] .st-titlebar { border-radius: 0; }
-.st-window:not(.is-focused) .st-titlebar { color: color-mix(in srgb, var(--st-titlebar-ink) 65%, transparent); }
-.st-win-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); }
-.st-win-dirty { font-size: var(--st-text-xs); color: var(--st-warn); border: 1px solid currentColor; border-radius: var(--st-radius-s); padding: 0 4px; }
-.st-win-controls { display: flex; gap: 2px; }
-.st-win-btn { display: grid; place-items: center; width: 28px; height: 24px; border: 0; border-radius: var(--st-radius-s); background: none; color: inherit; cursor: pointer; }
-.st-win-btn:hover { background: color-mix(in srgb, var(--st-titlebar-ink) 12%, transparent); }
-.st-win-btn.is-close:hover { background: var(--st-danger); color: var(--st-surface-3); }
+.st-win-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); font-weight: 500; font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); }
+.st-window:not(.is-focused) .st-win-title { color: var(--st-ink-2); }
+.st-win-dirty { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--st-accent); }
+.st-win-controls { display: flex; gap: 2px; flex: none; }
+/* Fixed glyph size: base.css gives every svg max-width:100%, which let the auto-sized grid track squeeze the glyphs to dots. */
+.st-win-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; min-width: 26px; padding: 0; border: 0; border-radius: var(--st-radius-s); background: none; color: var(--st-ink-2); cursor: pointer; }
+.st-win-btn > svg, .st-shelf-cabinet > svg, .st-cornice svg { flex: none; max-width: none; }
+.st-win-btn > svg { width: 14px; height: 14px; }
+.st-win-btn:hover { background: var(--st-surface-2); color: var(--st-ink); }
+.st-win-btn.is-close:hover { background: color-mix(in srgb, var(--st-danger) 14%, transparent); color: var(--st-danger); }
 .st-win-body { flex: 1; min-height: 0; overflow: auto; position: relative; border-radius: 0 0 var(--st-radius-m) var(--st-radius-m); }
 .st-app-loading { padding: var(--st-space-5); color: var(--st-ink-3); }
 .st-app-error { padding: var(--st-space-5); display: grid; gap: var(--st-space-3); align-content: start; }
