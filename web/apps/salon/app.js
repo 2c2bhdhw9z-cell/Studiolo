@@ -224,6 +224,7 @@ export default function Salon({ win, os, args }) {
   const myReadRef = useRef(0);
   const typingSent = useRef(0);
   const openToken = useRef(0);
+  const loading = useRef(null);
   const hlTimer = useRef();
   textRef.current = text;
   replyRef.current = reply;
@@ -259,7 +260,10 @@ export default function Salon({ win, os, args }) {
   async function openRoom(id, { messageId = null } = {}) {
     if (!id) return;
     const prev = currentRef.current;
-    if (prev !== id || !convRef.current) {
+    if (prev === id && !convRef.current && loading.current) {
+      // The same room is still loading: wait for it, then jump.
+      await loading.current;
+    } else if (prev !== id || !convRef.current) {
       if (prev && prev !== id) drafts.current.set(prev, { text: textRef.current, reply: replyRef.current });
       const d = drafts.current.get(id) || { text: '', reply: null };
       setText(d.text);
@@ -276,8 +280,10 @@ export default function Salon({ win, os, args }) {
       setAtBottom(true);
       if (args?.roomId !== id || args?.messageId) win.setArgs({ roomId: id });
       const token = ++openToken.current;
+      const pending = Promise.all([os.api.get(R(id)), os.api.get(`${R(id)}/messages?limit=${PAGE}`)]);
+      loading.current = pending.catch(() => {});
       try {
-        const [room, page] = await Promise.all([os.api.get(R(id)), os.api.get(`${R(id)}/messages?limit=${PAGE}`)]);
+        const [room, page] = await pending;
         if (token !== openToken.current) return;
         setInfo(room);
         myReadRef.current = page.readSeq || 0;
@@ -287,8 +293,11 @@ export default function Salon({ win, os, args }) {
         if (token !== openToken.current) return;
         setLoadError(e.message || 'This conversation could not be opened.');
         return;
+      } finally {
+        if (token === openToken.current) loading.current = null;
       }
     }
+    if (currentRef.current !== id || !convRef.current) return;
     if (messageId) await jumpTo(messageId);
     focusComposer();
   }
@@ -360,7 +369,10 @@ export default function Salon({ win, os, args }) {
   // Args from a notification ({ roomId, messageId }) or a reload ({ roomId }).
   const argsKey = `${args?.roomId || ''}|${args?.messageId || ''}`;
   useEffect(() => {
-    if (args?.roomId) openRoom(args.roomId, { messageId: args.messageId || null });
+    if (!args?.roomId) return;
+    // Our own setArgs({ roomId }) after opening a room must not reopen it (and drop a pending jump).
+    if (args.roomId === currentRef.current && !args.messageId) return;
+    openRoom(args.roomId, { messageId: args.messageId || null });
   }, [argsKey]);
 
   // Window title "Salon — #General".
