@@ -72,7 +72,7 @@ function noteName(text) {
 
 export function CommandBar({ onClose, actions }) {
   const [q, setQ] = useState('');
-  const [sel, setSel] = useState(0);
+  const [selKey, setSelKey] = useState(null);
   const [recents, setRecents] = useState(null);
   const [tasks, setTasks] = useState(null);
   const [found, setFound] = useState({ q: '', entries: [], error: '' });
@@ -181,7 +181,7 @@ export function CommandBar({ onClose, actions }) {
         capture.push({
           key: 'new:task', img: '/theme/icons/apps/docket.svg', label: `Add task: ${title}`, kind: 'Create',
           sub: p && p.due ? `due ${dueText(p.due, p.time)}` : 'no due date',
-          run: () => addTask(p ? { title: p.title, priority: p.priority, tags: p.tags, repeat: p.repeat, due: p.due, time: p.time } : { title: text }),
+          run: () => addTask(p ? { title: p.title, priority: p.priority, tags: p.tags, repeat: p.repeat, due: p.due, time: p.time } : { title: text }, p && p.list),
         });
       }
     }
@@ -191,7 +191,9 @@ export function CommandBar({ onClose, actions }) {
   }
   const flat = groups.flatMap((g) => g.items);
   // With no hit at all, the capture items are what Enter does.
-  const cur = Math.max(0, Math.min(sel, flat.length - 1));
+  // The selection follows the item, not its position, so results arriving later never move it.
+  const cur = Math.max(0, selKey ? flat.findIndex((it) => it.key === selKey) : 0);
+  const setSel = (i) => setSelKey(flat[i]?.key ?? null);
   useEffect(() => list.current?.querySelector(`[data-idx="${cur}"]`)?.scrollIntoView({ block: 'nearest' }), [cur, flat.length]);
 
   function remember(r) {
@@ -203,7 +205,28 @@ export function CommandBar({ onClose, actions }) {
     for (const old of all.slice(MAX_RECENTS)) api.del(`${RECENTS}/${encodeURIComponent(old.id)}`).catch(() => {});
   }
 
-  async function addTask(fields) {
+  // "@Groceries" files the task in that Docket list (found by name, else made), like Docket's own quick add.
+  async function listIdFor(name) {
+    const want = String(name).toLowerCase();
+    const { items } = await api.get('/api/data/docket/lists');
+    const lists = items || [];
+    const found = lists.find((l) => String(l.name || '').toLowerCase() === want) || lists.find((l) => String(l.name || '').toLowerCase().startsWith(want));
+    if (found) return found.id;
+    const used = new Set(lists.map((l) => l.color));
+    const { PIGMENTS = [] } = await import('/ui/index.js').catch(() => ({}));
+    const color = PIGMENTS.find((c) => !used.has(c)) || PIGMENTS[lists.length % (PIGMENTS.length || 1)] || null;
+    const made = await api.post('/api/data/docket/lists', { name, color, order: Math.max(0, ...lists.map((l) => l.order || 0)) + 1 });
+    return made.id;
+  }
+
+  async function addTask(fields, listName) {
+    if (listName) {
+      try {
+        fields = { ...fields, listId: await listIdFor(listName) };
+      } catch {
+        /* no list: the task still goes to the Inbox */
+      }
+    }
     const body = { title: '', notes: '', listId: null, due: null, time: null, priority: 0, tags: [], done: false, doneAt: null, subtasks: [], repeat: 'none', remind: null, order: Date.now(), ...fields };
     try {
       const item = await api.post('/api/data/docket/tasks', body);
@@ -272,7 +295,7 @@ export function CommandBar({ onClose, actions }) {
   return html`<div class="st-overlay is-top" onPointerDown=${(e) => e.target === e.currentTarget && onClose()}>
     <div class="st-command" role="dialog" aria-label="Commonplace bar" onKeyDown=${onKey}>
       <input ref=${input} class="st-command-input" type="text" role="combobox" aria-expanded="true" aria-controls="st-command-list" aria-activedescendant=${flat[cur] ? `st-cmd-${cur}` : ''}
-        placeholder="Find apps, files, notes and tasks, or type a new task" aria-label="Find apps, files, notes and tasks, or type a new task" value=${q} onInput=${(e) => { setQ(e.target.value); setSel(0); }} />
+        placeholder="Find apps, files, notes and tasks, or type a new task" aria-label="Find apps, files, notes and tasks, or type a new task" value=${q} onInput=${(e) => { setQ(e.target.value); setSelKey(null); }} />
       <div id="st-command-list" class="st-command-list" role="listbox" ref=${list} aria-busy=${searching ? 'true' : 'false'}>
         ${groups.map((g) => html`<div key=${g.label} class="st-command-group" role="group" aria-label=${g.label}>
           <div class="st-command-head" aria-hidden="true">${g.label}</div>

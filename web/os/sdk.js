@@ -84,6 +84,10 @@ export async function notify({ title, body = '', app = null, action = null, sile
   }
 }
 
+// Apps that keep their window args current with win.setArgs: only their windows can be trusted to
+// still show the file they were opened on, so only they are reused by openFile.
+const tracksArgs = new Set();
+
 // ---- win: one stable handle per window.
 const handles = new Map();
 export function winHandle(id) {
@@ -101,6 +105,7 @@ export function winHandle(id) {
     setArgs(args) {
       const w = getWin(id);
       if (!w || !args || typeof args !== 'object' || Array.isArray(args)) return;
+      tracksArgs.add(w.appId);
       const next = JSON.parse(JSON.stringify(args));
       if (JSON.stringify(next) !== JSON.stringify(w.args || {})) patchWin(id, { args: next });
     },
@@ -134,7 +139,7 @@ export function openFile(path, { app: appId } = {}) {
     return null;
   }
   // The same file is already open: bring that window forward (in its room) instead of a second copy.
-  const open = desk.get().wins.find((w) => w.appId === app.id && w.args && w.args.path === path);
+  const open = tracksArgs.has(app.id) ? desk.get().wins.find((w) => w.appId === app.id && w.args && w.args.path === path) : null;
   if (open) {
     if (open.room !== desk.get().room) switchRoom(open.room);
     focusWindow(open.id);
