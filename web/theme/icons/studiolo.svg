@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#b8893b" stroke-width="3" stroke-linejoin="round">
-  <rect x="8" y="8" width="48" height="48" rx="6" fill="#2a211b"/>
-  <path d="M18 46V22l14-8 14 8v24"/>
-  <path d="M26 46V32h12v14"/>
-  <path d="M18 22h28"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Studiolo</title>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#4a3220"/>
+  <rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.85"/>
+  <g stroke="#2b1c11" stroke-width="0.6" stroke-linejoin="round"><polygon points="32,32 32,11 35.29,24.05" fill="#f4e7cb"/><polygon points="32,32 32,11 28.71,24.05" fill="#c99d62"/><polygon points="32,32 46.85,17.15 39.95,28.71" fill="#f4e7cb"/><polygon points="32,32 46.85,17.15 35.29,24.05" fill="#c99d62"/><polygon points="32,32 53,32 39.95,35.29" fill="#f4e7cb"/><polygon points="32,32 53,32 39.95,28.71" fill="#c99d62"/><polygon points="32,32 46.85,46.85 35.29,39.95" fill="#f4e7cb"/><polygon points="32,32 46.85,46.85 39.95,35.29" fill="#c99d62"/><polygon points="32,32 32,53 28.71,39.95" fill="#f4e7cb"/><polygon points="32,32 32,53 35.29,39.95" fill="#c99d62"/><polygon points="32,32 17.15,46.85 24.05,35.29" fill="#f4e7cb"/><polygon points="32,32 17.15,46.85 28.71,39.95" fill="#c99d62"/><polygon points="32,32 11,32 24.05,28.71" fill="#f4e7cb"/><polygon points="32,32 11,32 24.05,35.29" fill="#c99d62"/><polygon points="32,32 17.15,17.15 28.71,24.05" fill="#f4e7cb"/><polygon points="32,32 17.15,17.15 24.05,28.71" fill="#c99d62"/></g>
+  <circle cx="32" cy="32" r="4.6" fill="#2a4d8c" stroke="#f4e7cb" stroke-width="1.2"/>
 </svg>

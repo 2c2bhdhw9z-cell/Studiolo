@@ -1,0 +1,32 @@
+[
+  {
+    "id": "certosina",
+    "name": "Certosina",
+    "description": "Small inlaid stars and lozenges on a fine diagonal stringing, after the bone-and-wood inlay of the Certosa workshops."
+  },
+  {
+    "id": "spina",
+    "name": "Spina",
+    "description": "Herringbone planks of pear and maple, the fish-spine pattern of old floors and cupboard backs."
+  },
+  {
+    "id": "cubi",
+    "name": "Cubi",
+    "description": "Tumbling-block cubes in three woods: the trompe-l’oeil of the Urbino studiolo, kept soft."
+  },
+  {
+    "id": "graticola",
+    "name": "Graticola",
+    "description": "A cupboard lattice of crossed maple laths with small studs at every crossing."
+  },
+  {
+    "id": "intonaco",
+    "name": "Intonaco",
+    "description": "Plain lime plaster with a faint grain. The quietest wall."
+  },
+  {
+    "id": "ottagoni",
+    "name": "Ottagoni",
+    "description": "Maple octagons with small walnut squares between them, like the inlaid floor of a Renaissance chapel."
+  }
+]

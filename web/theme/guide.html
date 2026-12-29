@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-accent="lapis">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studiolo · the look</title>
+  <link rel="icon" href="/theme/icons/studiolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme/studiolo.css">
+  <style>
+    body { height: auto; min-height: 100%; background-color: var(--st-wall); background-image: var(--st-wall-image); }
+    .g-cornice { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--st-space-4); flex-wrap: wrap; padding: var(--st-space-2) var(--st-space-5); background: var(--st-cornice); color: var(--st-cornice-ink); box-shadow: 0 1px 0 var(--st-inlay-light), 0 2px 0 var(--st-inlay-dark), var(--st-shadow-2); }
+    .g-cornice img { width: 28px; height: 28px; }
+    .g-cornice .name { font-family: var(--st-font-display); font-size: var(--st-text-l); font-variant-caps: all-small-caps; letter-spacing: 0.14em; }
+    .g-cornice .spacer { flex: 1; }
+    .g-cornice fieldset { display: flex; gap: var(--st-space-1); align-items: center; margin: 0; padding: 0; border: 0; }
+    .g-cornice legend { float: left; padding: 0 var(--st-space-2) 0 0; color: inherit; opacity: 0.8; font-size: var(--st-text-m); }
+    .g-cornice button { min-height: 28px; border-color: color-mix(in srgb, var(--st-cornice-ink) 30%, transparent); background: transparent; color: var(--st-cornice-ink); }
+    .g-cornice button:hover { background: color-mix(in srgb, var(--st-cornice-ink) 12%, transparent); }
+    .g-cornice button[aria-pressed="true"] { background: var(--st-cornice-ink); color: var(--st-cornice); border-color: var(--st-cornice-ink); }
+    .g-cornice :focus-visible { outline-color: var(--st-cornice-ink); }
+    .g-cornice .dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5); }
+    main { max-width: 1120px; margin: var(--st-space-6) auto; padding: 0 var(--st-space-5) var(--st-space-6); display: grid; gap: var(--st-space-6); }
+    .sheet { padding: var(--st-space-6); border-radius: var(--st-radius-m); background: var(--st-surface); box-shadow: var(--st-inlay-ring), var(--st-shadow-2); }
+    .sheet > h2 { margin-bottom: var(--st-space-1); }
+    .sheet > .lede { margin-bottom: var(--st-space-5); color: var(--st-ink-2); max-width: 70ch; }
+    .scale { display: grid; gap: var(--st-space-3); }
+    .scale .row { display: grid; grid-template-columns: 170px 1fr; align-items: baseline; gap: var(--st-space-4); padding-bottom: var(--st-space-3); border-bottom: 1px solid var(--st-line); }
+    .scale code { color: var(--st-ink-2); background: none; padding: 0; font-size: var(--st-text-xs); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--st-space-3); }
+    .sw { border: 1px solid var(--st-line); border-radius: var(--st-radius-m); overflow: hidden; background: var(--st-surface-3); }
+    .sw .chip { height: 54px; border-bottom: 1px solid var(--st-line); }
+    .sw .meta { padding: var(--st-space-2) var(--st-space-2) var(--st-space-2); font-size: var(--st-text-xs); line-height: 1.35; }
+    .sw .meta b { display: block; font-family: var(--st-font-mono); font-weight: 600; font-size: 11px; color: var(--st-ink); }
+    .sw .meta span { font-family: var(--st-font-mono); font-size: 11px; color: var(--st-ink-3); }
+    .group-title { margin: var(--st-space-5) 0 var(--st-space-2); }
+    .accents { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--st-space-3); }
+    .acc { padding: var(--st-space-3); border-radius: var(--st-radius-m); border: 1px solid var(--st-line); background: var(--st-surface-3); display: grid; gap: var(--st-space-2); }
+    .acc .pill { padding: var(--st-space-2) var(--st-space-3); border-radius: var(--st-radius-m); background: var(--st-accent); color: var(--st-accent-ink); font-weight: 500; }
+    .acc .soft { padding: var(--st-space-1) var(--st-space-2); border-radius: var(--st-radius-s); background: var(--st-accent-soft); color: var(--st-ink); font-size: var(--st-text-s); }
+    .acc .nums { font-family: var(--st-font-mono); font-size: 11px; color: var(--st-ink-3); }
+    .walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: var(--st-space-4); }
+    .wall { border-radius: var(--st-radius-m); overflow: hidden; box-shadow: var(--st-inlay-ring); background: var(--st-surface-3); }
+    .wall .pair { display: grid; grid-template-columns: 1fr 1fr; height: 170px; }
+    .wall .pair > div { position: relative; }
+    .wall .pair > div span { position: absolute; left: 8px; bottom: 8px; padding: 1px 8px; border-radius: var(--st-radius-s); background: var(--st-surface); color: var(--st-ink-2); font-size: var(--st-text-xs); box-shadow: var(--st-shadow-1); }
+    .wall .cap { padding: var(--st-space-3) var(--st-space-4); }
+    .wall .cap h3 { margin: 0; font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); }
+    .wall .cap p { margin: 0; color: var(--st-ink-2); font-size: var(--st-text-s); }
+    .wall code { font-size: var(--st-text-xs); }
+    .demo { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--st-space-5); align-items: start; }
+    .stage { padding: var(--st-space-6) var(--st-space-5); border-radius: var(--st-radius-m); }
+    .mock { border-radius: var(--st-radius-m); background: var(--st-surface); box-shadow: var(--st-inlay-ring), var(--st-shadow-3); overflow: hidden; }
+    .mock .tb { display: flex; align-items: center; min-height: 34px; padding: 0 var(--st-space-2) 0 var(--st-space-4); background: var(--st-titlebar); color: var(--st-titlebar-ink); border-bottom: 1px solid var(--st-line); }
+    .mock .tb .t { flex: 1; font-family: var(--st-font-display); font-size: var(--st-text-l); font-weight: 500; font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); }
+    .mock .tb .x { color: var(--st-ink-2); font-size: 20px; padding: 0 var(--st-space-2); }
+    .mock .bd { padding: var(--st-space-4); display: grid; gap: var(--st-space-3); }
+    .mock .well { padding: var(--st-space-3); border-radius: var(--st-radius-s); background: var(--st-surface-2); color: var(--st-ink-2); font-size: var(--st-text-s); }
+    .controls { display: grid; gap: var(--st-space-3); }
+    .controls .line { display: flex; gap: var(--st-space-2); flex-wrap: wrap; align-items: center; }
+    .states { display: flex; gap: var(--st-space-4); flex-wrap: wrap; font-weight: 500; }
+    .mono-sample { font-family: var(--st-font-mono); }
+    .marks { display: grid; gap: var(--st-space-3); }
+    .mark-row { display: flex; align-items: end; gap: var(--st-space-5); padding: var(--st-space-4) var(--st-space-5); border-radius: var(--st-radius-m); background: var(--st-surface); color: var(--st-ink-2); box-shadow: inset 0 0 0 1px var(--st-line); }
+    .mark-row span { margin-left: auto; font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); }
+    @media (max-width: 800px) { .demo { grid-template-columns: 1fr; } .scale .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="g-cornice">
+    <img src="/theme/icons/studiolo.svg" alt="">
+    <span class="name">Studiolo · the look</span>
+    <span class="spacer"></span>
+    <fieldset id="themes"><legend>Theme</legend>
+      <button type="button" data-set-theme="day">Day</button>
+      <button type="button" data-set-theme="lamplight">Lamplight</button>
+    </fieldset>
+    <fieldset id="accents"><legend>Accent</legend></fieldset>
+  </header>
+
+  <main>
+    <section class="sheet" id="type">
+      <h1>A study, inlaid in wood</h1>
+      <p class="lede">Studiolo is a Renaissance study rendered with modern restraint: walls of geometric marquetry in walnut, pear and maple; plaster and parchment by day; the same room by lamplight at night; pigments for accents. Ornament stays on the wall and in fine inlaid lines; working surfaces stay calm.</p>
+      <div class="scale">
+        <div class="row"><code>display · --st-text-xxl</code><h1 style="margin:0">Cabinet of curiosities</h1></div>
+        <div class="row"><code>display · --st-text-xl</code><h2 style="margin:0">The Almanac for December</h2></div>
+        <div class="row"><code>display · --st-text-l</code><h3 style="margin:0">Letters from the Workshop</h3></div>
+        <div class="row"><code>display small caps · title</code><span class="st-smallcaps" style="font-size:var(--st-text-l)">Commonplace — Notes on perspective</span></div>
+        <div class="row"><code>ui · --st-text-l</code><span style="font-size:var(--st-text-l)">Seven tasks are due this week, two of them today.</span></div>
+        <div class="row"><code>ui · --st-text-m (body)</code><span>Every file you make is kept on the server under your own account, and it is still there tomorrow on any browser you sign in from.</span></div>
+        <div class="row"><code>ui · --st-text-s</code><span style="font-size:var(--st-text-s)" class="st-muted">Last edited 14 minutes ago · 2,318 words</span></div>
+        <div class="row"><code>ui · --st-text-xs</code><span style="font-size:var(--st-text-xs)" class="st-faint">Saved · Ctrl+S</span></div>
+        <div class="row"><code>mono · --st-font-mono</code><span class="mono-sample">~/Notes $ ls -la perspective.md  0123456789</span></div>
+        <div class="row"><code>ui italic · emphasis</code><span><em>Festina lente</em>, make haste slowly. <strong>Bold for warnings</strong>, <a href="#type">links in pigment</a>, <kbd>Ctrl</kbd> + <kbd>K</kbd>.</span></div>
+      </div>
+      <hr>
+      <p class="st-muted" style="margin:0">Faces: EB Garamond (display), Alegreya Sans (interface), IBM Plex Mono (code). All SIL Open Font License 1.1.</p>
+    </section>
+
+    <section class="sheet" id="mark">
+      <h2>The mark</h2>
+      <p class="lede">An eight-point certosina star, each ray split into light maple and dark pear, with a lapis boss, on a walnut tile with an inlaid line. Drawn to read at 16 px and at 128 px.</p>
+      <div class="marks">
+        <div class="mark-row" data-theme="day"><img src="/theme/icons/studiolo.svg" width="16" height="16" alt="Studiolo mark at 16 px"><img src="/theme/icons/studiolo.svg" width="24" height="24" alt=""><img src="/theme/icons/studiolo.svg" width="32" height="32" alt=""><img src="/theme/icons/studiolo.svg" width="64" height="64" alt=""><img src="/theme/icons/studiolo.svg" width="128" height="128" alt="Studiolo mark at 128 px"><span>Day</span></div>
+        <div class="mark-row" data-theme="lamplight"><img src="/theme/icons/studiolo.svg" width="16" height="16" alt=""><img src="/theme/icons/studiolo.svg" width="24" height="24" alt=""><img src="/theme/icons/studiolo.svg" width="32" height="32" alt=""><img src="/theme/icons/studiolo.svg" width="64" height="64" alt=""><img src="/theme/icons/studiolo.svg" width="128" height="128" alt=""><span>Lamplight</span></div>
+      </div>
+    </section>
+
+    <section class="sheet" id="tokens">
+      <h2>Tokens</h2>
+      <p class="lede">Every colour in the shell and the apps comes from these custom properties. Values below are read live from the current theme.</p>
+      <div id="token-groups"></div>
+    </section>
+
+    <section class="sheet" id="accent-sheet">
+      <h2>Pigments</h2>
+      <p class="lede">Six accents, each tuned per theme so that <code>--st-accent-ink</code> on <code>--st-accent</code> and the accent as text on every surface pass WCAG AA (4.5:1). Numbers are measured live.</p>
+      <div class="accents" id="accent-cards"></div>
+      <h3 class="group-title">Ink on surfaces (this theme)</h3>
+      <table id="contrast"><thead><tr><th>Text</th><th>surface</th><th>surface-2</th><th>surface-3</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section class="sheet" id="walls-sheet">
+      <h2>Walls</h2>
+      <p class="lede">Seamless intarsia tiles, each in a day and a lamplight file. Quiet enough to sit behind windows. The default wall is Certosina.</p>
+      <div class="walls" id="walls"></div>
+    </section>
+
+    <section class="sheet" id="pieces">
+      <h2>Pieces</h2>
+      <p class="lede">The window frame with its fine inlaid double line and the small-caps title, on the wall; native controls with the base styles.</p>
+      <div class="demo">
+        <div class="stage st-wall" data-wall="certosina" id="stage">
+          <div class="mock">
+            <div class="tb"><span class="t">Docket — Tasks</span><span class="x" aria-hidden="true">×</span></div>
+            <div class="bd">
+              <table>
+                <thead><tr><th>Task</th><th>Due</th><th>Room</th></tr></thead>
+                <tbody>
+                  <tr><td>Call Ana about the lute</td><td>Today 15:00</td><td>Study</td></tr>
+                  <tr><td>Draft the almanac preface</td><td>Fri</td><td>Library</td></tr>
+                  <tr><td>Oil the astrolabe hinge</td><td>Sat</td><td>Workshop</td></tr>
+                </tbody>
+              </table>
+              <div class="well">A sunken well uses --st-surface-2 with --st-ink-2.</div>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <label for="g-name">Name of the room</label>
+          <input id="g-name" placeholder="Workshop" value="Study">
+          <select aria-label="Wall"><option>Certosina</option><option>Spina</option><option>Cubi</option><option>Graticola</option><option>Intonaco</option><option>Ottagoni</option></select>
+          <textarea rows="3" aria-label="Note">Festina lente.</textarea>
+          <div class="line"><button type="submit">Save</button><button type="button">Cancel</button><button type="button" disabled>Disabled</button><a href="#pieces">A link</a></div>
+          <div class="line"><label><input type="checkbox" checked> Lock after 10 minutes</label><label><input type="radio" name="r" checked> Day</label><label><input type="radio" name="r"> Lamplight</label></div>
+          <input type="range" aria-label="Volume" value="60">
+          <div class="states"><span style="color:var(--st-danger)">Danger</span><span style="color:var(--st-warn)">Warning</span><span style="color:var(--st-ok)">Saved</span><span style="color:var(--st-info)">Info</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const root = document.documentElement;
+    const ACCENTS = ['lapis', 'vermilion', 'verdigris', 'ochre', 'malachite', 'murex'];
+    const GROUPS = {
+      Surfaces: ['--st-wall', '--st-surface', '--st-surface-2', '--st-surface-3'],
+      Ink: ['--st-ink', '--st-ink-2', '--st-ink-3'],
+      Lines: ['--st-line', '--st-line-strong', '--st-line-input', '--st-inlay-light', '--st-inlay-dark', '--st-frame'],
+      Accent: ['--st-accent', '--st-accent-ink', '--st-accent-soft', '--st-accent-strong', '--st-focus', '--st-selection'],
+      States: ['--st-danger', '--st-warn', '--st-ok', '--st-info'],
+      Chrome: ['--st-cornice', '--st-cornice-ink', '--st-titlebar', '--st-titlebar-ink', '--st-shelf', '--st-shelf-ink', '--st-scrim'],
+    };
+    const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);
+    const colorOf = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+    const rgb = (s) => { const m = s.match(/[\d.]+/g).map(Number); return s.startsWith('color(') ? m.slice(0, 3).map((x) => x * 255) : m.slice(0, 3); };
+    const lum = (c) => { const [r, g, b] = c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(rgb(colorOf(a))), lum(rgb(colorOf(b)))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const raw = (v) => getComputedStyle(root).getPropertyValue(v).trim();
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+    function renderTokens() {
+      document.getElementById('token-groups').innerHTML = Object.entries(GROUPS).map(([g, list]) => `
+        <h3 class="group-title">${g}</h3>
+        <div class="swatches">${list.map((v) => `<div class="sw"><div class="chip" style="background:var(${v})"></div><div class="meta"><b>${v}</b><span>${esc(raw(v).replace(/^color-mix\(in srgb, /, 'mix(').slice(0, 44))}</span></div></div>`).join('')}</div>`).join('')
+        + `<h3 class="group-title">Shape and space</h3><div class="swatches">${['s', 'm', 'l'].map((r) => `<div class="sw"><div class="chip" style="margin:10px;height:34px;border:1px solid var(--st-line-strong);border-radius:var(--st-radius-${r});background:var(--st-surface-2)"></div><div class="meta"><b>--st-radius-${r}</b><span>${raw('--st-radius-' + r)}</span></div></div>`).join('')}${[1, 2, 3].map((n) => `<div class="sw"><div class="chip" style="margin:10px;height:34px;border-radius:var(--st-radius-m);background:var(--st-surface);box-shadow:var(--st-shadow-${n})"></div><div class="meta"><b>--st-shadow-${n}</b><span>elevation ${n}</span></div></div>`).join('')}<div class="sw"><div class="chip" style="margin:10px;height:34px;border-radius:var(--st-radius-m);background:var(--st-surface);box-shadow:var(--st-inlay-ring)"></div><div class="meta"><b>--st-inlay-ring</b><span>walnut · maple · walnut</span></div></div>${[1, 2, 3, 4, 5, 6].map((n) => `<div class="sw"><div class="chip" style="display:flex;align-items:center;padding-left:10px"><div style="width:var(--st-space-${n});height:18px;background:var(--st-accent)"></div></div><div class="meta"><b>--st-space-${n}</b><span>${raw('--st-space-' + n)}</span></div></div>`).join('')}</div>`;
+    }
+
+    function renderAccents() {
+      const theme = root.dataset.theme;
+      document.getElementById('accent-cards').innerHTML = ACCENTS.map((a) => `<div class="acc" data-theme="${theme}" data-accent="${a}"><div class="pill">${a[0].toUpperCase() + a.slice(1)}</div><div class="soft">Soft wash for selection</div><a href="#accent-sheet">Pigment as link text</a><div class="nums" data-nums></div></div>`).join('');
+      for (const el of document.querySelectorAll('.acc')) {
+        const p = document.createElement('i'); p.style.display = 'none'; el.append(p);
+        const c = (v) => { p.style.color = `var(${v})`; return rgb(getComputedStyle(p).color); };
+        const r = (a, b) => { const [x, y] = [lum(c(a)), lum(c(b))].sort((m, n) => n - m); return ((x + 0.05) / (y + 0.05)).toFixed(2); };
+        el.querySelector('[data-nums]').textContent = `ink on pigment ${r('--st-accent-ink', '--st-accent')} · on surfaces ${r('--st-accent', '--st-surface')} / ${r('--st-accent', '--st-surface-2')} / ${r('--st-accent', '--st-surface-3')}`;
+      }
+      const inks = ['--st-ink', '--st-ink-2', '--st-ink-3', '--st-danger', '--st-warn', '--st-ok', '--st-info', '--st-accent'];
+      document.querySelector('#contrast tbody').innerHTML = inks.map((i) => `<tr><td style="color:var(${i})">${i}</td>${['--st-surface', '--st-surface-2', '--st-surface-3'].map((s) => { const x = ratio(i, s); return `<td>${x.toFixed(2)} : 1 ${x >= 4.5 ? '' : '<b style="color:var(--st-danger)">fails</b>'}</td>`; }).join('')}</tr>`).join('');
+    }
+
+    async function renderWalls() {
+      const walls = await fetch('/theme/walls/walls.json').then((r) => r.json());
+      document.getElementById('walls').innerHTML = walls.map((w) => `<article class="wall" id="wall-${w.id}"><div class="pair"><div class="st-wall" data-theme="day" data-wall="${w.id}"><span>Day</span></div><div class="st-wall" data-theme="lamplight" data-wall="${w.id}"><span>Lamplight</span></div></div><div class="cap"><h3>${esc(w.name)}${w.id === 'certosina' ? ' · default' : ''}</h3><p>${esc(w.description)}</p><code>${w.id}</code></div></article>`).join('');
+    }
+
+    function apply() {
+      for (const b of document.querySelectorAll('[data-set-theme]')) b.setAttribute('aria-pressed', String(b.dataset.setTheme === root.dataset.theme));
+      for (const b of document.querySelectorAll('[data-set-accent]')) b.setAttribute('aria-pressed', String(b.dataset.setAccent === root.dataset.accent));
+      renderTokens(); renderAccents();
+      const q = new URLSearchParams({ theme: root.dataset.theme, accent: root.dataset.accent });
+      history.replaceState(null, '', `?${q}${location.hash}`);
+    }
+
+    const acc = document.getElementById('accents');
+    for (const a of ACCENTS) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.setAccent = a; b.title = a;
+      b.innerHTML = `<span class="dot" data-accent="${a}" style="background:var(--st-accent)"></span>${a[0].toUpperCase() + a.slice(1)}`;
+      acc.append(b);
+    }
+    document.querySelector('.g-cornice').addEventListener('click', (e) => {
+      const t = e.target.closest('[data-set-theme]'), a = e.target.closest('[data-set-accent]');
+      if (t) root.dataset.theme = t.dataset.setTheme;
+      if (a) root.dataset.accent = a.dataset.setAccent;
+      if (t || a) { syncDots(); apply(); }
+    });
+    function syncDots() { for (const d of document.querySelectorAll('.g-cornice .dot')) d.dataset.theme = root.dataset.theme; }
+    const params = new URLSearchParams(location.search);
+    if (['day', 'lamplight'].includes(params.get('theme'))) root.dataset.theme = params.get('theme');
+    if (ACCENTS.includes(params.get('accent'))) root.dataset.accent = params.get('accent');
+    syncDots(); apply(); renderWalls();
+  </script>
+</body>
+</html>

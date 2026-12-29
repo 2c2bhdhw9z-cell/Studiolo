@@ -1,9 +1,12 @@
-/* Studiolo design tokens. Owned by the design seats; values here are the starting point.
-   Themes: <html data-theme="day|lamplight" data-accent="lapis|vermilion|verdigris|ochre|malachite|murex"> */
+/* Studiolo design tokens. Owned by the design seats (web/theme/). Never rename a token; add new ones.
+   Themes: <html data-theme="day|lamplight" data-accent="lapis|vermilion|verdigris|ochre|malachite|murex">
+   Both attributes also work on any inner element (the guide uses that to show both themes side by side).
+   Contrast (WCAG AA, 4.5:1) is checked for every ink on every surface and for accent-ink on accent;
+   the numbers are in team/cards/w1-os-designer-1.md and web/theme/LOOK.md. */
 :root {
-  --st-font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --st-font-display: Georgia, "Times New Roman", serif;
-  --st-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --st-font-ui: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --st-font-display: "EB Garamond", Garamond, "Iowan Old Style", Georgia, serif;
+  --st-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --st-space-1: 4px;
   --st-space-2: 8px;
@@ -12,77 +15,121 @@
   --st-space-5: 24px;
   --st-space-6: 32px;
 
-  --st-text-xs: 11px;
-  --st-text-s: 12.5px;
-  --st-text-m: 14px;
-  --st-text-l: 17px;
-  --st-text-xl: 24px;
+  /* Alegreya Sans has a small x-height, so the scale sits one step above a system-font scale. */
+  --st-text-xs: 12px;
+  --st-text-s: 13.5px;
+  --st-text-m: 15px;
+  --st-text-l: 18px;
+  --st-text-xl: 25px;
+  --st-text-xxl: 34px;
+  --st-leading: 1.45;
+  --st-leading-tight: 1.2;
+  --st-tracking-caps: 0.08em;
 
-  --st-radius-s: 5px;
-  --st-radius-m: 9px;
-  --st-radius-l: 14px;
+  --st-radius-s: 3px;
+  --st-radius-m: 6px;
+  --st-radius-l: 10px;
+
+  --st-control-h: 30px;
+  --st-inlay-w: 1px;
+  --st-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --st-dur-1: 120ms;
+  --st-dur-2: 220ms;
 }
 
+/* Day: plaster and parchment, pear and maple wood, walnut ink. */
 :root,
 [data-theme="day"] {
-  --st-wall: #cdb48f;
-  --st-surface: #faf5ec;
-  --st-surface-2: #f0e7d8;
-  --st-surface-3: #fffdf8;
-  --st-ink: #2b231c;
-  --st-ink-2: #5b4d40;
-  --st-ink-3: #8c7d6d;
-  --st-line: #e0d3bf;
-  --st-line-strong: #c4b197;
-  --st-danger: #a8321c;
-  --st-warn: #a86a12;
-  --st-ok: #3c7a3e;
-  --st-info: #2f5d8a;
-  --st-cornice: rgba(40, 30, 22, 0.88);
-  --st-cornice-ink: #f3e7d3;
-  --st-titlebar: #efe4d2;
-  --st-titlebar-ink: #3a2f25;
-  --st-shadow-1: 0 1px 2px rgba(40, 28, 16, 0.12);
-  --st-shadow-2: 0 6px 18px rgba(40, 28, 16, 0.18);
-  --st-shadow-3: 0 18px 50px rgba(30, 20, 10, 0.32);
+  --st-wall: #c8ab84;
+  --st-surface: #f8f2e7;
+  --st-surface-2: #efe6d6;
+  --st-surface-3: #fffcf5;
+  --st-ink: #2a2019;
+  --st-ink-2: #574838;
+  --st-ink-3: #6b5b4a;
+  --st-line: #e3d7c4;
+  --st-line-strong: #b9a587;
+  --st-line-input: #8f7b64; /* field borders: 3:1 or more on every surface (WCAG 1.4.11) */
+  --st-danger: #a12f1b;
+  --st-warn: #85530a;
+  --st-ok: #346630;
+  --st-info: #2b5788;
+  --st-cornice: #2b2019;
+  --st-cornice-ink: #f2e6d2;
+  --st-titlebar: #eee3cf;
+  --st-titlebar-ink: #33281e;
+  /* added by os-designer-1 */
+  --st-frame: #8a6440;
+  --st-inlay-light: #f7edd9;
+  --st-inlay-dark: #5e4129;
+  --st-shelf: rgba(43, 32, 25, 0.9);
+  --st-shelf-ink: #f2e6d2;
+  --st-scrim: rgba(43, 32, 25, 0.42);
+  --st-shadow-1: 0 1px 2px rgba(52, 34, 18, 0.14);
+  --st-shadow-2: 0 2px 4px rgba(52, 34, 18, 0.1), 0 8px 22px rgba(52, 34, 18, 0.18);
+  --st-shadow-3: 0 4px 10px rgba(40, 24, 10, 0.16), 0 22px 60px rgba(40, 24, 10, 0.34);
   color-scheme: light;
 }
 
+/* Lamplight: the same room at night, candle-warm parchment ink on walnut in shadow. */
 [data-theme="lamplight"] {
-  --st-wall: #2a1f17;
-  --st-surface: #2b231d;
-  --st-surface-2: #231c17;
-  --st-surface-3: #362c24;
-  --st-ink: #f1e6d4;
-  --st-ink-2: #cbbba4;
-  --st-ink-3: #9b8b76;
-  --st-line: #3f342a;
-  --st-line-strong: #56483b;
-  --st-danger: #e0745c;
-  --st-warn: #e0a64a;
-  --st-ok: #7fbf7a;
-  --st-info: #7fa9d6;
-  --st-cornice: rgba(18, 13, 9, 0.9);
-  --st-cornice-ink: #f1e6d4;
-  --st-titlebar: #332a22;
-  --st-titlebar-ink: #ecdcc4;
-  --st-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --st-shadow-2: 0 6px 18px rgba(0, 0, 0, 0.45);
-  --st-shadow-3: 0 18px 50px rgba(0, 0, 0, 0.6);
+  --st-wall: #20160e;
+  --st-surface: #2a2019;
+  --st-surface-2: #211912;
+  --st-surface-3: #352a21;
+  --st-ink: #f3e7d3;
+  --st-ink-2: #d0bfa5;
+  --st-ink-3: #ab9a82;
+  --st-line: #43362b;
+  --st-line-strong: #685645;
+  --st-line-input: #8c7863;
+  --st-danger: #f08f76;
+  --st-warn: #e8b45e;
+  --st-ok: #93c98c;
+  --st-info: #92b6e2;
+  --st-cornice: #140e09;
+  --st-cornice-ink: #f0e2ca;
+  --st-titlebar: #30261e;
+  --st-titlebar-ink: #efdfc6;
+  --st-frame: #5a3f28;
+  --st-inlay-light: #c9a877;
+  --st-inlay-dark: #0d0805;
+  --st-shelf: rgba(14, 10, 7, 0.92);
+  --st-shelf-ink: #f0e2ca;
+  --st-scrim: rgba(8, 5, 3, 0.62);
+  --st-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --st-shadow-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 22px rgba(0, 0, 0, 0.45);
+  --st-shadow-3: 0 4px 10px rgba(0, 0, 0, 0.35), 0 22px 60px rgba(0, 0, 0, 0.62);
   color-scheme: dark;
 }
 
-/* Pigment accents. --st-accent-ink is the text colour on an accent background. */
+/* Pigment accents. --st-accent is also safe as text/link colour on every surface.
+   --st-accent-ink is the text colour on an accent background.
+   Day pigments are deep with parchment-white ink; lamplight pigments are lit with walnut ink. */
 :root,
-[data-accent="lapis"] { --st-accent: #2f5d9a; --st-accent-ink: #ffffff; }
-[data-accent="vermilion"] { --st-accent: #b8402a; --st-accent-ink: #ffffff; }
-[data-accent="verdigris"] { --st-accent: #2f7d74; --st-accent-ink: #ffffff; }
-[data-accent="ochre"] { --st-accent: #a8741e; --st-accent-ink: #ffffff; }
-[data-accent="malachite"] { --st-accent: #2e7a46; --st-accent-ink: #ffffff; }
-[data-accent="murex"] { --st-accent: #7b3a6e; --st-accent-ink: #ffffff; }
+[data-accent="lapis"] { --st-accent: #2a4d8c; --st-accent-ink: #fffcf5; }
+[data-accent="vermilion"] { --st-accent: #a8361f; --st-accent-ink: #fffcf5; }
+[data-accent="verdigris"] { --st-accent: #1f665c; --st-accent-ink: #fffcf5; }
+[data-accent="ochre"] { --st-accent: #84560f; --st-accent-ink: #fffcf5; }
+[data-accent="malachite"] { --st-accent: #22663a; --st-accent-ink: #fffcf5; }
+[data-accent="murex"] { --st-accent: #6e2f63; --st-accent-ink: #fffcf5; }
 
-:root {
-  --st-accent-soft: color-mix(in srgb, var(--st-accent) 14%, transparent);
-  --st-focus: color-mix(in srgb, var(--st-accent) 70%, white);
+[data-theme="lamplight"],
+[data-theme="lamplight"][data-accent="lapis"] { --st-accent: #8aa8dc; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="vermilion"] { --st-accent: #e8876b; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="verdigris"] { --st-accent: #64b5a7; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="ochre"] { --st-accent: #d9a650; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="malachite"] { --st-accent: #7dbd8c; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="murex"] { --st-accent: #c993bd; --st-accent-ink: #1c140d; }
+
+/* Derived tokens. Declared on every themed element so nested themes recompute them. */
+:root,
+[data-theme],
+[data-accent] {
+  --st-accent-soft: color-mix(in srgb, var(--st-accent) 15%, transparent);
+  --st-accent-strong: color-mix(in srgb, var(--st-accent) 82%, var(--st-ink));
+  --st-focus: var(--st-accent);
   --st-selection: color-mix(in srgb, var(--st-accent) 28%, transparent);
+  /* The fine inlaid double line (walnut, maple, walnut) around windows and cards. */
+  --st-inlay-ring: 0 0 0 1px var(--st-inlay-dark), 0 0 0 2px var(--st-inlay-light), 0 0 0 3px var(--st-inlay-dark);
 }
