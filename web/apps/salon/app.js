@@ -889,7 +889,7 @@ export default function Salon({ win, os, args }) {
             <h2 class="salon-head-name">${info.name}</h2>
             ${isDm
               ? html`<span class="salon-head-topic">${online.has(info.other?.id) ? 'Online' : 'Offline'} · @${info.other?.username || ''}</span>`
-              : html`<button class="salon-head-topic is-button" title="Change the topic" onClick=${editTopic}>${info.topic || 'Add a topic'}</button>`}
+              : html`<button class="salon-head-topic is-button" title=${info.topic ? `${info.topic} (click to change)` : 'Change the topic'} onClick=${editTopic}><span class="salon-ellipsis">${info.topic || 'Add a topic'}</span></button>`}
           </div>
           <div class="salon-head-actions">
             ${isDm ? null : html`<${Button} size="s" variant="quiet" icon="users" aria-pressed=${showMembers ? 'true' : 'false'} onClick=${() => setShowMembers(!showMembers)}>Members ${info.memberCount}<//>`}

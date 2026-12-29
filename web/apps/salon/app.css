@@ -127,7 +127,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.salon-head-topic.is-button { border: 0; background: transparent; font: inherit; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); padding: 2px var(--st-space-1); border-radius: var(--st-radius-s); cursor: pointer; text-align: left; }
+.salon-ellipsis { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.salon-head-topic.is-button { display: flex; justify-content: flex-start; max-width: 100%; border: 0; background: transparent; font: inherit; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); padding: 2px var(--st-space-1); border-radius: var(--st-radius-s); cursor: pointer; text-align: left; }
 .salon-head-topic.is-button:hover { background: var(--st-surface-2); color: var(--st-ink); }
 .salon-head-actions { display: flex; align-items: center; gap: var(--st-space-1); flex: none; }
 .salon-body { flex: 1; min-height: 0; display: flex; position: relative; container-type: inline-size; }
