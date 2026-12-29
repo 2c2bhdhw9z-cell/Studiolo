@@ -2,7 +2,7 @@
 // Export WAV renders the song offline into /Music, where Cantoria plays it.
 import { html, useState, useEffect, useRef } from '/os/lib.js';
 import {
-  Button, IconButton, Select, Segmented, NumberField, EmptyState, prompt, confirm, toast, Spinner,
+  Button, IconButton, Select, Segmented, NumberField, EmptyState, MenuButton, prompt, confirm, toast, Spinner,
 } from '/ui/index.js';
 import { openFileDialog } from '/ui/files.js';
 import {
@@ -318,6 +318,11 @@ export default function Monochord({ win, os, args }) {
     <div class="mono-patterns">
       <span class="mono-label">Pattern</span>
       ${PATTERNS.map((id) => html`<button type="button" class=${'mono-pat' + (id === pat ? ' is-on' : '') + (playing && pos.pid === id ? ' is-playing' : '')} aria-pressed=${String(id === pat)} onClick=${() => setPat(id)}>${id}</button>`)}
+      <${MenuButton} size="s" variant="quiet" label=${`Pattern ${pat} actions`} class="mono-patmenu" items=${() => [
+        ...PATTERNS.filter((id) => id !== pat).map((id) => ({ label: `Copy ${pat} to ${id}`, icon: 'copy', onClick: () => { change((s) => { s.patterns[id] = structuredClone(s.patterns[pat]); return s; }); toast(`Copied pattern ${pat} to ${id}.`); } })),
+        '-',
+        { label: `Clear pattern ${pat}`, icon: 'eraser', danger: true, onClick: async () => { if (await confirm({ title: `Clear pattern ${pat}?`, message: 'Every voice of this pattern loses its notes.', confirmLabel: 'Clear', danger: true })) change((s) => { for (const v of Object.keys(s.patterns[pat])) s.patterns[pat][v] = new Array(STEPS).fill(0); return s; }); } },
+      ]}>Edit<//>
       <span class="mono-sep"></span>
       <span class="mono-label">Song order</span>
       <ol class="mono-chain" aria-label="Song order">

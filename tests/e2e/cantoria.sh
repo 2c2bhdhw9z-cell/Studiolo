@@ -52,6 +52,8 @@ case "$WT" in *"Bassa danza La Gubbiese"*) ok "window title names the song ($WT)
 PEAK=$(js "document.querySelector('canvas.cant-viz').dataset.peak")
 PIX=$(js "(()=>{const c=document.querySelector('canvas.cant-viz');const d=c.getContext('2d').getImageData(0,0,c.width,Math.round(c.height*0.7)).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()")
 if gt "$PEAK" 0.05 && gt "$PIX" 200; then ok "visualiser draws (peak $PEAK, $PIX painted pixels above the line)"; else bad "visualiser flat (peak $PEAK, $PIX px)"; fi
+MS=$(js "navigator.mediaSession&&navigator.mediaSession.metadata?[navigator.mediaSession.metadata.title,navigator.mediaSession.metadata.artist,navigator.mediaSession.playbackState].join('|'):'none'")
+[ "$MS" = "Bassa danza La Gubbiese|Studiolo Consort|playing" ] && ok "Media Session has the song for the media keys ($MS)" || bad "media session: $MS"
 $AB screenshot "$SHOTS/playing.png" >/dev/null
 
 # Keys: Space pauses, Right seeks +5 s, Shift+Left goes back a song
