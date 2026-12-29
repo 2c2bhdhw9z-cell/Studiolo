@@ -1,0 +1,14 @@
+{
+  "id": "diario",
+  "name": "Diario",
+  "subtitle": "Journal",
+  "icon": "/theme/icons/apps/diario.svg",
+  "entry": "/apps/diario/app.js",
+  "css": "/apps/diario/app.css",
+  "fileTypes": [],
+  "size": { "w": 1060, "h": 700 },
+  "minSize": { "w": 640, "h": 440 },
+  "single": true,
+  "category": "work",
+  "order": 28
+}
