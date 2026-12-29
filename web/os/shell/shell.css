@@ -24,7 +24,7 @@ kbd { font-family: var(--st-font-mono); font-size: var(--st-text-xs); padding: 1
 .st-btn.is-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--st-accent) 88%, var(--st-ink)); }
 .st-btn.is-danger { background: var(--st-danger); border-color: var(--st-danger); color: var(--st-surface-3); }
 .st-btn.is-small { min-height: 24px; padding: 0 var(--st-space-2); font-size: var(--st-text-xs); }
-.st-link { font: inherit; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); background: none; border: 0; color: var(--st-accent); cursor: pointer; padding: var(--st-space-1); }
+.st-link { font: inherit; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); background: none; border: 0; color: color-mix(in srgb, var(--st-accent) 60%, var(--st-ink)); cursor: pointer; padding: var(--st-space-1); }
 .st-input { font: inherit; font-size: calc(var(--st-text-m) * var(--st-text-scale, 1)); padding: var(--st-space-2) var(--st-space-3); border: 1px solid var(--st-line-strong); border-radius: var(--st-radius-s); background: var(--st-surface-3); color: var(--st-ink); min-width: 0; }
 .st-input:focus { outline: 2px solid var(--st-focus); outline-offset: 0; border-color: var(--st-accent); }
 .st-icon-btn { display: inline-grid; place-items: center; width: 28px; height: 26px; padding: 0; border: 0; border-radius: var(--st-radius-s); background: none; color: inherit; cursor: pointer; position: relative; }
