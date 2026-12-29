@@ -72,6 +72,14 @@ test('rooms: create, list in the directory, join; only members read messages', a
   assert.equal(j.status, 200);
   assert.deepEqual(j.data.members.sort(), [ana.id, ben.id].sort());
   await anaLive.wait('chat.room', (d) => d.reason === 'joined' && d.userId === ben.id);
+
+  const topic = await ben.patch(`/api/chat/rooms/${ids.room}`, { topic: 'Chisels, planes and glue' });
+  assert.equal(topic.status, 200);
+  assert.equal(topic.data.topic, 'Chisels, planes and glue');
+  await anaLive.wait('chat.room', (d) => d.reason === 'updated' && d.topic === 'Chisels, planes and glue');
+  assert.equal((await ben.patch(`/api/chat/rooms/${ids.room}`, { name: 'Bench' })).status, 403, 'only the creator renames');
+  assert.equal((await ana.patch(`/api/chat/rooms/${ids.room}`, { name: 'General' })).status, 409);
+  assert.equal((await eve.patch(`/api/chat/rooms/${ids.room}`, { topic: 'mine now' })).status, 403);
 });
 
 test('messages arrive live; an @mention notifies; typing goes to the others; reading sends chat.read', async () => {

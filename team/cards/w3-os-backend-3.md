@@ -104,6 +104,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - `GET /api/chat/directory` -> `{ rooms: [{ id, name, topic, memberCount, joined, lastAt }] }`: every public room, General first.
 - `POST /api/chat/rooms { name, topic? }` -> room. The name is 1-40 characters, a leading `#` is dropped, and a name already taken (ignoring case) gives 409.
 - `GET /api/chat/rooms/:id` -> room plus `people`.
+- `PATCH /api/chat/rooms/:id { topic?, name? }` -> room. Any member can set the topic (at most 200 characters, `""` clears it). Only the room's creator can rename it (403 for others, 409 if the name is taken). DMs give 400. Sends `chat.room { reason: "updated", roomId, userId, name, topic }` to the members.
 - `POST /api/chat/rooms/:id/join` -> room.
 - `POST /api/chat/rooms/:id/leave` -> `{ ok }`. A DM cannot be left (400).
 - `POST /api/chat/dm { user }` -> room. `user` is a username or id. There is one conversation per pair, with the same id from both sides. Picking yourself or an unknown name gives 400.
@@ -116,7 +117,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - `GET /api/chat/search?q=&roomId=&limit=` -> `{ query, messages: [message + roomName, roomKind] }`, newest first, searching only rooms you belong to.
 - **Events:**
   - Sent to every member: `chat.message { roomId, message, origin }`, `chat.updated { roomId, message, origin }` (or `{ roomId, id, deleted: true }` when a message is deleted) and `chat.read { roomId, userId, seq, at }`.
-  - `chat.room { reason: created|joined|left, roomId, userId }` goes to every signed-in user when a public room is created, and to the members otherwise.
+  - `chat.room { reason: created|joined|left|updated, roomId, userId }` goes to every signed-in user when a public room is created, and to the members otherwise.
   - `chat.typing { roomId, userId, displayName, expiresAt, ttlMs }` goes to the other members only. Show it for `ttlMs` (6000 ms, counted on the client's clock); there is no "stopped" event.
 - **Mentions:** `@username` of a room member notifies them with `{ title: "<name> mentioned you in #Room" (or "a direct message"), app: "salon", action: { app: "salon", args: { roomId, messageId } } }`. Non-members are never notified.
 - **Privacy:** a DM you are not in gives 404 on every route. A public room you have not joined gives 403 for reading, writing, typing and reacting. Search and events only reach members.
@@ -133,6 +134,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - Drafts: start a letter, close it without sending, and it is waiting in Drafts after a reload.
 - Archive and trash: archive a letter and it leaves the Inbox and appears in Archive; delete it from Trash and it is gone for good.
 - Search letters: type a word from a letter's text in the Letters search and that letter is listed.
+- Labels: give a letter the label "work", choose "work" under Labels, and only letters with that label are listed.
 
 ## Salon
 - General: sign in as demo, open Salon, and General shows the residents' welcome messages and "please welcome Demo".
@@ -140,6 +142,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - Live chat: with two accounts in two browsers, a message sent in General appears at once for the other person, together with "<name> is typing…".
 - Mentions: write "@demo hello" in General from another account, and demo gets a notification that opens Salon at that message.
 - Rooms: create a room called "Workshop", and a second account finds it in the room list, joins it and can write in it.
+- Room topic: in a room you belong to, set the topic to "Chisels and glue", and every member sees the new topic without reloading.
 - Reactions and edits: react 👍 to a message and edit your own message, and the other person sees the reaction and "(edited)" without reloading.
 
 ### Decisions
@@ -150,7 +153,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 
 ### Known gaps
 - The residents' passwords are thrown away. A resident's mailbox and DMs are kept on the server, but nobody reads them.
-- Rooms are public only. There are no invite-only rooms, no room renaming or topic editing, and no hiding of a DM.
+- Rooms are public only. There are no invite-only rooms, no hiding of a DM, and no way to delete a room.
 - Mail search does not look inside attachment contents. There is no rate limit on sending.
 - Every room's history is one JSON file kept in memory. That is fine for a household or class, but not for thousands of messages a day.
 

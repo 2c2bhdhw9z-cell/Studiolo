@@ -23,7 +23,7 @@ test('no Letters or Salon endpoint answers 500 to malformed input', async () => 
       ['POST', '/api/mail/messages'], ['POST', `/api/mail/messages/${inbox.id}/reply`], ['POST', `/api/mail/messages/${inbox.id}/forward`], ['PATCH', `/api/mail/messages/${inbox.id}`],
       ['POST', `/api/mail/messages/${inbox.id}/move`], ['POST', '/api/mail/bulk'], ['POST', '/api/mail/drafts'], ['PUT', `/api/mail/drafts/${draft}`], ['POST', `/api/mail/drafts/${draft}/send`],
       ['POST', `/api/mail/messages/${inbox.id}/attachments/${att}/save`], ['POST', '/api/chat/rooms'], ['POST', '/api/chat/dm'], ['POST', `/api/chat/rooms/${room}/messages`], ['PATCH', `/api/chat/rooms/${room}/messages/${msg}`],
-      ['POST', `/api/chat/rooms/${room}/messages/${msg}/react`], ['POST', `/api/chat/rooms/${room}/read`], ['POST', `/api/chat/rooms/${room}/typing`], ['POST', `/api/chat/rooms/${room}/join`], ['POST', `/api/chat/rooms/${room}/leave`],
+      ['POST', `/api/chat/rooms/${room}/messages/${msg}/react`], ['POST', `/api/chat/rooms/${room}/read`], ['POST', `/api/chat/rooms/${room}/typing`], ['POST', `/api/chat/rooms/${room}/join`], ['PATCH', `/api/chat/rooms/${room}`], ['POST', `/api/chat/rooms/${room}/leave`],
     ];
     const bad = [];
     for (const [m, u] of routes) for (const body of bodies) {

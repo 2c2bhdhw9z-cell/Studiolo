@@ -13,6 +13,7 @@
 //   GET    /api/chat/directory                     -> { rooms: [{ id, name, topic, memberCount, joined, lastAt }] } public rooms
 //   POST   /api/chat/rooms         { name, topic? } -> room (you are its first member)
 //   GET    /api/chat/rooms/:id                     -> room + people: [{ id, username, displayName, avatar }]
+//   PATCH  /api/chat/rooms/:id    { topic?, name? } -> room   (any member sets the topic; only the creator renames)
 //   POST   /api/chat/rooms/:id/join                -> room
 //   POST   /api/chat/rooms/:id/leave               -> { ok }
 //   POST   /api/chat/dm            { user }         -> room   (username or id; opens or creates the conversation)
@@ -25,7 +26,7 @@
 //   POST   /api/chat/rooms/:id/typing               -> { ok, expiresAt, ttlMs }
 //   GET    /api/chat/search?q=[&roomId=][&limit=50] -> { query, messages: [message + roomName] } newest first
 // Events to every member: `chat.message` { roomId, message, origin }, `chat.updated` { roomId, message } or
-// { roomId, id, deleted: true }, `chat.read` { roomId, userId, seq, at }, `chat.room` { reason: created|joined|left, roomId, userId };
+// { roomId, id, deleted: true }, `chat.read` { roomId, userId, seq, at }, `chat.room` { reason: created|joined|left|updated, roomId, userId };
 // to the other members only: `chat.typing` { roomId, userId, displayName, expiresAt, ttlMs } (show it for ttlMs, 6 s).
 // An @username of a member notifies them.
 import path from 'node:path';
@@ -313,6 +314,26 @@ export default function chatRoutes(router, s) {
   router.get('/api/chat/rooms/:id', (ctx) => {
     const room = roomFor(ctx);
     return { ...roomView(room, ctx.user.id), people: room.members.map(person) };
+  });
+
+  router.patch('/api/chat/rooms/:id', async (ctx) => {
+    const room = roomFor(ctx);
+    if (room.kind === 'dm') throw new HttpError(400, 'A direct conversation has no name or topic to change.', 'is_dm');
+    const b = await body(ctx);
+    let name;
+    if (b.name !== undefined) {
+      name = roomName(b.name);
+      if (room.createdBy !== ctx.user.id) throw new HttpError(403, 'Only the person who made the room can rename it.', 'not_creator');
+      if (Object.values(roomsDoc.data.byId).some((r) => r !== room && r.kind === 'room' && r.name.toLowerCase() === name.toLowerCase())) {
+        throw new HttpError(409, `There is already a room called #${name}.`, 'exists');
+      }
+    }
+    const topic = b.topic === undefined ? undefined : b.topic === null || b.topic === '' ? '' : textOf(b.topic, MAX_TOPIC, 'topic');
+    if (name !== undefined) room.name = name;
+    if (topic !== undefined) room.topic = topic;
+    roomsDoc.save();
+    toMembers(room, 'chat.room', { reason: 'updated', roomId: room.id, userId: ctx.user.id, name: room.name, topic: room.topic });
+    return roomView(room, ctx.user.id);
   });
 
   router.post('/api/chat/rooms/:id/join', (ctx) => {
