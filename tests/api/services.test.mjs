@@ -378,10 +378,31 @@ test('another user cannot read or change the first user\'s notifications and rem
   assert.equal((await demo.get(`/api/reminders/${r.data.id}`)).data.title, 'Private');
 });
 
+function treeBytes(dir) {
+  let n = 0;
+  if (!fs.existsSync(dir)) return 0;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) n += treeBytes(p);
+    else if (e.isFile()) n += fs.statSync(p).size;
+  }
+  return n;
+}
+
 test('stats, history and presence report real numbers', async () => {
+  // Bob first: asking for stats must not create his files folder, because the files API (when present)
+  // seeds the starter folders the first time that folder is missing.
+  const bobStats = await bob.get('/api/stats');
+  assert.equal(bobStats.status, 200);
+  assert.equal(bobStats.data.storage.trashBytes, 0);
+  const fsApi = (await bob.get('/api/fs/usage')).status === 200;
+  if (fsApi) assert.ok((await bob.get('/api/fs/list?path=/')).data.entries.length > 0, 'files API still seeds the starter folders');
+  else assert.equal(fs.existsSync(path.join(DATA_DIR, 'users', bobId, 'files')), false);
+
   const filesDir = path.join(DATA_DIR, 'users', demoId, 'files', 'Documents');
   fs.mkdirSync(filesDir, { recursive: true });
-  fs.writeFileSync(path.join(filesDir, 'hello.txt'), 'x'.repeat(1234));
+  fs.writeFileSync(path.join(filesDir, 'stats-check.txt'), 'x'.repeat(1234));
+  const expected = treeBytes(path.join(DATA_DIR, 'users', demoId, 'files'));
   const st = await demo.get('/api/stats');
   assert.equal(st.status, 200);
   const d = st.data;
@@ -398,14 +419,11 @@ test('stats, history and presence report real numbers', async () => {
   assert.equal(d.users.total, 2);
   assert.ok(d.users.sessions >= 2);
   assert.equal(d.users.online, 1, 'demo has an open event stream');
-  assert.equal(d.storage.bytes, 1234);
-  assert.equal(d.storage.files, 1);
-  assert.equal(d.storage.trashBytes, 0);
-  assert.equal(d.storage.totalBytes, 1234);
-  // Asking for stats must not create the files folder (the files API seeds it when it is missing).
-  const bobStats = await bob.get('/api/stats');
-  assert.equal(bobStats.data.storage.bytes, 0);
-  assert.equal(fs.existsSync(path.join(DATA_DIR, 'users', bobId, 'files')), false);
+  assert.ok(expected >= 1234);
+  assert.equal(d.storage.bytes, expected, 'the bytes really on disk');
+  assert.ok(d.storage.files >= 1);
+  assert.equal(d.storage.totalBytes, d.storage.bytes + d.storage.trashBytes);
+  if (fsApi) assert.equal(d.storage.totalBytes, (await demo.get('/api/fs/usage')).data.used, 'same number as the files API quota');
 
   const h = await demo.get('/api/stats/history');
   assert.equal(h.data.intervalSeconds, 10);
