@@ -18,9 +18,26 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Who is online: sign in as demo / demo and keep the desktop open, then open http://127.0.0.1:8080/api/presence in a second tab and see `Demo` listed.
 - Notifications are kept: sign in as demo / demo, open http://127.0.0.1:8080/api/notifications and see your notifications with the number unread; they are still there after a reload or a restart.
 - Reminders fire on time with no app open: sign in as demo / demo, run `fetch('/api/reminders',{method:'POST',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({at:new Date(Date.now()+60000).toISOString(),title:'Tea'})})` in the browser console, close every window, and a minute later open /api/notifications to find "Tea".
-- Welcome letter: sign in as demo / demo, then open http://127.0.0.1:8080/api/mail/messages?folder=inbox and see an unread "Welcome to your Studiolo" from Lorenzo Ghiberti with "Studiolo guide.md" attached.
-- Search letters: signed in, open http://127.0.0.1:8080/api/mail/search?q=guide and the welcome letter is listed.
+- Welcome letter: sign in as demo, open Letters, and the Inbox shows an unread "Welcome to your Studiolo" from Lorenzo Ghiberti with "Studiolo guide.md" attached.
+- Search letters: type a word from a letter's text in the Letters search and that letter is listed.
 - General room: sign in as demo / demo, then open http://127.0.0.1:8080/api/chat/rooms/general/messages and see the residents' welcome messages, ending with "Everyone, please welcome Demo".
+- Send a letter: sign in as demo, write to `bianca` with a subject and text, press Send, and the letter appears in Sent.
+- Unknown recipient: write to `nobody-here` and press Send, and Letters says no one by that name is on this Studiolo instead of sending.
+- Attach a file: write a letter, attach /Documents/<any file> from your files, and send it; a second account that receives it can download the attachment.
+- Save an attachment: open the welcome letter, choose "Save to my files" on "Studiolo guide.md", and Cabinet shows it in /Downloads (a second save is named "Studiolo guide (2).md").
+- Reply with a quote: open a received letter, choose Reply, and the reply starts with "On <date>, <name> wrote:" and the quoted text and stays in the same conversation.
+- Forward: open a letter with an attachment, choose Forward, send it to another account, and they receive "Fwd: <subject>" with the attachment.
+- Drafts: start a letter, close it without sending, and it is waiting in Drafts after a reload.
+- Archive and trash: archive a letter and it leaves the Inbox and appears in Archive; delete it from Trash and it is gone for good.
+- Labels: give a letter the label "work", choose "work" under Labels, and only letters with that label are listed.
+- General: sign in as demo, open Salon, and General shows the residents' welcome messages and "please welcome Demo".
+- Direct message: open the conversation with Bianca Visconti, write a message, and it is still there after a reload.
+- Live chat: with two accounts in two browsers, a message sent in General appears at once for the other person, together with "<name> is typing…".
+- Mentions: write "@demo hello" in General from another account, and demo gets a notification that opens Salon at that message.
+- Rooms: create a room called "Workshop", and a second account finds it in the room list, joins it and can write in it.
+- Room topic: in a room you belong to, set the topic to "Chisels and glue", and every member sees the new topic without reloading.
+- Reactions and edits: react 👍 to a message and edit your own message, and the other person sees the reaction and "(edited)" without reloading.
+
 ## Docket
 - Quick add in plain words: in Docket type "Pay rent tomorrow 9am !high #home @Personal" in the "Add a task" box; chips show Pay rent, Due Tomorrow, At 09:00, Priority High, Tag #home and List Personal, and Enter adds the task to Personal and clears the box.
 - Smart dates: in the "Add a task" box type "Gym friday 6pm", then "Taxes 12/3", then "Party 3 Jan", then "Water plants in 3 days"; before you press Enter, the Due chip shows the coming Friday at 18:00, 3 December (dates are read month first), 3 January, and the date three days from today.
@@ -31,7 +48,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Repeating tasks: in Today tick "Morning stretches" (daily); a new "Morning stretches" due tomorrow appears in Upcoming.
 - Lists: click "+ New" next to Lists and name it "Garden"; right-click "Garden" to rename it, give it another colour, or delete it (Docket asks first and also deletes its tasks).
 - Board: click "Board" at the top right; tasks show as cards in To do, Doing and Done, and dragging a card to Doing or Done changes its state.
-- Move by drag: drag a task onto "Errands" in the sidebar and it moves to that list; to reorder a list with Sort set to Manual, select a task and press Alt+Up or Alt+Down.
+- Move by drag: drag a task onto "Errands" in the sidebar and it moves to that list; with Sort set to Manual, drag a task above or below another task to reorder the list (or select it and press Alt+Up or Alt+Down).
 - Search and sort: press / and type "invoice" to find tasks by title, notes, tag or subtask; open "Sort" to order by Manual, Due date, Priority or Title.
 - Keyboard: with Docket focused and no field active, N jumps to "Add a task", Up/Down select a task, Enter opens it with the cursor in its title, Escape twice closes the details, and Space ticks and Delete deletes the selected task (both with Undo).
 - Live across tabs: open Docket in two tabs, add or tick a task in one, and within a second the other tab's list and counts update without disturbing text you are typing.
@@ -87,3 +104,35 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Today's note: click Today to open, or create, the note /Notes/Daily/YYYY-MM-DD.md for today's local date.
 - Export: open a note and choose More → Export → Markdown (.md) or Web page (.html) to download it.
 - Live edits: open the same note in two browsers and type in one; within a few seconds the other shows the change.
+
+## Letters
+- Welcome letter and attachments: sign in as demo and open Letters; the Inbox shows an unread "Welcome to your Studiolo" from Lorenzo Ghiberti with a paper-clip, and in the letter "Save to my files" under "Studiolo guide.md" says "Saved to /Downloads/Studiolo guide.md", "Open" opens it in Commonplace and "Download" downloads it.
+- Write with name suggestions: click Write (or press C), type "bia" in To and press Enter to add Bianca Visconti as a chip, add a subject and text, and click Send (or press Ctrl+Enter); Letters says "Letter sent." and the letter is in Sent.
+- Attach your files: in a new letter click Attach, double-click "Reading list.txt" in Documents and send the letter to a second account; they see a paper-clip on it and can Download it or save it to their files.
+- Unknown recipient: write to "nobody-here" and click Send; Letters says "There is no one called "nobody-here" on this Studiolo. Check the To line." under To and sends nothing.
+- Drafts save themselves: start a letter, type a subject and some text and reload the page; the letter is still open with every word and it is listed in Drafts; × or Escape closes it and keeps the draft, and Discard asks first and deletes it.
+- Reply in a conversation: open a received letter and click Reply (or press R); the reply starts with "Re:" and "On <date>, <name> wrote:" above the quoted text, and once it is sent both letters show together in the reading pane, oldest first, with the newest open.
+- Forward with attachments: open Lorenzo's welcome letter, click Forward (or press F), add a person and send; they receive "Fwd: Welcome to your Studiolo" with "Studiolo guide.md" attached.
+- Live mail and notifications: with a second account in another browser, send demo a letter; demo's Inbox count and list update at once without a reload, a "New letter from …" notification appears, and clicking it opens that letter.
+- Search: press / in Letters and type a word from a letter; every letter with it in the subject, text, names, attachment names or labels is listed under "Search results", and Escape clears the search.
+- Archive, Trash and restore: open a letter and click Archive (or press E); it leaves the Inbox and is in Archive, where "Move to Inbox" brings it back; Delete (or #) moves it to the Trash, where "Delete forever" and "Empty Trash" ask first.
+- Stars, labels and unread: click the star on a letter in the list, then open it and choose Labels, "New label…" and type "feast"; "feast" appears under Labels in the sidebar and lists only that letter, and "Mark unread" makes the letter bold again.
+- Select several letters: tick the boxes of two letters (or the box above the list for all of them) and click Archive, Delete, Mark read or Mark unread; the action applies to all of them.
+- Keyboard: with Letters focused and no field active, C writes, R replies, A replies to all, F forwards, E archives, # deletes, J and K (or Down and Up) open the next and previous letter, and / jumps to search.
+- Signature: click "Letters settings", choose "Signature…", type "Demo, from the Study" and click Save; new letters, replies and forwards start with that signature.
+
+## Salon
+- Rooms and direct messages: sign in as demo, open Salon from the shelf, and the sidebar lists General with its last message and a direct message from Bianca Visconti with an unread count.
+- Read General: open General, and the residents' welcome messages are grouped by sender under "Today" with their times, below a red "New" line.
+- New room: click "New room", type the name "Workshop" and the topic "Chisels and glue", press Enter, and #Workshop opens with that topic in its header.
+- Browse and join: as a second account, click "Browse rooms" and press Join next to Workshop, and the room opens and appears in the sidebar; Room > Leave room, confirmed, takes it away again.
+- Live messages and typing: with demo and a second account in Workshop in two browsers, start typing as one, and the other sees "<name> is typing…" and then the message as soon as Enter is pressed.
+- Markdown and new lines: type "**bold** _italic_ `code`", press Shift+Enter, type https://example.com and press Enter, and the message shows bold, italic and code on the first line and a clickable link on the second.
+- Mention: in Workshop type "@de", press Enter to pick Demo, finish the message and send it, and demo gets a notification "… mentioned you in #Workshop" that opens Salon at that message, highlighted.
+- Reply: hover a message, click the Reply arrow, write an answer and press Enter, and the answer shows the original quoted above it; clicking the quote scrolls to the original.
+- Edit with Up: in an empty composer press the Up arrow, change the text and press Enter, and both people see the new text marked "(edited)" without reloading.
+- Delete: hover one of your own messages, click the bin and confirm Delete, and the message disappears for both people.
+- Reactions: hover a message and click 👍 (labelled "Like" where the system has no emoji font), and the other person sees "👍 1" at once; hovering the chip says who reacted, and clicking it again removes your reaction.
+- Direct message: click "New message", type "ana" and press Enter, send a message, and only Ana sees it; when she opens it, "Seen" appears under it on your side.
+- Drafts per room: type a message in Workshop without sending it, switch to General and back, and the text is still in the composer.
+- Search: type a word from an older message in "Search messages", click the result, and Salon opens that room scrolled to the message, highlighted.
