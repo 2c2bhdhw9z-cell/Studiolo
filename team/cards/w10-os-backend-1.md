@@ -18,13 +18,13 @@ Fill in the Report section and commit. Reply in at most 80 words: what changed a
 **Q1-1, readable search snippets: fixed.**
 - `server/lib/fs-core.js:162-190` (`READABLE`, `searchText`): `/api/fs/search` now matches and builds the snippet from the readable words only, for Folio (the HTML's text), Abacus (cell values, row by row), Tavola (item texts and arrow labels), Proscenio (slide texts and notes) and Monochord (the song title). Words from the file structure, such as `stroke`, `lapis`, `layout` or `dorian`, no longer match. If a file with one of these extensions is not JSON, it is searched as plain text. Plain files (.txt, .md, .json, .html…) behave as before. Line 813 is the call site.
 - `server/lib/fs-mime.js:60`: `.mono` is now searchable (the title only).
-- `fs-core.js:73-160` (`htmlText`, `quotedTagEnd`): one forward pass over the HTML. My first version used regexes, which are quadratic on unclosed tags: 40,000 `<p` took 1.6 s, so a 1 MB file would have blocked the server for minutes. The new pass drops tags, reads block tags as spaces, skips comments, scripts and styles, ignores `>` inside quoted attribute values, and decodes entities.
+- `fs-core.js:73-160` (`htmlText`, `quotedTagEnd`): one forward pass over the HTML. My first version used regexes, which are quadratic on unclosed tags: 40,000 `<p` took 1.6 s, so a 1 MB file would have blocked the server for minutes. The new pass drops tags, reads block tags as line breaks, skips comments, scripts and styles, ignores `>` inside quoted attribute values, and decodes entities.
 - Live check, demo account, `q=budget`: the Tavola row now reads `…l: quiet, private, every object chosen. Budget: 1,200 florins, half for the woodwork. Measure the room Draw the panels Patron…`. Before, it showed JSON.
 
 **Q1-3, wrong-password limit: it worked, with one bypass, now fixed.**
 - 10 wrong sign-ins for `demo` followed by an 11th answered 429. The lock screen behaved the same way (per user).
 - The bypass: `auth.findByUsername` trims the username, but the limit key did not. Each of `" demo"`, `"demo "`, `"\tdemo"`… got a fresh 10 tries, and with the right password `" ines"` signed in (200) after `ines` was limited. I proved this by running the new test against the old `auth.js`.
-- Fix in `server/routes/auth.js:24,52` (`loginKey` trims and lowercases). Also `:12-21`: once the table holds 10,000 keys, expired entries are pruned, at most once a minute.
+- Fix in `server/routes/auth.js:24,52` (`loginKey` trims and lowercases). Also `:12-22`: once the table holds 10,000 keys, expired entries are pruned, at most once a minute.
 
 **Tests**
 - `tests/api/fs.test.mjs:503`: one new test covering each format, structure words not matching, plain files unchanged, a non-JSON .folio, odd HTML (comments, scripts, entities, quoted `>`), five hostile 300-700 KB documents searched in under 3 s (about 0.2 s here), and the sample board from the report.
