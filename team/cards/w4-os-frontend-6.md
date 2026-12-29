@@ -50,16 +50,16 @@ What a person gets:
   - "@" opens a picker of the room's members: arrows move, Enter or Tab picks, Escape closes.
   - Reply quotes the message above the composer; Escape or × cancels it.
   - Each room keeps its own draft and reply while you switch rooms.
-  - If sending fails, the text comes back.
+  - If sending fails, the text comes back. This is in the code but I did not try it in the browser.
 - **Your messages.** Up in an empty composer edits your last message in place: Enter saves, Escape cancels. Delete asks first. Saving an empty edit offers to delete.
 - **Reactions.** Six emoji (👍 ❤️ 😂 🎉 😮 🙏) appear on hover or focus. Chips show counts; a tooltip says who reacted ("You and Ana Ferrara reacted with 👍"). Clicking a chip toggles your reaction.
 - **Live updates.**
   - `chat.message`, `chat.updated` (edits, reactions, deletes), `chat.read`, `chat.typing` ("Ana is typing…", 6 s on our clock) and `chat.room` (topic, rename, join and leave) update the screen without a reload.
   - The composer is never re-mounted, so its text and focus survive every live update.
-  - When the event stream reconnects, the open room catches up.
+  - When the event stream reconnects, the open room catches up. This is in the code but I did not try it in the browser.
 - **History.** Pages of 50 load as you scroll up, and the scroll position is kept. While you are scrolled up, new messages never pull you down: a "Jump to latest · N new" button appears instead.
 - **Read marks.** A room is marked read only when its newest message is in view and the window is focused. Opening a room at its New line keeps the unread count until you reach the bottom.
-- **Notifications.** A mention notification opens Salon at `{ roomId, messageId }`, scrolled to the message and highlighted. This works when Salon is closed, open on another room, or clicked twice. The window then keeps `{ roomId }`, so a reload reopens the last room.
+- **Notifications.** A mention notification opens Salon at `{ roomId, messageId }`, scrolled to the message and highlighted. Tried in the browser with Salon closed, with Salon open on the same room, and with the same notification clicked twice. Opening a different room at a message uses the same code as search, which I tried in the browser. The window then keeps `{ roomId }`, so a reload reopens the last room.
 
 ### Verified in the browser (1440×900, port 18111, fresh data dir, real clicks and keys)
 Scripts are in `/projects/sandbox/ops/os-frontend-6/` (`t1.sh` to `t5.sh`). Screenshots are in `/projects/sandbox/ops/shots/os-frontend-6/`.
@@ -112,6 +112,7 @@ Scripts are in `/projects/sandbox/ops/os-frontend-6/` (`t1.sh` to `t5.sh`). Scre
 - The hover toolbar is also reachable from the keyboard: it shows on `:focus-within` when you Tab into a message's buttons.
 
 ### Known gaps
+- **Narrow windows:** the sidebar is `clamp(200px, 30%, 272px)` wide, and below 620 px the members panel floats over the messages. I did not see this on screen: the shell keeps a window's size when the viewport shrinks, and I had no time to resize the window by dragging.
 - **The sandbox browser has no emoji font.** In `agent-browser` screenshots, emoji show as blank space: reaction chips read " 1" and the hover toolbar buttons look empty. Their accessible names still say "React with 👍" and "👍 1: Demo". Real browsers on Windows, macOS, Linux desktops and phones have emoji fonts. Testers working in this sandbox should use the snapshot names.
 - Online dots refresh every 15 s, because the server sends no presence events. The residents are never online.
 - No attachments, images, threads, message pinning or room deletion: the API does not have them.
