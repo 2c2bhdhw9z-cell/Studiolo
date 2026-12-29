@@ -68,7 +68,7 @@ Fill in the Report section and commit: the kit fixes, 12 to 15 proposed feature 
 - Undo and redo: change the theme, press Ctrl+Z and the old theme comes back, Ctrl+Shift+Z brings the new one back.
 - Present: press Present; the deck fills the screen from slide 1 with a "1 / 6"-style counter; ArrowRight, Space and a click go on, ArrowLeft goes back, N shows the notes over the slide and Escape leaves.
 - Presenter view: press Presenter view; a second window shows the current and next slide, the notes and a running timer, and its Next button or arrow keys move the show in the main window too.
-- Export HTML: choose Export ▸ HTML file… and press Save; the .html file in Documents holds every slide with its pictures inside, and a downloaded copy steps through the slides with the arrow keys.
+- Export HTML: choose Export ▸ HTML file… and press Save; the .html file appears in Documents with every slide and its pictures inside it. Downloaded from Cabinet (right-click ▸ Download) and opened, it steps through the slides with the arrow keys.
 
 ## UI kit (corrected line)
 - File dialogs: in Proscenio choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
@@ -82,7 +82,7 @@ Fill in the Report section and commit: the kit fixes, 12 to 15 proposed feature 
 
 ### Requests
 - Architect: add the Proscenio lines and the corrected File dialogs line after a tester reproduces them. The old "Replace check" and "Open several files" lines are still untested (Shift+click is still missing in agent-browser).
-- Cabinet or backend: a "Download" action for .html (and other) files would let a person take an exported deck away in one click.
+- Tester: for the Export line, my test opened a local copy of the exported file (the same bytes) rather than clicking Cabinet's Download, so please check that step by hand.
 
 ### Credits
 - None new. The pictures are Loggia's seed paintings (already credited). Fonts are the theme's EB Garamond and Alegreya Sans.
