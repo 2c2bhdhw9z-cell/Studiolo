@@ -29,7 +29,7 @@ Fill in the Report section and commit: what you built, about 8 proposed lines un
 ## Report
 (filled in by os-frontend-1, 08:30 UTC)
 
-**Status: done.** Orrery and Vademecum are built, committed on `os-frontend-1/w9` and checked by hand in a real browser at 1440×900 on port 18106, in both themes. `sh tests/e2e/smoke.sh 18106`: **SMOKE PASS** (all 25 apps open, including both new ones). `agent-browser errors` was empty after every run.
+**Status: done.** Orrery and Vademecum are built, committed on `os-frontend-1/w9` and checked by hand in a real browser at 1440×900 on port 18106, in both themes. `sh tests/e2e/smoke.sh 18106`: **SMOKE PASS** (run twice, the last time at 08:34 after the final commit) (all 25 apps open, including both new ones). `agent-browser errors` was empty after every run.
 
 ### What I built
 - `web/os/sdk.js` and `web/os/README.md`: a small documented export, **`os.windows`**:
@@ -73,6 +73,7 @@ Fill in the Report section and commit: what you built, about 8 proposed lines un
   - Focus on Reckoner, which was open in Workshop, switched the room from Study to Workshop (`orrery-14-windows-two-rooms.png`, `orrery-15-focused-workshop.png`).
   - Apps lists 25 apps (`orrery-6-apps.png`).
   - Sessions: I made a second session with curl, which then showed 2 sessions. I clicked Sign out and confirmed, and it showed 1 session. The curl cookie then got **401** on `/api/fs/list` (200 before) (`orrery-7-sessions.png`, `orrery-8-confirm.png`, `orrery-9-signed-out.png`).
+  - Sessions again with two real browsers signed in as demo. Browser A signed out B from Orrery and its list went from 2 to 1. Browser B showed the sign-in form, also after a reload (`orrery-17-other-browser-signed-out.png`).
   - History (`orrery-10/13-history*.png`).
   - Lamplight (`orrery-11-history-lamplight.png`, `orrery-12-overview-lamplight.png`).
   - After signing in again, Orrery came back on the tab it was left on. Privacy's button switched the already-open Orrery to Sessions (`orrery-16-opened-from-privacy.png`).
