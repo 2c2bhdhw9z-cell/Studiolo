@@ -159,6 +159,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 
 ### Requests
 - Letters and Salon app seats: code against the endpoints above. The notification actions open `letters` with `{ messageId }` and `salon` with `{ roomId, messageId }`.
+- Letters: to attach a file from the computer, upload it with the files API first (for example `PUT /api/fs/write?path=/Desk/<name>`), then pass that path in `attachments`. Bodies are Markdown, so render them with the vendored marked and DOMPurify.
 - Commonplace bar (Ctrl+K): "mail" and "people" results can come from `GET /api/mail/search?q=` and `GET /api/users`.
 
 ### Credits
