@@ -298,7 +298,11 @@ export default function Salon({ win, os, args }) {
       }
     }
     if (currentRef.current !== id || !convRef.current) return;
-    if (messageId) await jumpTo(messageId);
+    if (messageId) {
+      await jumpTo(messageId);
+      // Forget the message in args, so the same notification works again and a reload opens the latest.
+      if (currentRef.current === id) win.setArgs({ roomId: id });
+    }
     focusComposer();
   }
 
@@ -536,7 +540,8 @@ export default function Salon({ win, os, args }) {
   const lastMsg = conv?.messages.length ? conv.messages[conv.messages.length - 1] : null;
   const lastSeq = lastMsg?.seq || 0;
   useEffect(() => {
-    if (!conv || !win.focused || !atBottom || document.hidden) return;
+    // The ref, not the state: the layout effect may just have scrolled up to the New line in this render.
+    if (!conv || !win.focused || !atBottomRef.current || document.hidden) return;
     if (lastSeq <= myReadRef.current) return;
     const id = conv.roomId;
     myReadRef.current = lastSeq;
