@@ -10,6 +10,11 @@ export class ApiError extends Error {
   }
 }
 
+// Each tab has its own id; the server echoes it as `origin` on data.changed / settings.changed
+// so a tab can skip its own echoes and never disturb what the person is typing.
+export const clientId = (globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).slice(0, 12);
+export const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
 const listeners = new Map(); // type -> Set<fn>
 function emitLocal(type, data) {
   for (const fn of listeners.get(type) || []) {
@@ -22,7 +27,7 @@ function emitLocal(type, data) {
 }
 
 async function request(method, url, body, { headers = {}, raw = false, signal } = {}) {
-  const h = { 'X-Requested-With': 'studiolo', ...headers };
+  const h = { 'X-Requested-With': 'studiolo', 'X-Client-Id': clientId, 'X-Time-Zone': timeZone, ...headers };
   let payload = body;
   const isBinary = body instanceof Blob || body instanceof ArrayBuffer || ArrayBuffer.isView(body) || body instanceof FormData;
   if (body !== undefined && !isBinary && typeof body !== 'string') {
