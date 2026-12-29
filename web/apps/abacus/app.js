@@ -396,7 +396,13 @@ function Workbook({ os, win, path }) {
     });
   }
   function focusGrid() {
-    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      const a = document.activeElement;
+      const root = scrollRef.current?.closest('.abacus');
+      // Never pull focus out of a dialog, menu or another window.
+      if (a && a !== document.body && root && !root.contains(a)) return;
+      inputRef.current?.focus({ preventScroll: true });
+    });
   }
   useEffect(() => {
     if (status === 'ready' && win.focused) focusGrid();
@@ -697,6 +703,7 @@ function Workbook({ os, win, path }) {
 
   // ----- sheets -----
   function switchSheet(i) {
+    if (i === si && wbRef.current.sheets[i]) return;
     if (edit) commitEdit();
     setSi(i);
     setSel({ ac: 0, ar: 0, fc: 0, fr: 0 });
@@ -1268,7 +1275,7 @@ function Workbook({ os, win, path }) {
       <${MenuButton} size="s" variant="quiet" label="Fill colour" items=${() => [
         { label: 'No fill', checked: !activeCell.fill, onClick: () => setStyle('fill', null) },
         ...PIGMENTS.map((p) => ({ label: PIGMENT_LABEL[p], checked: activeCell.fill === p, onClick: () => setStyle('fill', p) })),
-      ]}>Fill<//>
+      ]}>Fill colour<//>
       <${MenuButton} size="s" variant="quiet" label="Align" items=${() => [
         { label: 'Automatic', checked: !activeCell.align, onClick: () => setStyle('align', null) },
         { label: 'Left', checked: activeCell.align === 'left', onClick: () => setStyle('align', 'left') },
