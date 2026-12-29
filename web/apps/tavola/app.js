@@ -553,7 +553,7 @@ export default function Tavola({ win, os, args }) {
           return;
         }
         if (!S.sel.has(hitId)) S.sel = new Set([hitId]);
-        startMove(p, before);
+        if (!S.readOnly) startMove(p, before);
         bump();
         return;
       }
