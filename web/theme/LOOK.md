@@ -64,6 +64,18 @@ Live reference: `/theme/guide.html` (no sign-in; `?theme=lamplight&accent=murex`
 - The default wall (`certosina`) in the current theme (Day if unknown), one parchment card 360 px wide: padding `--st-space-6`, `--st-radius-m`, `var(--st-inlay-ring), var(--st-shadow-3)`.
 - The mark at 52 px, "Studiolo" as an h1 in the display face (`--st-text-xxl`, weight 500), a one-line welcome in `--st-ink-2`, labels in `--st-text-s` `--st-ink-2`, inputs full width, the filled accent submit button (34 px high), the switch to "Create an account" as an underlined link in `--st-accent`, the demo hint in `--st-text-s`. Already built this way in `studiolo.css` for the first-version classes.
 
+## UI kit pieces (for os-frontend-2)
+
+- **Menu / context menu:** `--st-surface-3` panel, `--st-radius-m`, `box-shadow: 0 0 0 1px var(--st-line), var(--st-shadow-2)` (no inlay: menus are tools, not furniture), padding `--st-space-1`. Items 28 px high, padding `0 var(--st-space-3)`, `--st-text-m`; hover/keyboard item `--st-accent` fill with `--st-accent-ink` text; shortcut hints right-aligned in `--st-ink-3` (`--st-accent-ink` on the active item); separators are 1 px `--st-line` with `--st-space-1` margin; danger items in `--st-danger`.
+- **Dialog (confirm, prompt):** `--st-scrim` behind; panel 420 px max on `--st-surface`, `--st-radius-m`, `var(--st-inlay-ring), var(--st-shadow-3)`; title in the display face `--st-text-xl` weight 500; body `--st-ink-2`; buttons right-aligned, primary last (filled accent), destructive primary filled with `--st-danger` and `--st-surface-3` text. Enter confirms, Escape cancels.
+- **Toast:** bottom-right above the shelf, 320 px, `--st-cornice` background with `--st-cornice-ink` text (it reads as a brass plate on the wall in both themes), `--st-radius-m`, `--st-shadow-2`, a 3 px left edge in the state colour (`--st-ok`, `--st-warn`, `--st-danger`, `--st-info`); an action button as a `--st-cornice-ink` underlined link. Leaves after 5 s unless hovered.
+- **Tooltip:** `--st-ink` background with `--st-surface` text, `--st-text-s`, `--st-radius-s`, 400 ms delay.
+- **Tabs inside apps:** UI face `--st-text-m`, `--st-ink-2`; the current tab `--st-ink` with a 2 px `--st-accent` underline; a 1 px `--st-line` under the whole row.
+- **Segmented control / toggle group:** `--st-surface-2` track, `--st-radius-m`; the chosen segment `--st-surface-3` with `--st-shadow-1` and `--st-ink`.
+- **Lists and sidebars:** rows 30 px, hover `--st-accent-soft`, selected `--st-accent` fill with `--st-accent-ink` (focused window) or `--st-surface-2` with `--st-ink` (unfocused window). Group headings in display small caps `--st-text-s` `--st-ink-2`.
+- **Empty states:** centred, a 48 px line icon at 60% opacity, one sentence in the display face `--st-text-l` (`--st-ink-2`) saying what is missing and one primary action. No illustrations of people, no "coming soon".
+- **Badges / counts:** `--st-accent` fill, `--st-accent-ink` text, `--st-text-xs`, weight 700, height 18 px, fully rounded.
+
 ## Icons
 
 - The mark (`icons/studiolo.svg`): an eight-point certosina star, each ray split into light maple and dark pear, a lapis boss in the centre, on a walnut tile with an inlaid maple line. Reads at 16 px as a star on a dark square.
