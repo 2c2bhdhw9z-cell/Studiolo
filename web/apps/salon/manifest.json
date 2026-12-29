@@ -1,0 +1,14 @@
+{
+  "id": "salon",
+  "name": "Salon",
+  "subtitle": "Chat",
+  "icon": "/theme/icons/apps/salon.svg",
+  "entry": "/apps/salon/app.js",
+  "css": "/apps/salon/app.css",
+  "fileTypes": [],
+  "size": { "w": 1040, "h": 660 },
+  "minSize": { "w": 560, "h": 380 },
+  "single": true,
+  "category": "connect",
+  "order": 55
+}
