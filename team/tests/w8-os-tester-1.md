@@ -7,7 +7,7 @@
 - Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh` to `h4.sh` Horologe, `r1.sh`/`r2.sh` Reckoner, `t1.sh`/`t2.sh` Tavola, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/` (`h-*`, `r-*`, `t-*`).
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line holds only what I reproduced. **FAIL** = could not be done as written.
 
-**Totals: 28 PASS, 10 REWORD, 0 FAIL** (Horologe 9 / 4 / 0, Reckoner 8 / 2 / 0, Tavola 11 / 4 / 0). All three apps are done.
+**Totals: 30 PASS, 8 REWORD, 0 FAIL** (Horologe 9 / 4 / 0, Reckoner 10 / 0 / 0, Tavola 11 / 4 / 0). All three apps are done.
 
 ## Horologe (w6-os-frontend-5)
 
@@ -36,9 +36,9 @@
 | 3 | Plain-word errors | PASS | r04-div0, r05-fixed | "1÷0" with "Can't divide by zero." in the preview line under it; Backspace left "1÷"; 4 + Enter gave 0.25. |
 | 4 | Scientific functions | PASS | r06-sin30, r07-asin, r08-rad | sin 30 = 0.5; Inv then sin⁻¹ 1 = 90; Deg switched to RAD and sin 30 gave −0.98803162409286. |
 | 5 | Factorial, roots and logarithms | PASS | r09a-fact, r09-sqrt-log | 5 n! = → 120; sqrt 81 → 9; log 1000 → 3. |
-| 6 | Memory keys | REWORD | r10a-mplus, r10-mr, r11a-after-reload | M+ after 120, C, MR → 120; after a reload MR → 120. **I could not confirm the "M" mark or that MC clears** (no element with the text "M" was found in my checks), so the corrected line leaves both out. |
+| 6 | Memory keys | PASS | r10a-mplus, r10-mr, r11a-after-reload, r11-mc | After 5! = 120, M+ put "M" next to DEG in the display; C, then MR gave 120; after a reload MR gave 120 again; MC removed the "M". |
 | 7 | Tape | PASS | r12-tape-reload, r13-reuse, r14-copy, r15-clear-ask | All lines were back after a reload; clicking the 0.1+0.2 line put 0.3 in the display; the copy button showed "Copied 20"; Clear tape opened a question with a Clear button. |
-| 8 | Converter | REWORD | r16-temp, r17-swap | Temperature, 100: "212 degrees Fahrenheit (°F)", "°F = °C × 9/5 + 32", kelvins 373.15. I clicked the swap button but did not confirm the result, so the corrected line leaves the swap out. |
+| 8 | Converter | PASS | r16-temp, r17-swap | Temperature, 100: "212 degrees Fahrenheit (°F)", "°F = °C × 9/5 + 32", kelvins 373.15. The swap button turned it into From °F To °C: 37.7777778 °C, "°C = (°F − 32) × 5/9". |
 | 9 | Renaissance corner | PASS | r18-braccia, r19-addtape | 10 braccia fiorentine a panno → "5.83626 metres", "1 braccio a panno = 0.583626 m"; the Renaissance corner has a note for each of the nine old measures; Add to tape added "10 braccio a panno to m = 5.83626 m". |
 | 10 | Programmer mode | PASS | r20-prog-ff, r21-prog-wrap | FF&0F: HEX F, DEC 15, OCT 17, BIN 1111. 32-bit: 7FFFFFFF+1 → DEC −2147483648 (HEX 80000000). |
 
@@ -76,7 +76,7 @@
 ## Bugs found (worst first)
 1. No line failed. The worst wording problems: Tavola's Shift features (square, Shift-click, keep proportions), Space-drag and the wheel cannot be reproduced in this harness. Please try them by hand before they go back in.
 2. Cabinet shows Ideas.tavola with Kind "Text" (no Tavola kind or icon), as the builder's request for a `.tavola` file icon says.
-3. Untested parts left out of corrected lines: clicking the alarm notification, the second ring after Snooze, typed timer start and Pause/Resume, −2 minutes, the "M" mark and MC, the converter swap, the picture landing in the middle.
+3. Untested parts left out of corrected lines: clicking the alarm notification, the second ring after Snooze, typed timer start and Pause/Resume, −2 minutes, the picture landing in the middle.
 
 ## Final lines for FEATURES.md (all reproduced as written)
 
@@ -102,9 +102,9 @@
 - Plain-word errors: type 1/0 and press Enter to read "Can't divide by zero." under the number; Backspace fixes the calculation, which is kept.
 - Scientific functions: click Scientific, click sin, type 30 and press Enter to get 0.5; click Inv, then sin⁻¹, type 1 and press Enter to get 90; the Deg key switches to radians.
 - Factorial, roots and logarithms: in Scientific type 5, click n! and = to get 120; click sqrt, type 81, Enter for 9; click log, type 1000, Enter for 3.
-- Memory keys: after 5! = 120 click M+, click C, then MR to bring back 120; the memory is still there after a reload.
+- Memory keys: after 5! = 120 click M+ (an "M" appears), click C, then MR to bring back 120; MC clears it, and the memory survives a reload.
 - Tape: do two calculations, reload the page, and both are still on the Tape; click a line to reuse its result, click its copy button to copy it, and Clear tape asks before removing everything.
-- Converter: click Converter, choose Temperature, type 100 and see 212 degrees Fahrenheit with the formula and the value in kelvins.
+- Converter: click Converter, choose Temperature, type 100 and see 212 degrees Fahrenheit with the formula and the value in kelvins; the swap button turns the units round.
 - Renaissance corner: in Converter choose Renaissance, type 10 with From "braccia fiorentine a panno" and To "metres" to see 5.83626 metres, with a historical note for every old measure; Add to tape puts it on the tape.
 - Programmer mode: click Programmer, type FF&0F and press Enter to see HEX F, DEC 15, OCT 17 and BIN 1111; with 32-bit chosen, 7FFFFFFF+1 Enter wraps to −2147483648.
 
@@ -126,4 +126,4 @@
 - Frames and presenting: press F and drag two frames, click Present, press Right for the next frame and Escape to stop; select three shapes and click Left or Space across in the panel to line them up.
 ```
 
-Left out: no line is left out; all 38 are in the block, 10 of them corrected. Parts removed from corrected lines because I could not reproduce them here: clicking the alarm notification, the second ring ten minutes after Snooze, starting a typed 1 min 30 s with Enter and Pause/Resume, −2 minutes, the "M" mark and MC, the converter swap, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel, and the picture landing in the middle.
+Left out: no line is left out; all 38 are in the block, 8 of them corrected. Parts removed from corrected lines because I could not reproduce them here: clicking the alarm notification, the second ring ten minutes after Snooze, starting a typed 1 min 30 s with Enter and Pause/Resume, −2 minutes, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel, and the picture landing in the middle.
