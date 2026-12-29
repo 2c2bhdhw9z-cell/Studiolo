@@ -67,3 +67,11 @@
 .rk-keys-prog { grid-template-columns: repeat(6, 1fr); }
 .rk-keys-prog .rk-key { height: 36px; font-size: var(--st-text-m); }
 .rk-keys-prog .rk-key.is-eq { grid-column: span 5; }
+
+/* Narrow windows: the tape goes under the keys instead of beside them. */
+.rk { container-type: inline-size; }
+@container (max-width: 640px) {
+  .rk-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 160px; }
+  .rk-tape { border-left: 0; border-top: 1px solid var(--st-line); }
+  .rk-pads { flex-direction: column; }
+}

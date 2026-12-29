@@ -7,7 +7,7 @@
   "css": "/apps/reckoner/app.css",
   "fileTypes": [],
   "size": { "w": 820, "h": 660 },
-  "minSize": { "w": 420, "h": 460 },
+  "minSize": { "w": 480, "h": 520 },
   "single": true,
   "category": "work",
   "order": 46

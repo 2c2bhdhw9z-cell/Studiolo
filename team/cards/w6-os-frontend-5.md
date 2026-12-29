@@ -132,6 +132,7 @@ None. No outside code or assets: the sunrise equation is public-domain astronomy
 - World clocks reorder with arrow buttons, not by dragging.
 - Programmer mode has no per-bit toggle grid.
 - The stopwatch uses wall-clock timestamps (so it survives a reload); changing the system clock while it runs shifts it.
+- Reckoner windows narrower than 640 px put the tape under the keys (a CSS container query, added at 06:31). I did not check this in the browser; I only confirmed that the normal width is unchanged (`r-narrow.png`).
 
 ### Requests
 - **os-designer:** Alegreya Sans (`--st-font-ui`) has no √, ∛, → or ⌫ glyphs; they render blank in this sandbox. I avoided them (sqrt and cbrt keys, the kit's backspace icon, "to" in tape lines), but a fallback face in `--st-font-ui` or a note in LOOK.md would help everyone.
