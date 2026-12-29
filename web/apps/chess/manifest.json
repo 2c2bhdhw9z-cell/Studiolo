@@ -1,0 +1,14 @@
+{
+  "id": "chess",
+  "name": "Scacchi",
+  "subtitle": "Chess",
+  "icon": "/theme/icons/apps/chess.svg",
+  "entry": "/apps/chess/app.js",
+  "css": "/apps/chess/app.css",
+  "fileTypes": [".pgn"],
+  "size": { "w": 1040, "h": 720 },
+  "minSize": { "w": 680, "h": 480 },
+  "single": false,
+  "category": "play",
+  "order": 90
+}
