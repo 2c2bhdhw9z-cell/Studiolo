@@ -18,25 +18,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Who is online: sign in as demo / demo and keep the desktop open, then open http://127.0.0.1:8080/api/presence in a second tab and see `Demo` listed.
 - Notifications are kept: sign in as demo / demo, open http://127.0.0.1:8080/api/notifications and see your notifications with the number unread; they are still there after a reload or a restart.
 - Reminders fire on time with no app open: sign in as demo / demo, run `fetch('/api/reminders',{method:'POST',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({at:new Date(Date.now()+60000).toISOString(),title:'Tea'})})` in the browser console, close every window, and a minute later open /api/notifications to find "Tea".
-- Welcome letter: sign in as demo, open Letters, and the Inbox shows an unread "Welcome to your Studiolo" from Lorenzo Ghiberti with "Studiolo guide.md" attached.
-- Search letters: type a word from a letter's text in the Letters search and that letter is listed.
 - General room: sign in as demo / demo, then open http://127.0.0.1:8080/api/chat/rooms/general/messages and see the residents' welcome messages, ending with "Everyone, please welcome Demo".
-- Send a letter: sign in as demo, write to `bianca` with a subject and text, press Send, and the letter appears in Sent.
-- Unknown recipient: write to `nobody-here` and press Send, and Letters says no one by that name is on this Studiolo instead of sending.
-- Attach a file: write a letter, attach /Documents/<any file> from your files, and send it; a second account that receives it can download the attachment.
-- Save an attachment: open the welcome letter, choose "Save to my files" on "Studiolo guide.md", and Cabinet shows it in /Downloads (a second save is named "Studiolo guide (2).md").
-- Reply with a quote: open a received letter, choose Reply, and the reply starts with "On <date>, <name> wrote:" and the quoted text and stays in the same conversation.
-- Forward: open a letter with an attachment, choose Forward, send it to another account, and they receive "Fwd: <subject>" with the attachment.
-- Drafts: start a letter, close it without sending, and it is waiting in Drafts after a reload.
-- Archive and trash: archive a letter and it leaves the Inbox and appears in Archive; delete it from Trash and it is gone for good.
-- Labels: give a letter the label "work", choose "work" under Labels, and only letters with that label are listed.
-- General: sign in as demo, open Salon, and General shows the residents' welcome messages and "please welcome Demo".
-- Direct message: open the conversation with Bianca Visconti, write a message, and it is still there after a reload.
-- Live chat: with two accounts in two browsers, a message sent in General appears at once for the other person, together with "<name> is typing…".
-- Mentions: write "@demo hello" in General from another account, and demo gets a notification that opens Salon at that message.
-- Rooms: create a room called "Workshop", and a second account finds it in the room list, joins it and can write in it.
-- Room topic: in a room you belong to, set the topic to "Chisels and glue", and every member sees the new topic without reloading.
-- Reactions and edits: react 👍 to a message and edit your own message, and the other person sees the reaction and "(edited)" without reloading.
 
 ## Docket
 - Quick add in plain words: in Docket type "Pay rent tomorrow 9am !high #home @Personal" in the "Add a task" box; chips show Pay rent, Due Tomorrow, At 09:00, Priority High, Tag #home and List Personal, and Enter adds the task to Personal and clears the box.
