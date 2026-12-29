@@ -36,12 +36,14 @@ export const ICONS = {
 <path d="M52 11.5c-9.5 2.5-17 10.5-21 22.5l-2.5 8 6.5-5c9.5-5.5 15-14 17-25.5z" fill="${C.parchment}"/>
 <path d="M25.5 50.5L46.5 18" stroke-width="2.5"/>`),
 
-  // Tasks: a parchment docket pinned at the top, two lines ticked.
+  // Tasks: a parchment docket hanging askew from a brass pin, two lines ticked.
   docket: appIcon('Docket', TILE.work, `
-<rect x="16" y="13" width="32" height="40" rx="2" fill="${C.parchment}"/>
+<g transform="rotate(-9 32 13)">
+<rect x="16" y="13" width="32" height="39" rx="2" fill="${C.parchment}"/>
 <path d="M20.5 24.5l3 3 5.5-6.5M20.5 34.5l3 3 5.5-6.5" stroke-width="2.75"/>
 <path d="M33 25h10M33 35h10M33 45h10" stroke="${C.pear}" stroke-width="3"/>
 <path d="M24.5 41.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="none" stroke-width="2"/>
+</g>
 <circle cx="32" cy="13" r="3.75" fill="${C.brass}" stroke-width="2"/>`),
 
   // Calendar: an almanac leaf on two rings, one day marked in vermilion.
