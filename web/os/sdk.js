@@ -2,6 +2,7 @@
 //   export default function App({ win, os, args }) { ... }
 import { api, events } from '/os/api.js';
 import { appForFile, appsFor, findApp } from '/os/apps.js';
+import { registerSearch } from '/os/shell/search.js';
 import { beforeClose, desk, focusWindow, getWin, openWindow, patchWin, requestClose, showToast, switchRoom } from '/os/shell/store.js';
 
 // ---- os.settings: cached copy of /api/settings, kept live by `settings.changed`.
@@ -155,6 +156,7 @@ export function createOS(user) {
     openApp: (id, args = {}) => openWindow(id, args),
     appsFor: (path) => appsFor(path).map(({ load, ...m }) => m),
     openFile,
+    registerSearch,
   };
   Object.defineProperty(os, 'dispose', { value: off, enumerable: false });
   return os;
