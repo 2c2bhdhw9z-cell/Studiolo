@@ -566,6 +566,21 @@ test('search looks only at the readable words of Studiolo documents and builds t
   assert.equal(await one('murex', 'raw.json'), '{"version": 3, "stroke": "murex"}');
   assert.equal(await one('jelly', 'broken.folio'), 'quince jelly: boil the fruit');
 
+  // Comments, scripts, styles, numeric entities and upper-case tags.
+  const odd = { version: 1, html: '<P>Fig<!-- not this -->s &#38; d&#x61;tes</P><style>.medlar{}</style><SCRIPT>var medlar</SCRIPT><p>a &lt;b&gt; c &bogus;</p>' };
+  await write(a, `${dir}/odd.folio`, JSON.stringify(odd));
+  assert.equal(await one('figs', 'odd.folio'), 'Figs & dates a <b> c &bogus;');
+  assert.deepEqual(Object.keys(await hits('medlar')), []);
+  // Unclosed tags in a large document cost linear time, not minutes (the server has one thread).
+  const hostile = (html) => JSON.stringify({ version: 1, html });
+  await write(a, `${dir}/h1.folio`, hostile(`${'<p'.repeat(150_000)} needle`));
+  await write(a, `${dir}/h2.folio`, hostile(`needle ${'<!--'.repeat(80_000)}`));
+  await write(a, `${dir}/h3.folio`, hostile(`<p>needle</p><script>${'</'.repeat(150_000)}`));
+  await write(a, `${dir}/h4.folio`, hostile(`<b>needle</b>${'&#x'.repeat(100_000)}${'&amp'.repeat(100_000)}`));
+  const started = Date.now();
+  assert.deepEqual(Object.keys(await hits('needle')).sort(), ['h1.folio', 'h2.folio', 'h3.folio', 'h4.folio']);
+  assert.ok(Date.now() - started < 3000, `search took ${Date.now() - started} ms`);
+
   // The case from the quality report: the sample board's budget note reads as a sentence.
   const plan = fs.readFileSync(path.join(ROOT, 'web/apps/tavola/seed/files/Documents/Plan for a studiolo.tavola'));
   await write(a, `${dir}/plan.tavola`, plan);

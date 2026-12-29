@@ -71,20 +71,56 @@ function escapeRegExp(s) {
 // Studiolo's own documents are JSON. Search reads only the words a person sees in them, so a
 // match inside the file's plumbing ("stroke", "x") is not a hit and snippets read as prose.
 const ENTITIES = new Map([['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"], ['nbsp', ' ']]);
-const BLOCK_TAG = /<\/?(?:address|article|aside|blockquote|br|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|ol|p|pre|section|table|td|th|tr|ul)\b[^>]*>/gi;
+const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z]{2,8});/gi;
+const BLOCK_TAGS = new Set('address article aside blockquote br dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li ol p pre section table td th tr ul'.split(' '));
 
+function decodeEntity(all, e) {
+  if (e[0] !== '#') return ENTITIES.get(e.toLowerCase()) ?? all;
+  const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+  return n > 0 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff) ? String.fromCodePoint(n) : all;
+}
+
+/**
+ * The words of an HTML fragment: tags dropped, block tags read as line breaks, comments, scripts
+ * and styles skipped, entities decoded. One forward pass (no regex over the whole fragment), so a
+ * hostile 1 MB file costs linear time, not minutes.
+ */
 function htmlText(html) {
   if (typeof html !== 'string') return '';
-  return html
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ')
-    .replace(BLOCK_TAG, '\n')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (all, e) => {
-      if (e[0] !== '#') return ENTITIES.get(e.toLowerCase()) ?? all;
-      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return n > 0 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff) ? String.fromCodePoint(n) : all;
-    });
+  const out = [];
+  let i = 0;
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt < 0) {
+      out.push(html.slice(i));
+      break;
+    }
+    out.push(html.slice(i, lt));
+    if (html.startsWith('!--', lt + 1)) {
+      const end = html.indexOf('-->', lt + 4);
+      if (end < 0) break;
+      i = end + 3;
+      continue;
+    }
+    const gt = html.indexOf('>', lt + 1);
+    if (gt < 0) {
+      out.push(html.slice(lt)); // a "<" that opens no tag is text
+      break;
+    }
+    const head = html.slice(lt + 1, Math.min(gt, lt + 16)).toLowerCase();
+    const name = /^\/?([a-z][a-z0-9]*)/.exec(head)?.[1] || '';
+    i = gt + 1;
+    if ((name === 'script' || name === 'style') && head[0] !== '/') {
+      let close = html.indexOf('</', i);
+      while (close >= 0 && html.slice(close + 2, close + 2 + name.length).toLowerCase() !== name) close = html.indexOf('</', close + 2);
+      const closeEnd = close < 0 ? -1 : html.indexOf('>', close);
+      if (closeEnd < 0) break;
+      i = closeEnd + 1;
+      continue;
+    }
+    if (BLOCK_TAGS.has(name)) out.push('\n');
+  }
+  return out.join('').replace(ENTITY, decodeEntity);
 }
 
 const asList = (x) => (Array.isArray(x) ? x : []);
