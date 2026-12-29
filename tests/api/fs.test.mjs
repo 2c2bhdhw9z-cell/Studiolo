@@ -500,6 +500,102 @@ test('search by name and by content, case-insensitive, with a snippet', async ()
   assert.deepEqual((await get(a, '/api/fs/search?q=zzzqqq-nothing')).data.entries, []);
 });
 
+test('search looks only at the readable words of Studiolo documents and builds the snippet from them', async () => {
+  const a = await register('dora'); // her own account, so these files do not change other tests' results
+  const dir = '/Desk/Formats';
+  await mkdir(a, dir);
+  const folio = {
+    version: 1,
+    html: '<h1>Orchard notes</h1><p>The <b>quince</b> trees&nbsp;need pruning &amp; feeding.</p><p><strong>March</strong> is best.</p>',
+    page: { size: 'a4' },
+    updatedAt: 1,
+  };
+  const abacus = {
+    app: 'abacus',
+    version: 1,
+    active: 0,
+    sheets: [{ name: 'Sheet1', cells: { B2: { v: '412', fmt: 'currency' }, A2: { v: 'Lantern oil', b: true }, A1: { v: 'Costs', color: 'lapis' } }, charts: [] }],
+  };
+  const tavola = {
+    type: 'tavola',
+    version: 1,
+    items: [{ id: 'n1', type: 'note', x: 600, y: 250, w: 330, h: 58, text: 'Budget: 1,200 florins, half for the woodwork.', style: { stroke: 'murex' } }],
+    connectors: [{ id: 'c1', type: 'arrow', a: { id: 'n1' }, b: { id: 'n2' }, label: 'two days', style: { stroke: 'ink' } }],
+  };
+  const deck = {
+    type: 'proscenio.deck',
+    version: 1,
+    theme: 'intarsia',
+    slides: [{ id: 's1', layout: 'title-text', blocks: { title: { html: 'Cabinets of <i>wonder</i>' }, body: '<ul><li>Shells</li><li>Coins</li></ul>' }, images: [{ path: '/Pictures/tusk.png' }], notes: 'Mention the narwhal.' }],
+  };
+  const mono = { format: 'monochord', version: 1, name: 'Pavane for a lute', tempo: 96, mode: 'dorian', voices: [{ name: 'Viol' }], song: ['A'] };
+  await write(a, `${dir}/f1.folio`, JSON.stringify(folio));
+  await write(a, `${dir}/a1.abacus`, JSON.stringify(abacus));
+  await write(a, `${dir}/t1.tavola`, JSON.stringify(tavola, null, 1));
+  await write(a, `${dir}/d1.deck`, JSON.stringify(deck, null, 1));
+  await write(a, `${dir}/m1.mono`, JSON.stringify(mono, null, 1));
+  await write(a, `${dir}/raw.json`, '{"version": 3, "stroke": "murex"}');
+  await write(a, `${dir}/broken.folio`, 'quince jelly: boil the fruit');
+
+  const hits = async (word) => {
+    const r = await get(a, `/api/fs/search?q=${q(word)}&path=${q(dir)}`);
+    assert.equal(r.status, 200);
+    return Object.fromEntries(r.data.entries.map((e) => [e.path.slice(dir.length + 1), e]));
+  };
+  const one = async (word, file) => {
+    const h = await hits(word);
+    assert.deepEqual(Object.keys(h), [file], `"${word}" finds only ${file}`);
+    assert.equal(h[file].match, 'content');
+    return h[file].snippet;
+  };
+
+  assert.equal(await one('quince trees', 'f1.folio'), 'Orchard notes The quince trees need pruning & feeding. March is best.');
+  assert.equal(await one('pruning & feeding', 'f1.folio'), 'Orchard notes The quince trees need pruning & feeding. March is best.');
+  assert.equal(await one('lantern', 'a1.abacus'), 'Costs Lantern oil 412', 'cell values, row by row');
+  assert.equal(await one('florins, half', 't1.tavola'), 'Budget: 1,200 florins, half for the woodwork. two days', 'item texts and arrow labels');
+  assert.equal(await one('two days', 't1.tavola'), '…: 1,200 florins, half for the woodwork. two days');
+  assert.equal(await one('wonder', 'd1.deck'), 'Cabinets of wonder Shells Coins Mention the narwhal.', 'slide texts and notes');
+  assert.match(await one('narwhal', 'd1.deck'), /Shells Coins Mention the narwhal\.$/);
+  assert.equal(await one('pavane', 'm1.mono'), 'Pavane for a lute');
+  // The plumbing of those files is not searched...
+  for (const word of ['strong', 'lapis', 'currency', 'tusk', 'layout', 'dorian', 'viol', 'intarsia', 'html']) {
+    assert.deepEqual(Object.keys(await hits(word)), [], `"${word}" is not readable text`);
+  }
+  assert.deepEqual(Object.keys(await hits('version')), ['raw.json'], 'plain JSON files are searched as before');
+  // ...while plain files, and a document that is not JSON after all, are searched as text, as before.
+  assert.equal(await one('murex', 'raw.json'), '{"version": 3, "stroke": "murex"}');
+  assert.equal(await one('jelly', 'broken.folio'), 'quince jelly: boil the fruit');
+
+  // Comments, scripts, styles, numeric entities and upper-case tags.
+  const odd = { version: 1, html: '<P>Fig<!-- not this -->s &#38; d&#x61;tes</P><style>.medlar{}</style><SCRIPT>var medlar</SCRIPT><p>a &lt;b&gt; c &bogus;</p>' };
+  await write(a, `${dir}/odd.folio`, JSON.stringify(odd));
+  assert.equal(await one('figs', 'odd.folio'), 'Figs & dates a <b> c &bogus;');
+  assert.deepEqual(Object.keys(await hits('medlar')), []);
+  // A ">" inside a quoted attribute value does not end the tag; an unquoted "'" is no quote.
+  const attrs = { version: 1, html: `<p><a href="https://x.test/?q=a>b">Quinces</a> or <img alt="3 > 2"> pears</p><p data-x=it's>Loquats, it's said</p>` };
+  await write(a, `${dir}/attrs.folio`, JSON.stringify(attrs));
+  assert.equal(await one('pears', 'attrs.folio'), "Quinces or pears Loquats, it's said");
+  // Unclosed tags in a large document cost linear time, not minutes (the server has one thread).
+  const hostile = (html) => JSON.stringify({ version: 1, html });
+  await write(a, `${dir}/h1.folio`, hostile(`${'<p'.repeat(150_000)} needle`));
+  await write(a, `${dir}/h2.folio`, hostile(`needle ${'<!--'.repeat(80_000)}`));
+  await write(a, `${dir}/h3.folio`, hostile(`<p>needle</p><script>${'</'.repeat(150_000)}`));
+  await write(a, `${dir}/h4.folio`, hostile(`<b>needle</b>${'&#x'.repeat(100_000)}${'&amp'.repeat(100_000)}`));
+  await write(a, `${dir}/h5.folio`, hostile(`${"<a b='x>'".repeat(60_000)}<a b=" needle`)); // a quote that never closes
+  const started = Date.now();
+  assert.deepEqual(Object.keys(await hits('needle')).sort(), ['h1.folio', 'h2.folio', 'h3.folio', 'h4.folio', 'h5.folio']);
+  assert.ok(Date.now() - started < 3000, `search took ${Date.now() - started} ms`);
+
+  // The case from the quality report: the sample board's budget note reads as a sentence.
+  const plan = fs.readFileSync(path.join(ROOT, 'web/apps/tavola/seed/files/Documents/Plan for a studiolo.tavola'));
+  await write(a, `${dir}/plan.tavola`, plan);
+  const budget = await hits('1,200 florins');
+  assert.deepEqual(Object.keys(budget).sort(), ['plan.tavola', 't1.tavola']);
+  assert.match(budget['plan.tavola'].snippet, /Budget: 1,200 florins, half for the woodwork\./);
+  assert.doesNotMatch(budget['plan.tavola'].snippet, /["{}]|stroke|"x"/);
+  assert.ok(budget['plan.tavola'].snippet.length < 200);
+});
+
 test('recent files, newest first, without the trash', async () => {
   const a = U.alice;
   for (const n of ['r1', 'r2', 'r3']) {

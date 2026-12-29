@@ -9,11 +9,19 @@ function checkRate(HttpError, key) {
     throw new HttpError(429, 'Too many wrong attempts. Wait a few minutes and try again.', 'rate_limited');
   }
 }
+let lastPrune = 0;
 function noteFailure(key) {
+  const now = Date.now();
+  if (failures.size >= 10_000 && now - lastPrune >= 60_000) {
+    lastPrune = now; // at most once a minute, so a full table does not cost a scan per request
+    for (const [k, f] of failures) if (f.until <= now) failures.delete(k); // forget windows that are over
+  }
   const f = failures.get(key);
-  if (!f || f.until < Date.now()) failures.set(key, { count: 1, until: Date.now() + WINDOW_MS });
+  if (!f || f.until <= now) failures.set(key, { count: 1, until: now + WINDOW_MS });
   else f.count += 1;
 }
+// The same spelling rules as auth.findByUsername, so " Demo " counts against "demo".
+const loginKey = (username) => `login:${String(username || '').trim().toLowerCase()}`;
 
 export default function authRoutes(router, s) {
   const { auth, events, HttpError } = s;
@@ -41,7 +49,7 @@ export default function authRoutes(router, s) {
 
   router.post('/api/auth/login', async (ctx) => {
     const { username, password } = await ctx.body();
-    const key = `login:${String(username || '').toLowerCase()}`;
+    const key = loginKey(username);
     checkRate(HttpError, key);
     const user = auth.findByUsername(username);
     if (!user || !auth.verifyPassword(password, user.passwordHash)) {

@@ -68,6 +68,127 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Studiolo's own documents are JSON. Search reads only the words a person sees in them, so a
+// match inside the file's plumbing ("stroke", "x") is not a hit and snippets read as prose.
+const ENTITIES = new Map([['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"], ['nbsp', ' ']]);
+const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z]{2,8});/gi;
+const BLOCK_TAGS = new Set('address article aside blockquote br dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li ol p pre section table td th tr ul'.split(' '));
+
+function decodeEntity(all, e) {
+  if (e[0] !== '#') return ENTITIES.get(e.toLowerCase()) ?? all;
+  const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+  return n > 0 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff) ? String.fromCodePoint(n) : all;
+}
+
+/** The ">" that ends the tag opened at `lt`, skipping quoted attribute values; -1 if a quote never closes. */
+function quotedTagEnd(html, lt) {
+  let quote = '';
+  let last = '';
+  for (let j = lt + 1; j < html.length; j++) {
+    const c = html[j];
+    if (quote) {
+      if (c === quote) {
+        quote = '';
+        last = c;
+      }
+    } else if (c === '>') return j;
+    else if ((c === '"' || c === "'") && last === '=') quote = c;
+    else if (c !== ' ' && c !== '\t' && c !== '\n' && c !== '\r' && c !== '\f') last = c;
+  }
+  return -1;
+}
+
+/**
+ * The words of an HTML fragment: tags dropped, block tags read as line breaks, comments, scripts
+ * and styles skipped, entities decoded. One forward pass (no regex over the whole fragment), so a
+ * hostile 1 MB file costs linear time, not minutes.
+ */
+function htmlText(html) {
+  if (typeof html !== 'string') return '';
+  const out = [];
+  let quotes = true; // read quoted attribute values until one never closes, then plain ">" (stays linear)
+  let i = 0;
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt < 0) {
+      out.push(html.slice(i));
+      break;
+    }
+    out.push(html.slice(i, lt));
+    if (html.startsWith('!--', lt + 1)) {
+      const end = html.indexOf('-->', lt + 4);
+      if (end < 0) break;
+      i = end + 3;
+      continue;
+    }
+    let gt = quotes ? quotedTagEnd(html, lt) : -1;
+    if (gt < 0) {
+      quotes = false;
+      gt = html.indexOf('>', lt + 1);
+    }
+    if (gt < 0) {
+      out.push(html.slice(lt)); // a "<" that opens no tag is text
+      break;
+    }
+    const head = html.slice(lt + 1, Math.min(gt, lt + 16)).toLowerCase();
+    const name = /^\/?([a-z][a-z0-9]*)/.exec(head)?.[1] || '';
+    i = gt + 1;
+    if ((name === 'script' || name === 'style') && head[0] !== '/') {
+      let close = html.indexOf('</', i);
+      while (close >= 0 && html.slice(close + 2, close + 2 + name.length).toLowerCase() !== name) close = html.indexOf('</', close + 2);
+      const closeEnd = close < 0 ? -1 : html.indexOf('>', close);
+      if (closeEnd < 0) break;
+      i = closeEnd + 1;
+      continue;
+    }
+    if (BLOCK_TAGS.has(name)) out.push('\n');
+  }
+  return out.join('').replace(ENTITY, decodeEntity);
+}
+
+const asList = (x) => (Array.isArray(x) ? x : []);
+const asRecord = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+// "B12" -> [12, "B"]; cells read row by row, left to right.
+const cellOrder = (k) => {
+  const m = /^([A-Z]+)(\d+)$/.exec(k);
+  return m ? [Number(m[2]), m[1].length, m[1]] : [Infinity, 0, k];
+};
+const byCell = (a, b) => {
+  const x = cellOrder(a);
+  const y = cellOrder(b);
+  return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0);
+};
+
+const READABLE = new Map([
+  ['.folio', (d) => [htmlText(d.html)]],
+  ['.abacus', (d) => asList(d.sheets).flatMap((s) => {
+    const cells = asRecord(asRecord(s).cells);
+    return Object.keys(cells).sort(byCell).map((k) => (cells[k] && typeof cells[k] === 'object' ? cells[k].v : cells[k]));
+  })],
+  ['.tavola', (d) => [...asList(d.items).map((it) => asRecord(it).text), ...asList(d.connectors).map((c) => asRecord(c).label)]],
+  ['.deck', (d) => asList(d.slides).flatMap((s) => [
+    ...Object.values(asRecord(asRecord(s).blocks)).map((b) => htmlText(typeof b === 'string' ? b : asRecord(b).html)),
+    asRecord(s).notes,
+  ])],
+  ['.mono', (d) => [d.name]],
+]);
+
+/** The text a search looks in: the file itself, or for a Studiolo document only its readable words. */
+function searchText(name, raw) {
+  const pick = READABLE.get(path.extname(name).toLowerCase());
+  if (!pick) return raw;
+  let doc;
+  try {
+    doc = JSON.parse(raw);
+  } catch {
+    return raw; // not JSON after all: search it as plain text, as before
+  }
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return raw;
+  return pick(doc)
+    .filter((v) => (typeof v === 'string' && v) || (typeof v === 'number' && Number.isFinite(v)))
+    .join('\n');
+}
+
 function snippetAround(text, index, length) {
   const start = Math.max(0, index - 40);
   const end = Math.min(text.length, index + length + 80);
@@ -689,7 +810,7 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
       } else if (st.isFile() && st.size <= SEARCH_TEXT_LIMIT && isSearchable(name)) {
         let text;
         try {
-          text = fs.readFileSync(abs, 'utf8');
+          text = searchText(name, fs.readFileSync(abs, 'utf8'));
         } catch {
           return;
         }
