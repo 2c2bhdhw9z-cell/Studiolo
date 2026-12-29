@@ -65,8 +65,8 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 
 ### Letters API (exact, as built)
 `message = { id, threadId, letterId, folder, kind: "received"|"sent"|"draft", from, to: [userId], cc: [userId], subject, body, attachments: [{ id, name, size, mime }], sentAt (null for drafts), read, starred, labels, inReplyTo, forwardOf, createdAt, updatedAt, fromUser, toUsers, ccUsers, snippet }`. Each person in `fromUser`, `toUsers` and `ccUsers` is `{ id, username, displayName, avatar }`. Lists and search leave out `body` and carry `snippet`. Each user's copy of a letter has its own `id`; `letterId` is shared by all copies.
-- `GET /api/mail/folders` -> `{ folders: [{ id, name, total, unread }], counts }`. The folder ids are inbox, sent, drafts, archive, trash and starred (a view of starred letters outside the trash).
-- `GET /api/mail/messages?folder=inbox&limit=50&offset=0` -> `{ folder, total, messages, counts }`, newest first.
+- `GET /api/mail/folders` -> `{ folders: [{ id, name, total, unread }], counts, labels: [{ name, total, unread }] }`. The folder ids are inbox, sent, drafts, archive, trash and starred (a view of starred letters outside the trash). `labels` counts letters outside the trash.
+- `GET /api/mail/messages?folder=inbox&label=&limit=50&offset=0` -> `{ folder, label, total, messages, counts }`, newest first. `label` is optional and ignores case.
 - `GET /api/mail/messages/:id[?peek=1]` -> message with `body`; marks it read unless `peek=1`.
 - `POST /api/mail/messages { to, cc, subject, body, attachments: ["/Documents/a.txt"] }` -> your sent copy.
   - `to` and `cc` take usernames or ids, as a list or as one comma-separated string.
@@ -89,7 +89,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - `POST /api/mail/drafts { to, cc, subject, body, attachments }` -> draft.
 - `PUT /api/mail/drafts/:id { to?, cc?, subject?, body?, attachments?: [path] (added), removeAttachments?: [attId] }` -> draft. Every field is checked before anything changes.
 - `POST /api/mail/drafts/:id/send { same optional fields }` -> sent copy; the draft becomes the sent letter. A draft in the trash gives 409; a letter that was already sent gives 409 `not_draft`.
-- `GET /api/mail/search?q=&folder=&limit=` -> `{ query, messages }`. Every word must appear in the subject, body, sender, recipients or an attachment name. `folder` may be any folder id, `starred` included. The trash is left out unless `folder=trash`. `snippet` is taken from around the earliest query word found in the body.
+- `GET /api/mail/search?q=&folder=&limit=` -> `{ query, messages }`. Every word must appear in the subject, body, sender, recipients, an attachment name or a label. `folder` may be any folder id, `starred` included. The trash is left out unless `folder=trash`. `snippet` is taken from around the earliest query word found in the body.
 - `GET /api/mail/threads/:threadId` -> `{ threadId, subject, messages }`, oldest first with full bodies and no trash. A letter you sent to yourself appears once.
 - `GET /api/mail/messages/:id/attachments/:attId[?download=1]` -> the bytes. Active types (html, svg and the like) are always sent as downloads, with a sandbox CSP.
 - `POST /api/mail/messages/:id/attachments/:attId/save { folder? = "/Downloads" }` -> `{ entry }`, with a free name such as `plan (2).txt`. `/Downloads` is created if it is missing.

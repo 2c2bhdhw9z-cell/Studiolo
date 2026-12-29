@@ -10,8 +10,8 @@
 //             fromUser, toUsers, ccUsers ({ id, username, displayName, avatar }), snippet }
 // Lists and search leave out `body` (they carry `snippet`); reading one letter gives everything.
 //
-//   GET    /api/mail/folders                         -> { folders: [{ id, name, total, unread }], counts }
-//   GET    /api/mail/messages?folder=inbox[&limit=50&offset=0]  -> { folder, total, messages, counts } newest first
+//   GET    /api/mail/folders                         -> { folders: [{ id, name, total, unread }], counts, labels: [{ name, total, unread }] }
+//   GET    /api/mail/messages?folder=inbox[&label=][&limit=50&offset=0]  -> { folder, label, total, messages, counts } newest first
 //   GET    /api/mail/messages/:id[?peek=1]           -> message (marks it read unless peek)
 //   POST   /api/mail/messages  { to, cc, subject, body, attachments: [filePath] }  -> message (your sent copy)
 //            to/cc: usernames or user ids (a list, or one string separated by commas); unknown names -> 400
@@ -26,7 +26,7 @@
 //   POST   /api/mail/drafts  { to, cc, subject, body, attachments }   -> draft
 //   PUT    /api/mail/drafts/:id  { to?, cc?, subject?, body?, attachments?: [filePath] (added), removeAttachments?: [id] } -> draft
 //   POST   /api/mail/drafts/:id/send  { same optional fields as PUT }  -> message (the draft becomes your sent copy)
-//   GET    /api/mail/search?q=[&folder=][&limit=50]  -> { query, messages }   (subject, body, sender, recipients)
+//   GET    /api/mail/search?q=[&folder=][&limit=50]  -> { query, messages }   (subject, body, sender, recipients, labels)
 //   GET    /api/mail/threads/:threadId               -> { threadId, subject, messages } oldest first, full
 //   GET    /api/mail/messages/:id/attachments/:attId[?download=1]  -> the bytes
 //   POST   /api/mail/messages/:id/attachments/:attId/save  { folder? = "/Downloads" } -> { entry } (a free name is chosen)
@@ -385,7 +385,22 @@ export default function mailRoutes(router, s) {
   // ---------- folders and lists ----------
   router.get('/api/mail/folders', (ctx) => {
     const c = counts(ctx.user.id);
-    return { folders: [...FOLDERS, 'starred'].map((id) => ({ id, name: FOLDER_NAMES[id], ...c[id] })), counts: c };
+    const labels = new Map(); // lower-case name -> { name, total, unread }, letters outside the trash
+    for (const m of box(ctx.user.id).data.messages) {
+      if (m.folder === 'trash') continue;
+      for (const l of m.labels) {
+        const key = l.toLowerCase();
+        if (!labels.has(key)) labels.set(key, { name: l, total: 0, unread: 0 });
+        const e = labels.get(key);
+        e.total += 1;
+        if (!m.read) e.unread += 1;
+      }
+    }
+    return {
+      folders: [...FOLDERS, 'starred'].map((id) => ({ id, name: FOLDER_NAMES[id], ...c[id] })),
+      counts: c,
+      labels: [...labels.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    };
   });
 
   router.get('/api/mail/messages', (ctx) => {
@@ -393,10 +408,12 @@ export default function mailRoutes(router, s) {
     if (!FOLDERS.includes(folder) && folder !== 'starred') throw new HttpError(400, `folder is one of ${[...FOLDERS, 'starred'].join(', ')}.`, 'bad_folder');
     const limit = Math.min(Math.max(Number(ctx.query.limit) || 50, 1), 200);
     const offset = Math.max(Number(ctx.query.offset) || 0, 0);
+    const label = String(ctx.query.label || '').trim().toLowerCase();
     const all = box(ctx.user.id).data.messages
       .filter((m) => (folder === 'starred' ? m.starred && m.folder !== 'trash' : m.folder === folder))
+      .filter((m) => !label || m.labels.some((l) => l.toLowerCase() === label))
       .sort(newestFirst);
-    return { folder, total: all.length, messages: all.slice(offset, offset + limit).map((m) => view(m, { full: false })), counts: counts(ctx.user.id) };
+    return { folder, label: label || null, total: all.length, messages: all.slice(offset, offset + limit).map((m) => view(m, { full: false })), counts: counts(ctx.user.id) };
   });
 
   router.get('/api/mail/messages/:id', (ctx) => {
@@ -639,7 +656,7 @@ export default function mailRoutes(router, s) {
     for (const m of box(ctx.user.id).data.messages) {
       if (!inFolder(m)) continue;
       const sender = person(m.from);
-      const hay = [m.subject, m.body, sender.displayName, sender.username || '', ...[...m.to, ...m.cc].map(nameOf), ...m.attachments.map((a) => a.name)].join('\n').toLowerCase();
+      const hay = [m.subject, m.body, sender.displayName, sender.username || '', ...[...m.to, ...m.cc].map(nameOf), ...m.attachments.map((a) => a.name), ...m.labels].join('\n').toLowerCase();
       if (!terms.every((t) => hay.includes(t))) continue;
       const v = view(m, { full: false });
       const flat = String(m.body || '').replace(/\s+/g, ' ').trim().toLowerCase();

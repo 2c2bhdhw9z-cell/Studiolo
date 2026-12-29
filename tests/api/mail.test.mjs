@@ -234,6 +234,10 @@ test('star, unread, archive, trash and delete forever', async () => {
   assert.deepEqual(st.data.labels, ['library', 'work']);
   let f = (await ben.get('/api/mail/folders')).data;
   assert.equal(f.counts.starred.total, 1);
+  assert.deepEqual(f.labels, [{ name: 'library', total: 1, unread: 1 }, { name: 'work', total: 1, unread: 1 }]);
+  const byLabel = await ben.get('/api/mail/messages?folder=inbox&label=WORK');
+  assert.deepEqual(byLabel.data.messages.map((m) => m.id), [ids.benGot]);
+  assert.equal((await ben.get('/api/mail/search?q=library%20work')).data.messages.length, 1, 'labels are searched too');
   const starred = await ben.get('/api/mail/messages?folder=starred');
   assert.deepEqual(starred.data.messages.map((m) => m.id), [ids.benGot]);
 
