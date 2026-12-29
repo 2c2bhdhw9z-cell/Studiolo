@@ -92,7 +92,7 @@ A semantic review found 5 issues. All are fixed, and the first four were recheck
 ### Gaps
 - Wheel zoom: agent-browser's `mouse wheel` and `scroll` never reached the page in this harness. A dispatched WheelEvent on the canvas zooms (66 % to 89 %), and + / - / 0 / 1 were tested with real keys. Please try the real wheel by hand.
 - Pasting a picture from the system clipboard was not driven in the browser.
-- No automated test file was added for Easel or for the Commonplace `emphasis()` helper; it sits inside the component, and the checks above were run by hand and with scripts in `/projects/sandbox/ops/os-frontend-4/w5/`.
+- `tests/e2e/easel.sh <port>` (new) repeats the main flow with real drags and keys: paint 6 steps, then 6 undos and 6 redos give back the same pixels, save to /Pictures/Easel test.png, close, reopen from Cabinet with a double-click, compare pixels, and check that page errors are empty. It printed EASEL PASS on port 18109 at 05:47. The Commonplace `emphasis()` helper sits inside the component and has no unit test; it was checked in the browser and in Node.
 - No sample pictures are seeded for Easel. The seeded Pictures are SVG, which Easel does not open.
 
 ### Requests
