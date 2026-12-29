@@ -19,7 +19,7 @@
 .settings-ok { color: var(--st-ok); font-weight: 600; }
 .settings-state { display: flex; align-items: center; gap: var(--st-space-2); margin: 0; color: var(--st-ink-2); }
 
-.settings-accents { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--st-space-2); }
+.settings-accents { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: var(--st-space-2); }
 .settings-accent { height: auto; display: flex; flex-direction: column; align-items: center; gap: var(--st-space-1); padding: var(--st-space-2); border: 1px solid var(--st-line); border-radius: var(--st-radius-m); background: var(--st-surface); color: var(--st-ink); font: inherit; cursor: pointer; }
 .settings-accent:hover { background: var(--st-surface-2); }
 .settings-accent.is-chosen { border-color: var(--st-ink); box-shadow: 0 0 0 1px var(--st-ink); }
@@ -45,7 +45,7 @@
 .settings-emblem-choice { height: auto; min-height: 0; padding: 4px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .settings-emblem-choice:hover { background: var(--st-surface-2); }
 .settings-emblem-choice.is-chosen { box-shadow: 0 0 0 2px var(--st-ink); }
-.settings-password__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--st-space-3); }
+.settings-password__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--st-space-3); }
 .settings-sessions { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .settings-session { display: flex; align-items: center; gap: var(--st-space-3); padding: var(--st-space-2) 0; border-bottom: 1px solid var(--st-line); color: var(--st-ink-2); }
 .settings-session__text { flex: 1; min-width: 0; color: var(--st-ink); }
@@ -62,5 +62,4 @@
 .settings-credits { font-size: var(--st-text-s); overflow-x: auto; }
 .settings-credits table { border-collapse: collapse; }
 .settings-credits th, .settings-credits td { padding: var(--st-space-1) var(--st-space-2); border-bottom: 1px solid var(--st-line); text-align: left; }
-@container (max-width: 640px) { .settings-password__fields { grid-template-columns: 1fr; } }
 .settings-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 8px; border-radius: 9px; background: var(--st-accent); color: var(--st-accent-ink); font: 700 var(--st-text-xs) / 1 var(--st-font-ui); white-space: nowrap; }
