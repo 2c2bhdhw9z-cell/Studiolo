@@ -48,6 +48,7 @@ Tested in a real browser on port 18109 at 1440x900, Lamplight and Day, with real
 - 25/26: New image (Square 1080 × 1080, Transparent), then Resize to 540 × 540 with proportions kept, Flip horizontal, Crop to selection (184 × 143), Add layer and Merge down (one layer again), rename by double-click ("Sky"), and the layer opacity slider (5 key steps make 1 undo step). Export downloaded a 184 × 143 RGBA PNG.
 - 27: brush at 40 % opacity over a stroke that crosses itself. The crossing pixel (239,174,164) equals a single-pass pixel, so there are no dark blobs.
 - 28/29/30: File > Open… with unsaved changes asks "Discard" first. The open dialog starts in Pictures, and a double-click on Second.png opens it as "Easel — Second.png".
+- `tests/e2e/smoke.sh 18109` on a fresh account at 05:48: SMOKE PASS. All 10 apps open from the App Cabinet, Easel included, with no page errors.
 - After a sign-out/sign-in the layout reopened an Easel window on "Market square.png" showing the saved picture.
 
 Proposed feature lines:
