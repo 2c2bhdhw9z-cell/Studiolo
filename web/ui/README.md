@@ -89,7 +89,7 @@ html`<${Dialog} open=${show} title="Rename room" onClose=${() => setShow(false)}
 ```js
 toast('Note saved.');
 toast('Could not reach the server.', { kind: 'error', action: { label: 'Retry', onClick: retry }, timeout: 0 }); // 0 = stays until dismissed
-const t = toast('Uploading…'); t.dismiss();       // kind: info | success | warning | error; hover pauses the timer
+const t = toast('Uploading…'); t.dismiss();       // kind: info | success | warning | error; pointer or focus on the stack pauses all timers
 ```
 
 ## Formatting (`/ui/format.js`, also exported from `/ui/index.js`)

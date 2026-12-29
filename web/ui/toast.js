@@ -8,13 +8,33 @@ let host = null;
 let list = [];
 let nextId = 1;
 
+let paused = false; // pointer or focus is on the stack: every toast waits
+
+function setPaused(value) {
+  if (paused === value) return;
+  paused = value;
+  paint();
+}
+
 function paint() {
   if (!host || !host.isConnected) {
     host = document.createElement('div');
     host.className = 'st-layer st-toast-layer';
     document.body.appendChild(host);
   }
-  render(html`<div class="st-toasts" role="region" aria-label="Notifications">${list.map((t) => html`<${Toast} key=${t.id} t=${t} />`)}</div>`, host);
+  if (!list.length) paused = false;
+  render(
+    html`<div
+      class="st-toasts"
+      role="region"
+      aria-label="Notifications"
+      onMouseEnter=${() => setPaused(true)}
+      onMouseLeave=${() => setPaused(false)}
+      onfocusin=${() => setPaused(true)}
+      onfocusout=${(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
+    >${list.map((t) => html`<${Toast} key=${t.id} t=${t} paused=${paused} />`)}</div>`,
+    host
+  );
 }
 
 export function dismissToast(id) {
@@ -32,15 +52,14 @@ export function toast(message, { kind = 'info', action, timeout } = {}) {
   return { id, dismiss: () => dismissToast(id) };
 }
 
-function Toast({ t }) {
+function Toast({ t, paused: hold }) {
   const timer = useRef(null);
   const left = useRef(t.timeout);
   const since = useRef(0);
-  const hold = useRef({ hover: false, focus: false });
   const run = () => {
     if (!t.timeout || timer.current) return;
     since.current = Date.now();
-    timer.current = setTimeout(() => dismissToast(t.id), Math.max(800, left.current));
+    timer.current = setTimeout(() => dismissToast(t.id), Math.max(1000, left.current));
   };
   const stop = () => {
     if (!timer.current) return;
@@ -48,22 +67,14 @@ function Toast({ t }) {
     timer.current = null;
     left.current -= Date.now() - since.current;
   };
-  const update = (key, value) => {
-    hold.current[key] = value;
-    if (hold.current.hover || hold.current.focus) stop();
-    else run();
-  };
   useEffect(() => {
-    run();
-    return () => clearTimeout(timer.current);
-  }, []);
+    if (hold) stop();
+    else run();
+  }, [hold]);
+  useEffect(() => () => clearTimeout(timer.current), []);
   return html`<div
     class=${cx('st-toast', `st-toast--${t.kind}`)}
     role=${t.kind === 'error' ? 'alert' : 'status'}
-    onMouseEnter=${() => update('hover', true)}
-    onMouseLeave=${() => update('hover', false)}
-    onfocusin=${() => update('focus', true)}
-    onfocusout=${() => update('focus', false)}
   >
     <span class="st-toast__mark" aria-hidden="true"></span>
     <div class="st-toast__msg">${t.message}</div>
