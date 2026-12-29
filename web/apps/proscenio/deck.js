@@ -196,9 +196,12 @@ export function slideCss() {
 // A self-contained page: every slide, images inlined. mode 'show' (arrow keys) or 'print' (one slide per page).
 export function deckPage(title, deck, slidesHtml, mode = 'show') {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const show = `body{margin:0;background:#111;height:100vh;overflow:hidden;display:grid;place-items:center}
-.frame{position:absolute;left:50%;top:50%;width:${W}px;height:${H}px;transform-origin:center;display:none}
-.frame.on{display:block}
+  // Without scripts (for example when the file is viewed from the server) every slide shows, one under the other.
+  const show = `body{margin:0;background:#111}
+.frame{width:${W}px;height:${H}px;margin:24px auto}
+body.js{height:100vh;overflow:hidden}
+body.js .frame{position:absolute;left:50%;top:50%;margin:0;transform-origin:center;display:none}
+body.js .frame.on{display:block}
 .count{position:fixed;right:16px;bottom:10px;color:#bbb;font:14px system-ui,sans-serif}`;
   const print = `@page{size:${W}px ${H}px;margin:0}
 html,body{margin:0;background:#fff}
@@ -206,7 +209,7 @@ html,body{margin:0;background:#fff}
 .frame:last-child{break-after:auto;page-break-after:auto}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
   const script = `<script>
-(function(){var f=[].slice.call(document.querySelectorAll('.frame')),i=0,c=document.querySelector('.count');
+(function(){document.body.classList.add('js');var f=[].slice.call(document.querySelectorAll('.frame')),i=0,c=document.querySelector('.count');
 function fit(){var k=Math.min(innerWidth/${W},innerHeight/${H});f.forEach(function(e){e.style.transform='translate(-50%,-50%) scale('+k+')'})}
 function go(n){i=Math.max(0,Math.min(f.length-1,n));f.forEach(function(e,j){e.classList.toggle('on',j===i)});c.textContent=(i+1)+' / '+f.length}
 addEventListener('keydown',function(e){if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();go(i+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();go(i-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(f.length-1)});

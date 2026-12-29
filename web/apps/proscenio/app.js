@@ -600,13 +600,22 @@ export default function Proscenio({ win, os, args }) {
     if (!S.deck) return;
     document.activeElement?.blur?.();
     setShow({ i: clamp(i, 0, S.deck.slides.length - 1), notes: false, started: Date.now() });
-    const el = document.documentElement;
-    if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
+    // With the presenter view the browser would leave full screen as soon as the second window opens,
+    // so the show stays a page-filling layer there; F makes it full screen on the audience screen.
     if (presenter) openPresenter();
+    else fullScreen(true);
+  }
+  function fullScreen(on) {
+    const el = document.documentElement;
+    if (on && el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) {
+      S.fsShow = false;
+      document.exitFullscreen().catch(() => {});
+    }
   }
   function endShow() {
     setShow(null);
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    fullScreen(false);
   }
   function go(delta) {
     setShow((s) => (s ? { ...s, i: clamp(s.i + delta, 0, S.deck.slides.length) } : s));
@@ -624,6 +633,7 @@ export default function Proscenio({ win, os, args }) {
       else if (key === 'Home') goTo(0);
       else if (key === 'End') goTo(S.deck.slides.length - 1);
       else if (key === 'n' || key === 'N') setShow((s) => s && { ...s, notes: !s.notes });
+      else if ((key === 'f' || key === 'F') && !e.ctrlKey && !e.metaKey) fullScreen(!document.fullscreenElement);
       else if (key === 'Escape') endShow();
       else used = false;
       if (used) {
@@ -631,8 +641,13 @@ export default function Proscenio({ win, os, args }) {
         e.stopPropagation();
       }
     };
+    // Leaving full screen (Escape in the browser) ends the show; an exit we asked for does not.
     const onFs = () => {
-      if (!document.fullscreenElement) setShow(null);
+      if (document.fullscreenElement) S.fsShow = true;
+      else if (S.fsShow) {
+        S.fsShow = false;
+        setShow(null);
+      }
     };
     const onResize = () => bump();
     document.addEventListener('keydown', onKey, true);
@@ -966,7 +981,7 @@ export default function Proscenio({ win, os, args }) {
             ? html`<p class="pr-hint">Click an image on the slide to move, resize or remove it.</p>`
             : null}
         <${TextArea} class="pr-notes" label="Speaker notes" value=${s.notes} onChange=${setNotes} rows=${8} placeholder="What to say on this slide" disabled=${ro} />
-        <p class="pr-hint">Present: arrows, Space or click to go on, N shows the notes, Escape leaves.</p>
+        <p class="pr-hint">Present: arrows, Space or click to go on, N shows the notes, F full screen, Escape leaves.</p>
       </aside>
     </div>
   </div>`;
