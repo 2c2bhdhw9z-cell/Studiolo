@@ -1,6 +1,6 @@
 # Loggia sample pictures: sources and licences
 
-These pictures are copied into every new account's `/Pictures` folder. Each is a JPEG resized to about 1600 px on the long side (the Carpaccio is 1059 px, the largest public-domain copy found) and compressed to under 500 KB by os-backend-4 (Pillow, Lanczos). No other changes were made, except that the Dürer engraving was saved in greyscale.
+These pictures are copied into every new account's `/Pictures` folder. Each is a JPEG resized to 1600 px on the long side and compressed to under 500 KB by os-backend-4 (Pillow, Lanczos). No other changes were made, except that the Dürer engraving was saved in greyscale.
 
 Works photographed faithfully from public-domain two-dimensional art are public domain under Wikimedia Commons' PD-Art policy (no new copyright arises in the United States, Bridgeman v. Corel). The National Gallery of Art and The Met release their open-access images under CC0.
 
@@ -15,10 +15,10 @@ Works photographed faithfully from public-domain two-dimensional art are public 
 ## Vittore Carpaccio - The Vision of St Augustine.jpg
 
 - Work: Vittore Carpaccio, *The Vision of St Augustine*, 1502; Scuola di San Giorgio degli Schiavoni, Venice.
-- Source: https://commons.wikimedia.org/wiki/File:Vittore_carpaccio,_visione_di_sant%27agostino_01.jpg
-- Downloaded from: https://upload.wikimedia.org/wikipedia/commons/5/5b/Vittore_carpaccio%2C_visione_di_sant%27agostino_01.jpg
+- Source: https://commons.wikimedia.org/wiki/File:Vittore_Carpaccio_026.jpg (photograph from The Yorck Project, *10.000 Meisterwerke der Malerei*, 2002)
+- Downloaded from: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Vittore_Carpaccio_026.jpg/1920px-Vittore_Carpaccio_026.jpg
 - Licence: Public domain (PD-Art).
-- File: 1059 × 700 px, 224,610 bytes.
+- File: 1600 × 1072 px, 391,296 bytes.
 
 ## Sandro Botticelli - Primavera.jpg
 
