@@ -219,6 +219,11 @@ test('Do Not Disturb stores the notification but sends silent: true', async () =
   const list = await demo.get('/api/notifications');
   assert.equal(list.data.items[0].id, n.data.id);
   await demo.patch('/api/settings', { dnd: false });
+  const asked = await demo.post('/api/notifications', { title: 'Asked to be quiet', app: null, action: null, silent: true });
+  assert.equal(asked.status, 200);
+  assert.equal(asked.data.silent, undefined, 'silent is a delivery flag, not stored');
+  assert.equal((await live.wait('notification', (d) => d.id === asked.data.id)).data.silent, true);
+  assert.equal((await demo.post('/api/notifications', { title: 'x', silent: 'yes' })).status, 400);
   const loud = await demo.post('/api/notifications', { title: 'Loud again' });
   assert.equal((await live.wait('notification', (d) => d.id === loud.data.id)).data.silent, false);
 });

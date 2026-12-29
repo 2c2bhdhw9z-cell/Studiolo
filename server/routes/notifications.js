@@ -1,13 +1,14 @@
 // Notification centre: one list per user (newest first, the last 200 are kept).
-//   services.notify(userId, { title, body, app, action, level }) -> stored item (null for an unknown user)
-//     level: info | success | warning | error; action: { app, args } that the shell can open.
+//   services.notify(userId, { title, body, app, action, level, silent }) -> stored item (null for an unknown user)
+//     level: info | success | warning | error; action: { app, args } that the shell can open;
+//     silent: true stores it without asking the shell to pop it up (Do Not Disturb does the same).
 //   GET    /api/notifications              -> { items, unread }
 //   POST   /api/notifications              -> item          (a client notifies its own user)
 //   POST   /api/notifications/:id/read     -> { ok, unread }
 //   POST   /api/notifications/read-all     -> { ok, unread }
 //   DELETE /api/notifications/:id          -> { ok, unread }
 //   DELETE /api/notifications              -> { ok, unread } (clear all)
-// Events: `notification` = the stored item plus `silent` (true while the user's Do Not Disturb is on),
+// Events: `notification` = the stored item plus `silent` (true when asked for, or while the user's Do Not Disturb is on),
 //         `notifications.changed` { unread } after every change, so every tab's bell badge updates.
 import crypto from 'node:crypto';
 
@@ -72,14 +73,15 @@ export default function notificationRoutes(router, s) {
         action = { app: a.app, args };
       }
     }
-    return { title, body, app, level, action };
+    if (input.silent !== undefined && input.silent !== null && typeof input.silent !== 'boolean') bad('silent is true or false.');
+    return { title, body, app, level, action, silent: input.silent === true };
   }
 
   function changed(userId, doc) {
     s.events.publish(userId, 'notifications.changed', { unread: unreadOf(doc) });
   }
 
-  function store(userId, fields) {
+  function store(userId, { silent: quiet, ...fields }) {
     const doc = docFor(userId);
     const item = {
       id: `n_${crypto.randomBytes(8).toString('hex')}`,
@@ -90,7 +92,7 @@ export default function notificationRoutes(router, s) {
     doc.data.items.unshift(item);
     if (doc.data.items.length > KEEP) doc.data.items.length = KEEP;
     doc.save();
-    const silent = !!(s.getSettings && s.getSettings(userId).dnd);
+    const silent = quiet || !!(s.getSettings && s.getSettings(userId).dnd);
     s.events.publish(userId, 'notification', { ...item, silent });
     changed(userId, doc);
     return item;
