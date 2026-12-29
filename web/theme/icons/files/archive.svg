@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>Archive</title>
+<g stroke="#2b1c11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="19" width="32" height="22" rx="1.5" fill="#c99d62"/>
+<rect x="6" y="10" width="36" height="10" rx="2" fill="#f4e7cb"/>
+<path d="M14 10.5v30M34 10.5v30" stroke-width="2.5"/>
+<rect x="20.5" y="16" width="7" height="8.5" rx="1.25" fill="#e0b25a" stroke-width="1.75"/>
+</g>
+</svg>

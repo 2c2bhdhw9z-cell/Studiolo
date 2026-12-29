@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<title>Code</title>
+<g stroke="#2b1c11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4h17l9 9v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fdf8ec" stroke="none"/>
+<path d="M10 34h28v8a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#1f665c" stroke="none"/><path d="M10 34h28" stroke-width="1.5"/>
+<path d="M12 4h17l9 9v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none"/>
+<path d="M29 4v7a2 2 0 0 0 2 2h7z" fill="#f4e7cb"/>
+<path d="M19.5 17l-5 5 5 5M28.5 17l5 5-5 5M26 14.5l-4 15" stroke-width="2.25"/>
+</g>
+</svg>
