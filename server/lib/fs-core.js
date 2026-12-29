@@ -68,6 +68,68 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Studiolo's own documents are JSON. Search reads only the words a person sees in them, so a
+// match inside the file's plumbing ("stroke", "x") is not a hit and snippets read as prose.
+const ENTITIES = new Map([['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"], ['nbsp', ' ']]);
+const BLOCK_TAG = /<\/?(?:address|article|aside|blockquote|br|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|ol|p|pre|section|table|td|th|tr|ul)\b[^>]*>/gi;
+
+function htmlText(html) {
+  if (typeof html !== 'string') return '';
+  return html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(BLOCK_TAG, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (all, e) => {
+      if (e[0] !== '#') return ENTITIES.get(e.toLowerCase()) ?? all;
+      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return n > 0 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff) ? String.fromCodePoint(n) : all;
+    });
+}
+
+const asList = (x) => (Array.isArray(x) ? x : []);
+const asRecord = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+// "B12" -> [12, "B"]; cells read row by row, left to right.
+const cellOrder = (k) => {
+  const m = /^([A-Z]+)(\d+)$/.exec(k);
+  return m ? [Number(m[2]), m[1].length, m[1]] : [Infinity, 0, k];
+};
+const byCell = (a, b) => {
+  const x = cellOrder(a);
+  const y = cellOrder(b);
+  return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0);
+};
+
+const READABLE = new Map([
+  ['.folio', (d) => [htmlText(d.html)]],
+  ['.abacus', (d) => asList(d.sheets).flatMap((s) => {
+    const cells = asRecord(asRecord(s).cells);
+    return Object.keys(cells).sort(byCell).map((k) => (cells[k] && typeof cells[k] === 'object' ? cells[k].v : cells[k]));
+  })],
+  ['.tavola', (d) => [...asList(d.items).map((it) => asRecord(it).text), ...asList(d.connectors).map((c) => asRecord(c).label)]],
+  ['.deck', (d) => asList(d.slides).flatMap((s) => [
+    ...Object.values(asRecord(asRecord(s).blocks)).map((b) => htmlText(typeof b === 'string' ? b : asRecord(b).html)),
+    asRecord(s).notes,
+  ])],
+  ['.mono', (d) => [d.name]],
+]);
+
+/** The text a search looks in: the file itself, or for a Studiolo document only its readable words. */
+function searchText(name, raw) {
+  const pick = READABLE.get(path.extname(name).toLowerCase());
+  if (!pick) return raw;
+  let doc;
+  try {
+    doc = JSON.parse(raw);
+  } catch {
+    return raw; // not JSON after all: search it as plain text, as before
+  }
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return raw;
+  return pick(doc)
+    .filter((v) => (typeof v === 'string' && v) || (typeof v === 'number' && Number.isFinite(v)))
+    .join('\n');
+}
+
 function snippetAround(text, index, length) {
   const start = Math.max(0, index - 40);
   const end = Math.min(text.length, index + length + 80);
@@ -689,7 +751,7 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
       } else if (st.isFile() && st.size <= SEARCH_TEXT_LIMIT && isSearchable(name)) {
         let text;
         try {
-          text = fs.readFileSync(abs, 'utf8');
+          text = searchText(name, fs.readFileSync(abs, 'utf8'));
         } catch {
           return;
         }

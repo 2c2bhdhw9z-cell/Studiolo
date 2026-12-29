@@ -57,7 +57,7 @@ const TYPES = {
   '.zip': 'application/zip',
 };
 
-const SEARCHABLE = new Set(['.txt', '.md', '.folio', '.abacus', '.csv', '.json', '.html', '.css', '.js', '.tavola', '.deck']);
+const SEARCHABLE = new Set(['.txt', '.md', '.folio', '.abacus', '.csv', '.json', '.html', '.css', '.js', '.tavola', '.deck', '.mono']);
 // Types a browser could run scripts in when opened directly; they get a sandbox policy.
 const ACTIVE = new Set(['text/html', 'image/svg+xml', 'application/xml']);
 
