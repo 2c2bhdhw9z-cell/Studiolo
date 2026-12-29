@@ -241,7 +241,8 @@ function History({ os, paused, hour24 }) {
 function Windows({ os, win }) {
   const [wins, setWins] = useState(() => os.windows.list());
   useEffect(() => os.windows.on(setWins), []);
-  const sorted = [...wins].sort((a, b) => a.roomName.localeCompare(b.roomName) || a.appName.localeCompare(b.appName) || a.title.localeCompare(b.title));
+  const str = (v) => String(v ?? '');
+  const sorted = [...wins].sort((a, b) => str(a.roomName).localeCompare(str(b.roomName)) || str(a.appName).localeCompare(str(b.appName)) || str(a.title).localeCompare(str(b.title)));
   const rooms = new Set(wins.map((w) => w.room)).size;
 
   async function close(w) {
