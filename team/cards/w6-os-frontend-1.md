@@ -38,6 +38,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 
 ### Verified in a real browser (1440×900, port 18106, real clicks and keys)
 `tests/e2e/loggia.sh <port> [shots-dir]` makes the test pictures itself and runs **43 checks, all passing** on a fresh server (last run 06:20 UTC). The checks cover: library, folder groups, hover caption, filter and Escape, date groups, sort by name, selecting two and adding them to a new album (on the server), the album view, the viewer with arrows, wheel, 0, +, drag-pan, double-click in and out, and the info dimensions, the slideshow with Space pause, the 3 s speed saved and Escape, the editor with R and Shift+R, the 1:1 ratio plus a corner-handle drag giving a square, brightness and Sepia, Save a copy (the copy is square and sepia-toned, the original's mtime and size are unchanged, and the viewer shows the copy), F favouriting on the server, Show in Cabinet (Pictures opens with the copy selected), Open in Easel, Escape to the grid, Favourites showing 1, trash from the context menu plus Undo, an album following a rename, the Day theme, `agent-browser errors` empty, and a second account seeing only its own pictures and no albums. Screenshots are in `/projects/sandbox/ops/shots/os-frontend-1/loggia-01…13-*.png`, and I looked at the library, viewer+info, slideshow, crop, edit, Day theme and trash toast. `tests/e2e/smoke.sh` passes (Loggia opens).
+- `tests/e2e/loggia-more.sh <port> [shots-dir]` runs **12 more checks, all passing** (06:24 UTC): Upload through the toolbar's file input (the file arrives intact, 64x48), Replace original… asking first and then overwriting with the rotated picture (1200x800 becomes 800x1200), an album made in another tab appearing live, album Rename… and Delete album from the sidebar's right-click menu (the pictures stay), the viewer coming back on the same picture after a reload, and a double-click on Lute.svg in Cabinet opening it in Loggia. Screenshots are `loggia-20-replace-confirm.png` and `loggia-21-from-cabinet.png`.
 - One part is not a real input: agent-browser's `mouse wheel` always lands at (0,0), on the cornice, so the test dispatches the WheelEvent at the stage centre. Every other step is a real click or key.
 
 ### Proposed feature lines
@@ -46,17 +47,17 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - Group and sort: in Loggia click "Dates" to group by month and pick "By name" in the "Newest first" menu; the choice is still there after a reload.
 - Filter: in Loggia type "lute" in "Filter pictures" and only Lute.svg stays; press Escape to clear it.
 - Albums: hover a thumbnail and click its round check, click a second thumbnail, choose Add to album, then New album…, type "Trip" and press Enter; "Trip" appears under Albums with 2 pictures and is still there after a reload.
-- Album rename and delete: right-click "Trip" under Albums and choose Rename… (type a new name, Enter) or Delete album; the pictures stay in your files.
+- Album rename and delete: right-click "Trip" under Albums and choose Rename… (type a new name, Enter) or Delete album and confirm; the pictures stay in the Library.
 - Albums follow renames: with Loggia open, rename a picture that is in an album in Cabinet, then open the album; the picture is still there under its new name.
-- Viewer: click a thumbnail to open it across the window (title "Loggia — <name>"), step with the Left and Right arrows or the side buttons, and press Escape to go back to the grid.
+- Viewer: click a thumbnail to open it across the window (title "Loggia — <name>"), step with the Left and Right arrows or the side buttons, reload the page to find the same picture open, and press Escape to go back to the grid.
 - Zoom and pan: in the viewer scroll the wheel or press + and -, double-click to zoom in at that point, drag to pan, and press 0 to fit the picture again.
 - Picture info: in the viewer press I (or the Info button) to see the name, folder, dimensions in pixels, file size and modified date.
 - Slideshow: click Slideshow in the Loggia toolbar; pictures change every 5 s with a fade, Space or the pause button pauses, "3 s" makes it faster, and Escape ends it.
 - Crop and adjust a copy: in the viewer press E, choose Ratio "Square 1:1", drag a corner handle, move Brightness, click "Sepia" and then "Save a copy"; a square sepia "<name> (edited).jpg" appears next to the original, which is unchanged.
-- Rotate in the editor: press R (or Rotate right) and the size under the name swaps, for example 1600 × 1000 to 1000 × 1600; Shift+R turns it back and Reset undoes everything.
-- Favourites: in the viewer press F (or the star) and the picture appears under Favourites in the Loggia sidebar.
-- Trash with Undo: right-click a thumbnail, choose Move to Trash, then click Undo in the toast; the picture comes back.
+- Rotate and replace: in the editor press R (the size under the name swaps, e.g. 1200 × 800 to 800 × 1200), click "Replace original…" and confirm with Replace; the picture file itself is now turned.
+- Favourites and trash: in the viewer press F (or the star) and the picture appears under Favourites; right-click a thumbnail, choose Move to Trash, and Undo in the toast brings it back.
 - Show in Cabinet and Easel: in the viewer open More and choose Show in Cabinet (Cabinet opens the folder with the picture selected) or Open in Easel (Easel opens the same picture).
+- Pictures open in Loggia: in Cabinet open Pictures and double-click Lute.svg; it opens in Loggia's viewer.
 
 ### Decisions
 - Favourites are the files' own stars (`/api/fs/meta`), so a star set in Loggia also shows in Cabinet and the other way round. I did not make a separate list.
@@ -68,7 +69,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 ### Gaps
 - Albums follow a move only while some Loggia window is open in some tab. Moves made while Loggia is closed leave the old path, and that picture is hidden quietly. This is the card's P2 behaviour. A server-side hook would close the gap (see Requests).
 - Thumbnails are the full pictures (`/api/fs/thumb` does not resize yet), so a library of large JPGs downloads full files as you scroll. Lazy loading keeps it to what is on screen.
-- I did not test these in the browser: Replace original… (it has a confirm and `ifMtime`), Upload, Download, Ink and Fresco looks, warmth, contrast and saturation, and flipping. The code is there, but they are not in the feature lines.
+- I did not test these in the browser: Download, the Ink and Fresco looks, the warmth, contrast and saturation sliders, flipping, and the `ifMtime` conflict message on Replace. The code is there, but they are not in the feature lines. Upload is tested but not in the lines, to stay within 15.
 
 ### Requests
 - **Architect: `tests/e2e/easel.sh` now fails at its last step** ("the reopened picture differs") on purpose. It reopens `Easel test.png` with a double-click in Cabinet, which now opens Loggia because Loggia is the default for pictures, as the card asks. The test should reopen with Cabinet's "Open with → Easel" (or `os.openFile(path, { app: 'easel' })`). I did not edit another seat's test.

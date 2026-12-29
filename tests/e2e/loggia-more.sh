@@ -54,6 +54,21 @@ r=$($AB snapshot -i 2>/dev/null | grep -E 'button "Replace"' | tail -1 | grep -o
 [ "$(SIZE '/Pictures/Replace me.jpg')" = "800x1200" ] && ok "Replace overwrote the original with the rotated picture (800x1200)" || bad "after Replace: $(SIZE '/Pictures/Replace me.jpg')"
 [ "$(js "(document.querySelector('.lg-v-name')||{}).textContent")" = "Replace me.jpg" ] && ok "viewer shows the replaced picture" || bad "viewer: $(js "(document.querySelector('.lg-v-name')||{}).textContent")"
 
+# Album rename and delete from the sidebar's right-click menu.
+$AB press Escape >/dev/null; sleep 0.5
+js "fetch('/api/data/loggia/albums',{method:'POST',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({name:'Sketches',paths:['/Pictures/Lute.svg']})}).then(r=>r.status)" >/dev/null; sleep 1.5
+set -- $(js "(()=>{const b=[...document.querySelectorAll('.lg-side .st-sidebar__item')].find(x=>/Sketches/.test(x.textContent));if(!b)return '0 0';const r=b.getBoundingClientRect();return Math.round(r.x+20)+' '+Math.round(r.y+r.height/2)})()")
+[ "$1" != "0" ] && ok "an album made in another tab appears (data.changed)" || bad "album Sketches not in the sidebar"
+js "(()=>{const b=[...document.querySelectorAll('.lg-side .st-sidebar__item')].find(x=>/Sketches/.test(x.textContent));b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:$1,clientY:$2}));return 'ok'})()" >/dev/null; sleep 0.4
+clickref 'menuitem "Rename'; sleep 0.5; $AB press Control+a >/dev/null; $AB keyboard type "Drawings" >/dev/null; $AB press Enter >/dev/null; sleep 1
+[ "$(js "fetch('/api/data/loggia/albums').then(r=>r.json()).then(d=>d.items.map(a=>a.name).join(','))")" = "Drawings" ] && ok "Rename… renames the album on the server" || bad "albums after rename: $(js "fetch('/api/data/loggia/albums').then(r=>r.json()).then(d=>d.items.map(a=>a.name).join(','))")"
+js "(()=>{const b=[...document.querySelectorAll('.lg-side .st-sidebar__item')].find(x=>/Drawings/.test(x.textContent));b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:$1,clientY:$2}));return 'ok'})()" >/dev/null; sleep 0.4
+clickref 'menuitem "Delete album'; sleep 0.5
+r=$($AB snapshot -i 2>/dev/null | grep -E 'button "Delete album"' | tail -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2); [ -n "$r" ] && $AB click "@$r" >/dev/null; sleep 1
+[ "$(js "fetch('/api/data/loggia/albums').then(r=>r.json()).then(d=>d.items.length+':'+(document.querySelectorAll('.lg-side .st-sidebar__item').length))")" = "0:2" ] && ok "Delete album asks, then removes it (pictures stay)" || bad "after delete: $(js "fetch('/api/data/loggia/albums').then(r=>r.json()).then(d=>d.items.length)")"
+[ "$(js "!!document.querySelector(\".lg-tile[data-path='/Pictures/Lute.svg']\")")" = "true" ] && ok "Lute.svg is still in the Library" || bad "Lute.svg gone"
+$AB click ".lg-tile[data-path='/Pictures/Replace me.jpg']" >/dev/null; sleep 1
+
 # The viewer comes back after a reload.
 $AB open "$BASE/" >/dev/null; sleep 6
 case "$(js "$TITLES")" in *"Loggia — Replace me.jpg"*) ok "after a reload the viewer is back on Replace me.jpg" ;; *) bad "after reload: $(js "$TITLES")" ;; esac
