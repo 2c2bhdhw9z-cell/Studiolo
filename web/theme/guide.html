@@ -59,6 +59,9 @@
     .controls .line { display: flex; gap: var(--st-space-2); flex-wrap: wrap; align-items: center; }
     .states { display: flex; gap: var(--st-space-4); flex-wrap: wrap; font-weight: 500; }
     .mono-sample { font-family: var(--st-font-mono); }
+    .marks { display: grid; gap: var(--st-space-3); }
+    .mark-row { display: flex; align-items: end; gap: var(--st-space-5); padding: var(--st-space-4) var(--st-space-5); border-radius: var(--st-radius-m); background: var(--st-surface); color: var(--st-ink-2); box-shadow: inset 0 0 0 1px var(--st-line); }
+    .mark-row span { margin-left: auto; font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); }
     @media (max-width: 800px) { .demo { grid-template-columns: 1fr; } .scale .row { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -92,6 +95,15 @@
       </div>
       <hr>
       <p class="st-muted" style="margin:0">Faces: EB Garamond (display), Alegreya Sans (interface), IBM Plex Mono (code). All SIL Open Font License 1.1.</p>
+    </section>
+
+    <section class="sheet" id="mark">
+      <h2>The mark</h2>
+      <p class="lede">An eight-point certosina star, each ray split into light maple and dark pear, with a lapis boss, on a walnut tile with an inlaid line. Drawn to read at 16 px and at 128 px.</p>
+      <div class="marks">
+        <div class="mark-row" data-theme="day"><img src="/theme/icons/studiolo.svg" width="16" height="16" alt="Studiolo mark at 16 px"><img src="/theme/icons/studiolo.svg" width="24" height="24" alt=""><img src="/theme/icons/studiolo.svg" width="32" height="32" alt=""><img src="/theme/icons/studiolo.svg" width="64" height="64" alt=""><img src="/theme/icons/studiolo.svg" width="128" height="128" alt="Studiolo mark at 128 px"><span>Day</span></div>
+        <div class="mark-row" data-theme="lamplight"><img src="/theme/icons/studiolo.svg" width="16" height="16" alt=""><img src="/theme/icons/studiolo.svg" width="24" height="24" alt=""><img src="/theme/icons/studiolo.svg" width="32" height="32" alt=""><img src="/theme/icons/studiolo.svg" width="64" height="64" alt=""><img src="/theme/icons/studiolo.svg" width="128" height="128" alt=""><span>Lamplight</span></div>
+      </div>
     </section>
 
     <section class="sheet" id="tokens">
