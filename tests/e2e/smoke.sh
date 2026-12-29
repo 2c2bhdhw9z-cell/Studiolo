@@ -37,6 +37,8 @@ while IFS=$'\t' read -r id name; do
   # close every open window first
   for i in $(seq 1 10); do r=$(refof 'button "Close"'); [ -z "$r" ] && break; $AB click "@$r" >/dev/null; sleep 0.3; done
   r=$(refof 'button "App Cabinet'); [ -n "$r" ] && $AB click "@$r" >/dev/null; sleep 1
+  # Narrow the cabinet to this app so its tile is on screen however many apps there are.
+  $AB keyboard type "$name" >/dev/null 2>&1; sleep 0.5
   # App Cabinet tiles are named "<name> <subtitle>"; the shelf button is just "<name>".
   t=$($AB snapshot -i 2>/dev/null | grep -E "button \"$name [^\"]*\"" | tail -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2)
   if [ -z "$t" ]; then bad "$id: no tile named \"$name\" in the App Cabinet"; $AB press Escape >/dev/null; continue; fi

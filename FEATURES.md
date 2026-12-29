@@ -118,3 +118,58 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Direct message: click "New message", type "ana" and press Enter, send a message, and only Ana sees it; when she opens it, "Seen" appears under it on your side.
 - Drafts per room: type a message in Workshop without sending it, switch to General and back, and the text is still in the composer.
 - Search: type a word from an older message in "Search messages", click the result, and Salon opens that room scrolled to the message, highlighted.
+
+## Desktop
+- Windows: click the Studiolo mark at the top left and choose About Studiolo to open Welcome, then drag the window by its title bar and resize it from any edge or corner.
+- Maximize and restore: Double-click a window's title bar to fill the desk, and double-click it again to get the old size back.
+- Minimize: Click the first button at the right of a window's title bar; the window goes away, and clicking its icon on the shelf brings it back.
+- Snap: Drag a window by its title bar to the left or right edge of the screen to fill that half, or to the top edge to maximize it; an outline shows where it will land.
+- Rooms: Click Workshop or Library in the top bar (or press Ctrl+Alt+2 or Ctrl+Alt+3) and only that room's windows are shown; Ctrl+Alt+1 goes back to Study.
+- Your own rooms: Click + next to the room tabs, type a name and press Enter; double-click a tab to rename it, or right-click it and choose Remove room, which moves its windows to the first room.
+- Move to room: Right-click a window's title bar and choose another room under Move to room; the window leaves this room and is waiting in the other one.
+- Saved layout: Make a room, move a window there, then reload the page or sign in from another browser, and the same rooms and windows are back where you left them.
+- Studiolo menu: Click the Studiolo mark at the top left to get About Studiolo (opens Welcome), Keyboard shortcuts, Lock screen and Sign out.
+- Clock: The time at the top right is your local time; click it to see the full date with seconds and your time zone.
+- Lock screen: Press Ctrl+Alt+L; the desktop is replaced by a lock card with a large clock, it is still locked after a reload, a wrong password shows a message, and the password demo brings back the same desktop.
+- Sign out: Choose Sign out in the Studiolo menu and the sign-in page appears at once.
+- App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
+- Command bar: Press Ctrl+K, type part of an app's name or a command such as "lock" or "library", move with the arrow keys and press Enter.
+- Theme from the command bar: press Ctrl+K and type "theme:" to list Theme: Day, Theme: Lamplight and Theme: Auto; type "theme: day" and press Enter, and the whole desktop switches to the light Day palette at once.
+- Notification tray: Click the bell at the top right to open the notification tray, with Mark all read and Clear.
+- Keyboard shortcuts: Press Ctrl+/ to see every desktop shortcut; Escape closes the card.
+- Window buttons: every window's title bar shows clear minimize, maximize and close glyphs at the right; hover the close button and it turns red.
+- Find files: press Ctrl+K and type "budget"; "Household budget.abacus" is listed under Files; press Enter and it opens in Abacus.
+- Find notes: press Ctrl+K and type "torta"; "Torta della nonna" is listed under Notes; press Enter and it opens in Commonplace.
+- Find tasks: press Ctrl+K and type "dentist"; "Book the dentist" is listed under Tasks; press Enter and Docket opens on that task.
+- Recent picks: open something from Ctrl+K, reload the page and press Ctrl+K; it is listed first under Recent.
+- Add a task from the bar: with no Docket window open, press Ctrl+K and type "Call Anna tomorrow 10am"; the first row reads "Add task: Call Anna" with "due tomorrow at 10:00"; press Enter, open Docket and choose Upcoming, and "Call Anna" is there for tomorrow at 10:00.
+- Add a task to a list from the bar: with no Docket window open, press Ctrl+K, type "Buy stamps friday @Errands" and press Enter; open Docket and the Errands list shows "Buy stamps", due Friday.
+- One window per file: press Ctrl+K, type "torta" and open "Torta della nonna"; do it again; the open window comes forward and no second window opens.
+- New note from the bar: press Ctrl+K, type "Vasari on intarsia" and click "New note: Vasari on intarsia"; Commonplace opens the new note /Notes/Vasari on intarsia.md.
+- Unpin from the shelf: with no Abacus window open, right-click Abacus on the shelf and choose "Unpin from shelf"; it leaves the shelf and is still gone after a reload.
+- Pin to the shelf: open an app that is not pinned (it shows after the divider on the shelf), right-click it and choose "Pin to shelf"; it stays on the shelf after you close it.
+- Move a pinned app: right-click a pinned app on the shelf and choose "Move left"; it swaps places with the app on its left, and the order stays after a reload.
+- Title bar menu: right-click a window's title bar; a menu with Minimize, Maximize, Move to room and Close appears next to the pointer.
+- Reorder the shelf: drag Docket on the shelf to the left of Cabinet and let go; the new order is still there after a reload.
+- Running mark in any room: open Docket, switch to the Workshop room; Docket's shelf icon still has a small lozenge under it; click it and you are back in Study with Docket in front.
+- Desk on the wall: in Cabinet open Desk and make a folder "Drafts"; it appears as an icon at the top left of the wall in every room; double-click it and Cabinet opens on it.
+- Desk from the keyboard: with the "Drafts" folder from the line above on the wall, click Drafts, press the Down arrow to move to Ideas.txt, press the Up arrow to go back to Drafts and press Enter; Cabinet opens on Drafts.
+- Welcome on first sign-in: create a new account; Welcome opens by itself with a guide and a button for each app; close it, sign out and in again, and it does not open by itself.
+- Keyboard snapping: click a window and press Ctrl+Alt+Left; it fills the left half; Ctrl+Alt+Up maximizes it; Ctrl+Alt+Down restores it.
+- Window switcher: with three windows open in a room, press Alt+`; the window at the back comes to the front; press Alt+Shift+` and the previous order is back.
+
+## Settings
+- Theme: open Settings (Ctrl+K, type Settings, Enter), click Lamplight, then Day: every window and the cornice change at once.
+- Accent: in Settings > Appearance click Vermilion: buttons and selections turn vermilion in this tab and in a second browser signed in as the same person.
+- Wall: in Settings > Appearance click the Spina tile: it is marked chosen and is still chosen after a reload.
+- Text size: in Settings > Appearance click Large: text in the cornice and in windows grows; click Normal to go back.
+- Reduce motion: in Settings > Appearance switch Reduce motion on, then open the App Cabinet: it appears at once, without its short fade-in.
+- Display name and emblem: in Settings > Account change Display name and press Enter, then click the quill emblem: both are still there after a reload.
+- Change password: in Settings > Account type a wrong current password and press Change password to see "Your current password is not right."; with the right one and a new one typed twice, a second signed-in browser is sent to the sign-in page.
+- Signed-in sessions: sign in from a second browser, open Settings > Account and press Sign out next to the other Chrome: it leaves the list and that browser is signed out.
+- 24-hour clock: in Settings > Date and time switch 24-hour clock off: the cornice clock shows "3:49 AM" style times.
+- First day of the week: in Settings > Date and time click Sunday: the preview reads "Sun Mon Tue …".
+- Do not disturb: in Settings > Notifications switch Do not disturb on and press Send a test notification: no message pops up, but it is in the notifications tray.
+- Storage: open Settings > Storage to see space used of the quota, free space and the Trash size; Open Cabinet opens Cabinet.
+- About: open Settings > About to see the version, a ticking uptime and the credits.
+- Sections by keyboard: in Settings press Tab into the section list and use the arrow keys to move between sections.
