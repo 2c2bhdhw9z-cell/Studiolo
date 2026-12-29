@@ -493,7 +493,7 @@
 .st-filedlg__err { flex-basis: 100%; order: 10; margin: 0; color: var(--st-danger); font-size: var(--st-text-s); }
 
 /* Popover */
-.st-popover { position: fixed; left: 0; top: 0; z-index: 10030; min-width: 160px; max-width: 360px; overflow: auto; padding: var(--st-space-3); border-radius: var(--st-radius-m); background: var(--st-surface); color: var(--st-ink); box-shadow: var(--st-inlay-ring), var(--st-shadow-2); font: var(--st-text-m) / 1.45 var(--st-font-ui); outline: none; animation: st-fade 0.12s ease-out; }
+.st-popover { position: fixed; left: 0; top: 0; z-index: 10030; min-width: 160px; max-width: min(360px, calc(100vw - 16px)); overflow: auto; padding: var(--st-space-3); border-radius: var(--st-radius-m); background: var(--st-surface); color: var(--st-ink); box-shadow: var(--st-inlay-ring), var(--st-shadow-2); font: var(--st-text-m) / 1.45 var(--st-font-ui); outline: none; animation: st-fade 0.12s ease-out; }
 .st-dialog-layer .st-popover { z-index: 10035; }
 @media (prefers-reduced-motion: reduce) { .st-popover { animation: none; } }
 :root[data-reduce-motion="true"] .st-popover { animation: none; }

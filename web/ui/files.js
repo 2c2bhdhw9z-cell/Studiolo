@@ -331,6 +331,7 @@ function FileDialog({ mode, title, startIn, accept, multiple, suggestedName, don
               ? html`<p class="st-filedlg__empty">${entries.length ? `No ${exts.join(', ')} files in this folder.` : 'This folder is empty.'}</p>`
               : shown.map(
                   (e, i) => html`<div
+                    key=${e.path}
                     id=${`st-filedlg-row-${i}`}
                     data-row=${i}
                     role="option"

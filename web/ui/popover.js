@@ -20,7 +20,6 @@ export function placePopover(panel, anchor, placement = 'bottom-start') {
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
   panel.style.maxHeight = '';
-  panel.style.maxWidth = `${vw - 2 * MARGIN}px`;
   const [side, align = 'start'] = placement.split('-');
   const w = panel.offsetWidth;
   let h = panel.offsetHeight;
