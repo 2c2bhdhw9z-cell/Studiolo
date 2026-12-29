@@ -749,7 +749,7 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
   const editing = useRef({ title: false, notes: false });
   const dateInput = useRef(null);
   // A native date field reads '' while one of its parts is incomplete (validity.badInput), and a year
-  // being typed key by key passes through 0002, 0020, 0202. Save only complete dates, so typing a
+  // being typed key by key passes through 0002, 0020, 0202 (and past 9999 to six digits). Save only complete dates, so typing a
   // new date keeps the time; emptying the whole field on purpose still clears the date and time.
   function changeDue(v) {
     if (!v) {
@@ -757,9 +757,16 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
       onPatch({ due: null, time: null });
       return;
     }
-    const year = Number(v.slice(0, 4));
-    if (!(year >= 1900 && year <= 2999)) return;
+    const m = /^(\d{4})-\d{2}-\d{2}$/.exec(v);
+    if (!m || +m[1] < 1900 || +m[1] > 2999) return;
     onPatch({ due: v });
+  }
+  // Emptying the last part reads '' -> '' and fires no input event, so a cleared field is applied on
+  // leaving it; a half-typed date goes back to the saved one.
+  function leaveDue(e) {
+    const el = e.currentTarget;
+    if (el.validity.badInput) el.value = dueKey(task) || '';
+    else if (!el.value && dueKey(task)) onPatch({ due: null, time: null });
   }
   const timers = useRef({});
   const latest = useRef({});
@@ -816,7 +823,7 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
         onInput=${(e) => { setNotes(e.currentTarget.value); schedule('notes'); }}></textarea>
 
       <div class="dk-detail__row">
-        <${DateField} label="Due date" value=${key || ''} inputRef=${dateInput} onChange=${changeDue} />
+        <${DateField} label="Due date" value=${key || ''} inputRef=${dateInput} onChange=${changeDue} onBlur=${leaveDue} />
         <${TimeField} label="Time" value=${task.time || ''} onChange=${(v) => onPatch(v && !key ? { time: v, due: toDateKey(new Date()) } : { time: v || null })} />
       </div>
       ${(key || task.time) && html`<div class="dk-detail__quick">
