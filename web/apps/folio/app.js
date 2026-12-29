@@ -1562,8 +1562,8 @@ export default function Folio({ win, os, args }) {
       footer=${html`<${Button} onClick=${() => (setTableDlg(null), refocus())}>Cancel<//><${Button} variant="primary" onClick=${() => insertTable(tableDlg.rows, tableDlg.cols)}>Insert<//>`}>
       ${tableDlg &&
       html`<form class="fo-form fo-form-row" onSubmit=${(e) => (e.preventDefault(), insertTable(tableDlg.rows, tableDlg.cols))}>
-        <${TextField} label="Rows" type="number" name="rows" min="1" max="40" value=${String(tableDlg.rows)} onChange=${(v) => setTableDlg({ ...tableDlg, rows: v })} data-autofocus="" />
-        <${TextField} label="Columns" type="number" name="cols" min="1" max="12" value=${String(tableDlg.cols)} onChange=${(v) => setTableDlg({ ...tableDlg, cols: v })} />
+        <${TextField} label="Rows" type="number" name="rows" min="1" max="40" value=${String(tableDlg.rows)} onChange=${(v) => setTableDlg({ ...tableDlg, rows: v })} onFocus=${(e) => e.target.select()} data-autofocus="" />
+        <${TextField} label="Columns" type="number" name="cols" min="1" max="12" value=${String(tableDlg.cols)} onChange=${(v) => setTableDlg({ ...tableDlg, cols: v })} onFocus=${(e) => e.target.select()} />
         <button type="submit" hidden></button>
       </form>`}
     <//>
