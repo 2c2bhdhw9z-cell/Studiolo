@@ -71,6 +71,8 @@ Fill in the Report section and commit: what you built, 10 to 14 proposed feature
     - Typed 1 min 30 s ran and paused.
     - M+ set the "M" mark, and MR gave 120 after a reload.
     - After the reload, the stopwatch (still running, 1 lap) and the paused timer were both kept.
+  - **Notification click (06:31):** a Horologe alarm reminder fired with Horologe closed, and clicking its "Bell check" notification opened Horologe on the Alarms tab (`h-from-notification.png`).
+  - **Tape reuse with units:** clicking the tape line "10 braccio a panno to m = 5.83626 m" put 5.83626 into Standard.
 - Screenshots in `/projects/sandbox/ops/shots/os-frontend-5/`:
   - Day: `h-clock-day.png`, `h-world-day.png`, `h-alarm-ringing-day.png`, `h-alarms-after-snooze-day.png`, `h-timer-error-day.png`, `h-timer-done-day.png`, `h-stopwatch-day.png`, `r-scientific-final-day.png`, `r-programmer-day.png`, `r-converter-day.png`, `r-tape-after-reload-day.png`
   - Lamplight: `h-alarms-set.png`, `h-timer-running.png`, `h-stopwatch.png`, `r-standard-lamplight.png`
@@ -104,7 +106,7 @@ Fill in the Report section and commit: what you built, 10 to 14 proposed feature
 - World clocks: on the World tab type "syd" in the search field and press Enter, then add "London" and "São Paulo" the same way, and each row shows the city's local time, Today or Tomorrow, and how many hours it is ahead or behind.
 - City search: type "japan" or "sao" in the World search to find Tokyo or São Paulo, move with Up and Down and add with Enter; a city already in the list is marked "Added".
 - Reorder and remove world clocks: click the up arrow next to Tokyo and the trash next to Kolkata, reload the page, and the new order is kept and Kolkata is gone.
-- Alarm while Horologe is closed: on the Alarms tab click New alarm, type a time two minutes ahead and the label "Tea", press Enter, close Horologe, and two minutes later a "Tea" notification appears.
+- Alarm while Horologe is closed: on the Alarms tab click New alarm, type a time two minutes ahead and the label "Tea", press Enter, close Horologe, and two minutes later a "Tea" notification appears; clicking it opens Horologe on the Alarms tab.
 - Repeating alarms: click New alarm, click Mon, Wed and Fri under "Repeat on", click Set alarm, and the row reads "Mon, Wed, Fri · rings in …"; its switch turns it off and the row then says "off".
 - Ringing alarm: with Horologe open when an alarm comes due, the Alarms tab comes forward with the alarm's label, a soft chime, and Stop and Snooze 10 minutes buttons; after Snooze it rings again ten minutes later.
 - Timer: on the Timer tab click "3 min", or type 1 minute and 30 seconds and press Enter, and see the countdown, a progress bar and the end time; Pause, Resume and Reset work.
