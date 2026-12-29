@@ -73,6 +73,7 @@ Fill in the Report section and commit: what you built, 10 to 14 proposed feature
     - After the reload, the stopwatch (still running, 1 lap) and the paused timer were both kept.
   - **Notification click (06:31):** a Horologe alarm reminder fired with Horologe closed, and clicking its "Bell check" notification opened Horologe on the Alarms tab (`h-from-notification.png`).
   - **Tape reuse with units:** clicking the tape line "10 braccio a panno to m = 5.83626 m" put 5.83626 into Standard.
+  - **Sun for Tokyo (Lamplight, `h-clock-tokyo.png`):** Tokyo 15:32 matched `TZ=Asia/Tokyo date`. Sunrise was 06:50 and sunset 16:35, with the sun dot on XV inside the gold arc. The choice was kept after a reload.
 - Screenshots in `/projects/sandbox/ops/shots/os-frontend-5/`:
   - Day: `h-clock-day.png`, `h-world-day.png`, `h-alarm-ringing-day.png`, `h-alarms-after-snooze-day.png`, `h-timer-error-day.png`, `h-timer-done-day.png`, `h-stopwatch-day.png`, `r-scientific-final-day.png`, `r-programmer-day.png`, `r-converter-day.png`, `r-tape-after-reload-day.png`
   - Lamplight: `h-alarms-set.png`, `h-timer-running.png`, `h-stopwatch.png`, `r-standard-lamplight.png`
