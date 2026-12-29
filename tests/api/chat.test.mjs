@@ -130,6 +130,21 @@ test('edit, react and delete: only your own messages change; every change is a c
   const r3 = await ben.post(`/api/chat/rooms/${ids.room}/messages/${ids.msg}/react`, { emoji: '👍' });
   assert.deepEqual(r3.data.reactions, { '👍': [ana.id] }, 'reacting again takes it back');
   assert.equal((await ben.post(`/api/chat/rooms/${ids.room}/messages/${ids.msg}/react`, { emoji: 'not an emoji' })).status, 400);
+  for (const odd of ['valueOf', 'toString']) {
+    const r = await ben.post(`/api/chat/rooms/${ids.room}/messages/${ids.msg}/react`, { emoji: odd });
+    assert.equal(r.status, 200, `${odd}: ${JSON.stringify(r.data)}`);
+    await ben.post(`/api/chat/rooms/${ids.room}/messages/${ids.msg}/react`, { emoji: odd });
+  }
+  assert.equal((await ana.post('/api/chat/rooms', { name: 'x'.repeat(42) })).data.error, 'Room names can be at most 40 characters.');
+
+  // A mention added by an edit is notified once.
+  const plain = await ana.post(`/api/chat/rooms/${ids.room}/messages`, { text: 'Lunch at noon.' });
+  const before = (await ben.get('/api/notifications')).data.items.filter((x) => x.app === 'salon').length;
+  await ana.patch(`/api/chat/rooms/${ids.room}/messages/${plain.data.id}`, { text: 'Lunch at noon, @ben?' });
+  await ana.patch(`/api/chat/rooms/${ids.room}/messages/${plain.data.id}`, { text: 'Lunch at one, @ben?' });
+  const after = (await ben.get('/api/notifications')).data.items.filter((x) => x.app === 'salon');
+  assert.equal(after.length, before + 1);
+  assert.equal(after[0].action.args.messageId, plain.data.id);
 
   const tmp = await ben.post(`/api/chat/rooms/${ids.room}/messages`, { text: 'oops, wrong room' });
   const d = await ben.del(`/api/chat/rooms/${ids.room}/messages/${tmp.data.id}`);

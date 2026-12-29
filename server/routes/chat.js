@@ -124,7 +124,7 @@ export default function chatRoutes(router, s) {
     return t;
   }
   function roomName(v) {
-    const t = textOf(v, MAX_NAME + 1, 'room name').replace(/^#+/, '').replace(/\s+/g, ' ').trim();
+    const t = textOf(v, MAX_NAME * 4, 'room name').replace(/^#+/, '').replace(/\s+/g, ' ').trim();
     if (!t) throw new HttpError(400, 'The room name is empty.', 'empty');
     if (t.length > MAX_NAME) throw new HttpError(400, `Room names can be at most ${MAX_NAME} characters.`, 'too_long');
     if (/[\u0000-\u001f\u007f]/.test(t)) throw new HttpError(400, 'Room names cannot contain control characters.', 'bad_input');
@@ -169,18 +169,20 @@ export default function chatRoutes(router, s) {
     r.save();
     const view = messageView(room, m);
     toMembers(room, 'chat.message', { roomId: room.id, message: view, origin: from });
-    if (notify && s.notify) {
-      const where = room.kind === 'dm' ? 'a direct message' : `#${room.name}`;
-      for (const id of m.mentions) {
-        s.notify(id, {
-          title: `${sender.displayName} mentioned you in ${where}`,
-          body: text.slice(0, 300),
-          app: 'salon',
-          action: { app: 'salon', args: { roomId: room.id, messageId: m.id } },
-        });
-      }
-    }
+    if (notify) notifyMentions(room, sender, m, m.mentions);
     return view;
+  }
+  function notifyMentions(room, sender, m, userIds) {
+    if (!s.notify) return;
+    const where = room.kind === 'dm' ? 'a direct message' : `#${room.name}`;
+    for (const id of userIds) {
+      s.notify(id, {
+        title: `${sender.displayName} mentioned you in ${where}`,
+        body: m.text.slice(0, 300),
+        app: 'salon',
+        action: { app: 'salon', args: { roomId: room.id, messageId: m.id } },
+      });
+    }
   }
   function messageFor(ctx, room, { own = false } = {}) {
     const list = msgDoc(room.id).data.messages;
@@ -369,10 +371,13 @@ export default function chatRoutes(router, s) {
     const m = messageFor(ctx, room, { own: true });
     const text = textOf((await body(ctx)).text, MAX_TEXT, 'message');
     if (text !== m.text) {
+      const before = m.mentions || [];
       m.text = text;
       m.editedAt = new Date().toISOString();
       m.mentions = mentionsIn(room, text, m.from);
       msgDoc(room.id).save();
+      // Someone newly mentioned by the edit is told once; people already mentioned are not told again.
+      notifyMentions(room, ctx.user, m, m.mentions.filter((id) => !before.includes(id)));
     }
     const view = messageView(room, m);
     toMembers(room, 'chat.updated', { roomId: room.id, message: view, origin: origin(ctx) });
@@ -401,12 +406,12 @@ export default function chatRoutes(router, s) {
     }
     const e = emoji.trim();
     m.reactions = m.reactions || {};
-    const who = m.reactions[e] || [];
+    const who = Object.hasOwn(m.reactions, e) ? m.reactions[e] : [];
     if (who.includes(ctx.user.id)) {
       m.reactions[e] = who.filter((id) => id !== ctx.user.id);
       if (!m.reactions[e].length) delete m.reactions[e];
     } else {
-      if (!m.reactions[e] && Object.keys(m.reactions).length >= MAX_REACTIONS) throw new HttpError(400, 'This message has as many different reactions as it can hold.', 'too_many');
+      if (!Object.hasOwn(m.reactions, e) && Object.keys(m.reactions).length >= MAX_REACTIONS) throw new HttpError(400, 'This message has as many different reactions as it can hold.', 'too_many');
       m.reactions[e] = [...who, ctx.user.id];
     }
     msgDoc(room.id).save();

@@ -210,6 +210,10 @@ test('drafts are saved and updated, stay private, and become a sent letter when 
   assert.match(rd.data.body, /^\n\nOn .+, Ben Medici wrote:\n> Agreed by all\.\n>\n> On /);
   assert.equal(rd.data.threadId, ids.thread);
 
+  // An archived draft can still be edited and sent.
+  await ana.post(`/api/mail/messages/${d.data.id}/move`, { folder: 'archive' });
+  assert.equal((await ana.put(`/api/mail/drafts/${d.data.id}`, { body: 'Finished: the shelves arrive Monday.' })).status, 200);
+  await ana.post(`/api/mail/messages/${d.data.id}/move`, { folder: 'drafts' });
   const s = await ana.post(`/api/mail/drafts/${d.data.id}/send`, { subject: 'Shelves' });
   assert.equal(s.status, 200, JSON.stringify(s.data));
   assert.equal(s.data.folder, 'sent');

@@ -499,7 +499,7 @@ export default function mailRoutes(router, s) {
   function draftOf(ctx) {
     const d = find(ctx.user.id, ctx.params.id);
     if (d.kind !== 'draft') throw new HttpError(409, 'This letter was already sent; it is not a draft.', 'not_draft');
-    if (d.folder !== 'drafts') throw new HttpError(409, 'This draft is in the trash. Move it back to Drafts first.', 'in_trash');
+    if (d.folder === 'trash') throw new HttpError(409, 'This draft is in the trash. Move it back to Drafts first.', 'in_trash');
     return d;
   }
   /** Applies the optional fields of a PUT or send body to a draft (checks everything before changing it). */
