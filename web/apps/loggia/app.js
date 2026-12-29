@@ -373,11 +373,19 @@ export default function Loggia({ win, os, args }) {
     let ok = 0;
     for (const f of list) {
       const stem = f.name.replace(/\.[^.]+$/, ''), ext = extOf(f.name);
-      for (let n = 1; n < 100; n++) {
-        const name = n === 1 ? f.name : `${stem} ${n}${ext}`;
-        try { await os.api.put(`/api/fs/write?path=${enc('/Pictures/' + name)}`, f); ok++; break; } catch (err) {
-          if (err.code !== 'exists') { toast(`Could not upload “${f.name}”: ${err.message}`, { kind: 'error' }); break; }
+      try {
+        let name = null;
+        for (let n = 1; n < 100 && !name; n++) {
+          const cand = n === 1 ? f.name : `${stem} ${n}${ext}`;
+          try { await os.api.get(`/api/fs/stat?path=${enc('/Pictures/' + cand)}`); } catch (err) {
+            if (err.status === 404) name = cand; else throw err;
+          }
         }
+        if (!name) throw new Error('too many pictures with that name');
+        await os.api.put(`/api/fs/write?path=${enc('/Pictures/' + name)}`, f);
+        ok++;
+      } catch (err) {
+        toast(`Could not upload “${f.name}”: ${err.message}`, { kind: 'error' });
       }
     }
     if (ok) toast(`Uploaded ${ok === 1 ? '1 picture' : `${ok} pictures`} to Pictures.`, { kind: 'success' });
@@ -445,9 +453,10 @@ export default function Loggia({ win, os, args }) {
   const selEntries = [...sel].map((p) => byPath.get(p)).filter(Boolean);
   const favCount = (pics || []).filter((e) => e.starred).length;
   const empty = pics && !shown.length;
+  const overlay = !!((viewer && current) || show || editEntry);
 
   return html`<div class="lg-app" ref=${root} tabindex="-1" onKeyDown=${keys}>
-    <${Sidebar} label="Loggia" class="lg-side">
+    <div class="lg-sidewrap" inert=${overlay}><${Sidebar} label="Loggia" class="lg-side">
       <${SidebarItem} icon="image" label="Library" count=${pics ? pics.length : undefined} active=${view === 'library'} onClick=${() => setView('library')} />
       <${SidebarItem} icon="star" label="Favourites" count=${favCount || undefined} active=${view === 'favourites'} onClick=${() => setView('favourites')} />
       <div class="lg-side-head">
@@ -464,8 +473,8 @@ export default function Loggia({ win, os, args }) {
           { label: 'Delete album', icon: 'trash', danger: true, onClick: () => deleteAlbum(a) },
         ])} />`)}
       ${!albums.length && html`<p class="lg-side-hint">Select pictures, then Add to album.</p>`}
-    <//>
-    <section class="lg-main">
+    <//></div>
+    <section class="lg-main" inert=${overlay}>
       <div class="lg-toolbar" role="toolbar" aria-label="Library">
         ${sel.size ? html`
           <span class="lg-count">${sel.size} selected</span>
@@ -551,14 +560,16 @@ function Viewer({ os, entries, index, setIndex, onClose, onEdit, onStar, onTrash
   const e = entries[Math.min(index, entries.length - 1)];
   const stage = useRef();
   const rootRef = useRef();
-  const [nat, setNat] = useState(null); // { w, h } of the loaded picture
+  const [natOf, setNatOf] = useState(null); // { key, w, h } of the loaded picture
+  const key = e.path + '|' + e.mtime;
+  const nat = natOf && natOf.key === key ? natOf : null;
   const [box, setBox] = useState({ w: 800, h: 600 });
   const [zoom, setZoom] = useState(null); // null = fit
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [info, setInfo] = useState(false);
   const drag = useRef(null);
 
-  useEffect(() => { setZoom(null); setPan({ x: 0, y: 0 }); setNat(null); }, [e.path, e.mtime]);
+  useEffect(() => { setZoom(null); setPan({ x: 0, y: 0 }); }, [key]);
   useEffect(() => { if (!hidden) rootRef.current?.focus(); }, [hidden]);
   useEffect(() => {
     const el = stage.current;
@@ -668,7 +679,7 @@ function Viewer({ os, entries, index, setIndex, onClose, onEdit, onStar, onTrash
     <div class="lg-v-body">
       <div class=${'lg-v-stage' + (drag.current ? ' is-panning' : '')} ref=${stage} onDblClick=${dbl} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}>
         <img key=${e.path + e.mtime} class="lg-v-img" src=${readUrl(e)} alt=${e.name} draggable="false"
-          onLoad=${(ev) => { const im = ev.currentTarget; setNat({ w: im.naturalWidth || 1200, h: im.naturalHeight || 1200 }); }}
+          onLoad=${(ev) => { const im = ev.currentTarget; setNatOf({ key, w: im.naturalWidth || 1200, h: im.naturalHeight || 1200 }); }}
           style=${`width:${nw}px;height:${nh}px;transform:translate(-50%,-50%) translate(${pan.x}px,${pan.y}px) scale(${scale});visibility:${nat ? 'visible' : 'hidden'}`} />
         ${index > 0 && html`<button type="button" class="lg-nav lg-nav--prev" aria-label="Previous picture (Left arrow)" onPointerDown=${(ev) => ev.stopPropagation()} onClick=${() => go(-1)}>‹</button>`}
         ${index < entries.length - 1 && html`<button type="button" class="lg-nav lg-nav--next" aria-label="Next picture (Right arrow)" onPointerDown=${(ev) => ev.stopPropagation()} onClick=${() => go(1)}>›</button>`}

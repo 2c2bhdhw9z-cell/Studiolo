@@ -249,18 +249,19 @@ export function Editor({ entry, os, win, onClose }) {
       const dir = entry.path.slice(0, entry.path.lastIndexOf('/'));
       const stem = entry.name.replace(/\.[^.]+$/, '');
       const outExt = canReplace ? (ext === '.jpeg' ? '.jpeg' : ext) : '.png';
-      for (let n = 1; n < 200; n++) {
-        const name = `${stem} (edited${n > 1 ? ' ' + n : ''})${outExt}`;
-        try {
-          const saved = await os.api.put(`/api/fs/write?path=${enc(`${dir}/${name}`)}`, blob);
-          win.setDirty(false);
-          toast(`Saved a copy as “${name}”.`, { kind: 'success', action: { label: 'Show in Cabinet', onClick: () => os.openApp('cabinet', { path: saved.path }) } });
-          onClose(saved);
-          return;
-        } catch (err) {
-          if (err.code !== 'exists') throw err;
+      // Find a free name first: the server answers an existing name before reading the upload.
+      let name = null;
+      for (let n = 1; n < 200 && !name; n++) {
+        const cand = `${stem} (edited${n > 1 ? ' ' + n : ''})${outExt}`;
+        try { await os.api.get(`/api/fs/stat?path=${enc(`${dir}/${cand}`)}`); } catch (err) {
+          if (err.status === 404) name = cand; else throw err;
         }
       }
+      if (!name) throw new Error('There are too many edited copies already.');
+      const saved = await os.api.put(`/api/fs/write?path=${enc(`${dir}/${name}`)}`, blob);
+      win.setDirty(false);
+      toast(`Saved a copy as “${name}”.`, { kind: 'success', action: { label: 'Show in Cabinet', onClick: () => os.openApp('cabinet', { path: saved.path }) } });
+      onClose(saved);
     } catch (err) {
       toast(`Could not save the copy: ${err.message}`, { kind: 'error' });
     } finally {
@@ -328,8 +329,8 @@ export function Editor({ entry, os, win, onClose }) {
         <div class="lg-ed-row">
           <${IconButton} icon="undo" label="Rotate left (Shift+R)" onClick=${() => rotate(-1)} />
           <${IconButton} icon="rotate" label="Rotate right (R)" onClick=${() => rotate(1)} />
-          <${Button} size="s" variant=${st.flipH ? 'primary' : 'default'} aria-pressed=${String(st.flipH)} onClick=${flipH}>Flip ↔<//>
-          <${Button} size="s" variant=${st.flipV ? 'primary' : 'default'} aria-pressed=${String(st.flipV)} onClick=${flipV}>Flip ↕<//>
+          <${Button} size="s" variant=${st.flipH ? 'primary' : 'default'} aria-pressed=${String(st.flipH)} onClick=${flipH}>Flip horizontal<//>
+          <${Button} size="s" variant=${st.flipV ? 'primary' : 'default'} aria-pressed=${String(st.flipV)} onClick=${flipV}>Flip vertical<//>
         </div>
       </div>
       <div class="lg-ed-section">
