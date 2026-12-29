@@ -33,7 +33,7 @@ Fill in the Report section below and commit: what you made, the contrast numbers
 - `studiolo.css`: imports tokens, fonts, base, walls in that order. The first-version shell classes are kept and restyled on the tokens (sign-in card, cornice, window, title bar). `.boot` still works.
 - `walls/`: six walls, `certosina` (default), `spina`, `cubi`, `graticola`, `intonaco` and `ottagoni`. Each has `-day.svg` and `-lamplight.svg`, plus `walls.json` with `{ id, name, description }`. `walls.css` picks the file for the current theme: `class="st-wall" data-wall="<id>"`.
 - `icons/studiolo.svg`: the new mark. It is an eight-point certosina star with each ray split into maple and pear, a lapis boss in the centre, on a walnut tile with an inlaid line. Checked at 16, 24, 32, 64 and 128 px.
-- `LOOK.md`: the look spec, with exact tokens, for the cornice, window, shelf rail, App Cabinet, lock card, sign-in, walls and icons.
+- `LOOK.md`: the look spec, with exact tokens, for the cornice, window, shelf rail, App Cabinet, lock card, sign-in, walls and icons. It also covers the UI kit pieces: menus, dialogs, toasts, tooltips, tabs, lists, empty states and badges.
 - `guide.html`: type scale, the mark, every token swatch, live contrast numbers, pigments, all walls in both themes, sample pieces. Theme and accent switches are in the top bar; `?theme=lamplight&accent=murex` also works. No sign-in needed.
 - `tools/make-walls.mjs` regenerates the wall tiles. `tools/contrast.mjs` prints the contrast table below and the number of failures.
 
@@ -42,6 +42,7 @@ Screenshots are in `/projects/sandbox/ops/shots/os-designer-1/`:
 - Guide: `guide-day-top.png`, `guide-lamplight-top.png`, `guide-day-accents.png`, `guide-lamplight-accents.png`, `guide-day-pieces.png`, `guide-lamplight-pieces.png`, `guide-lamplight-vermilion.png`, `guide-day-murex-pieces.png`, `guide-day-walls.png`, `guide-mark.png`. I clicked the theme and accent buttons; the URL followed (`?theme=day&accent=murex`).
 - Every wall full screen in both themes, checked for seams: `wall-<certosina|spina|cubi|graticola|intonaco|ottagoni>-<day|lamplight>.png`. After looking at the pictures I made the day certosina and graticola calmer, made the spina planks larger and softer, and enlarged the intonaco tile to 400 px so its repeat no longer shows.
 - Desktop: signed in as demo/demo, opened Welcome and tabbed to the close button: `signin-day.png`, `desktop-day.png`, `desktop-lamplight.png`, `desktop-window-day.png`, `desktop-window-lamplight.png`. The focus ring shows in both themes.
+- Narrow widths: `guide-narrow-lamplight.png` (820 px, the top bar wraps and nothing overflows) and `signin-narrow.png` (390 px, the card fits).
 - `agent-browser errors` was empty on the guide and on the desktop. `document.fonts` reported all 9 faces loaded. The live contrast table in the guide showed 0 failures in both themes.
 
 ### Contrast (WCAG 2 ratio; values for surface / surface-2 / surface-3; all at least 4.5:1)
