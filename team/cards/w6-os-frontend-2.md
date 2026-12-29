@@ -43,6 +43,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 Screenshots in `/projects/sandbox/ops/shots/os-frontend-2/`: `01-shelf.png`, `02-reader.png` (title page), `03-page5.png`, `04-contents.png`, `05-selection.png`, `06-note.png` (highlight), `07-notes.png`, `08-find.png` ("2 of 3"), `09-night-aa.png`, `10-night.png`, `11-note-dialog.png`, `12-markbar.png`, `13-reopened.png`, `14-second-session.png`, `15-exported.png`, `16-commonplace.png` (export open in Commonplace), `17-shelf-two.png`, `18-scroll-sepia.png`, `19-second-account.png` (empty shelf), `21-scroll-centred.png`, `22-shelf-progress.png`.
 - 4 keys → Page 5, Left → Page 4; Contents → chapter 4 (page 29); close window with its × and reopen → same page; a second browser session (other agent-browser profile) restored the reader on the same page (Page 49 of 111); a reload restored the reader in Scroll view at the same place; export file content checked through the API; a new account has 0 progress and 0 marks and an empty shelf.
 - `tests/e2e/lectern.sh <port>` runs all of this (11 checks) and passes twice in a row on the same data dir.
+- After the review fixes: `tests/e2e/lectern.sh` passes again; the shell's `openFile('/Documents/short-voyage.txt')` (what Cabinet calls on a double-click) opens Lectern on page 1 with the title "Lectern — The Short Voyage" (`23-txt-opened.png`); `appsFor('/Library/quiet-house.md')` gives `commonplace,lectern`; Scroll view: closing with × and reopening shows the same paragraph at the top (`25-scroll-reopened.png`).
 - An independent code review found 6 issues; I fixed 5 (false chapter lines, sentence taken as author, Roman-numeral casing, scroll view saving the next paragraph, two settings changed within 300 ms losing one). Decision: Find moving the reading place is kept on purpose (like other readers, a found passage is where you are reading).
 
 ### Proposed feature lines
@@ -65,7 +66,7 @@ Screenshots in `/projects/sandbox/ops/shots/os-frontend-2/`: `01-shelf.png`, `02
 
 ### Gaps
 - No EPUB: `.epub` is left out of the manifest (P2 not started).
-- Not tested by hand: "Open with → Lectern" from Cabinet's menu for `.md` and double-clicking a `.txt` in Cabinet (the manifest order makes Commonplace the `.md` default, checked with `/api/apps`: commonplace:20, lectern:35).
+- Not clicked by hand: Cabinet's "Open with → Lectern" menu for `.md` and the double-click on a `.txt` row (my scripted double-click missed the row); the same `openFile` call and the `appsFor` order were checked in the browser. Every `.txt` (for example Ideas.txt on the desk) now opens in Lectern, since no other app lists `.txt`.
 - Progress is keyed by path: moving or renaming a book starts it from the beginning (marks stay with the old path).
 - Two Lectern windows on the same book both save the place; the last one to move wins. A place saved in another browser while the book is open here does not move this window (on purpose, no jumps while reading).
 - Highlights are stored as character offsets; editing the book's text afterwards can shift them.
