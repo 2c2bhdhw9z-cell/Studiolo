@@ -12,16 +12,26 @@ const MAX_BLOCKS = 4000;
 // One history per signed-in person, shared by every Console window of this tab.
 const histories = new Map(); // userId -> { lines, loaded: Promise }
 
+// Each new window loads the history again (another tab may have added lines). While a load has
+// failed, nothing is saved, so a bad moment never wipes the saved history; the next command retries.
 function historyFor(userId) {
   let h = histories.get(userId);
   if (!h) {
-    h = { lines: [], listeners: new Set() };
-    h.loaded = api.get(HISTORY_URL).then(
-      (item) => { h.lines.splice(0, h.lines.length, ...(Array.isArray(item.lines) ? item.lines : [])); },
-      (err) => { if (err.status !== 404) console.warn('[console] history not loaded:', err.message); },
-    );
+    h = { lines: [], failed: false };
+    h.refresh = () => {
+      h.loaded = api.get(HISTORY_URL).then(
+        (item) => { h.failed = false; h.lines.splice(0, h.lines.length, ...(Array.isArray(item.lines) ? item.lines : [])); },
+        (err) => {
+          if (err.status === 404) { h.failed = false; return; }
+          h.failed = true;
+          console.warn('[console] history not loaded:', err.message);
+        },
+      );
+      return h.loaded;
+    };
     histories.set(userId, h);
   }
+  h.refresh();
   return h;
 }
 
@@ -94,7 +104,10 @@ export default function Console({ win, os, args }) {
   const inputRef = useRef(null);
   const screenRef = useRef(null);
   const measureRef = useRef(null);
-  const hist = useRef(historyFor(os.user.id));
+  const hist = useRef(null);
+  if (!hist.current) hist.current = historyFor(os.user.id);
+  const lineRef = useRef('');
+  lineRef.current = line;
   const walk = useRef({ pos: -1, draft: '' });
   const tabs = useRef(0);
   const runToken = useRef(0);
@@ -161,6 +174,19 @@ export default function Console({ win, os, args }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [blocks, busy]);
 
+  // Put new text in the line with the cursor at `at`. When the text does not change there is no
+  // render to wait for, so the cursor moves at once (and no stale position is left behind).
+  function setLineAt(text, at) {
+    if (text === lineRef.current) {
+      pendingCursor.current = null;
+      inputRef.current?.setSelectionRange(at, at);
+      return;
+    }
+    pendingCursor.current = at;
+    lineRef.current = text;
+    setLine(text);
+  }
+
   useLayoutEffect(() => {
     if (pendingCursor.current !== null && inputRef.current) {
       inputRef.current.setSelectionRange(pendingCursor.current, pendingCursor.current);
@@ -188,6 +214,7 @@ export default function Console({ win, os, args }) {
   }, [win.focused]);
 
   async function saveHistory(lines) {
+    if (hist.current.failed) return;
     try {
       await api.put(HISTORY_URL, { lines: lines.slice(-MAX_HISTORY) });
     } catch (err) {
@@ -203,6 +230,7 @@ export default function Console({ win, os, args }) {
     walk.current = { pos: -1, draft: '' };
     setLine('');
     if (!text.trim()) { push([echo]); return; }
+    if (hist.current.failed) await hist.current.refresh();
     await hist.current.loaded;
     const h = hist.current.lines;
     if (!text.startsWith(' ') && h[h.length - 1] !== text) {
@@ -239,16 +267,17 @@ export default function Console({ win, os, args }) {
     const cursor = el ? el.selectionStart : line.length;
     tabs.current++;
     const again = tabs.current > 1;
+    const asked = line;
     let c;
     try {
-      c = await shell.complete(line, cursor);
+      c = await shell.complete(asked, cursor);
     } catch {
       return;
     }
-    if (c.line !== line) {
+    if (lineRef.current !== asked) return; // typed on while the folder was loading: keep that
+    if (c.line !== asked) {
       tabs.current = 0;
-      pendingCursor.current = c.cursor;
-      setLine(c.line);
+      setLineAt(c.line, c.cursor);
       return;
     }
     if (c.choices && c.choices.length && again) {
@@ -279,14 +308,12 @@ export default function Console({ win, os, args }) {
         if (!h.length) return;
         if (w.pos === -1) { w.draft = line; w.pos = h.length - 1; } else if (w.pos > 0) w.pos--;
         else return;
-        setLine(h[w.pos]);
-        pendingCursor.current = h[w.pos].length;
+        setLineAt(h[w.pos], h[w.pos].length);
       } else {
         if (w.pos === -1) return;
-        if (w.pos < h.length - 1) { w.pos++; setLine(h[w.pos]); pendingCursor.current = h[w.pos].length; } else {
+        if (w.pos < h.length - 1) { w.pos++; setLineAt(h[w.pos], h[w.pos].length); } else {
           w.pos = -1;
-          setLine(w.draft);
-          pendingCursor.current = w.draft.length;
+          setLineAt(w.draft, w.draft.length);
         }
       }
       return;
@@ -312,8 +339,7 @@ export default function Console({ win, os, args }) {
     if (ctrl && k === 'u') {
       e.preventDefault();
       const cur = el.selectionStart;
-      setLine(line.slice(cur));
-      pendingCursor.current = 0;
+      setLineAt(line.slice(cur), 0);
     }
   }
 
@@ -334,7 +360,7 @@ export default function Console({ win, os, args }) {
         <input id=${'cn-in-' + win.id} class="cn-input" ref=${inputRef} value=${busy ? '' : line} readOnly=${busy}
           placeholder=${busy ? 'Working… Ctrl+C stops waiting' : ''}
           autocomplete="off" autocapitalize="off" spellcheck=${false} aria-label="Command"
-          onInput=${(e) => { setLine(e.target.value); walk.current.pos = -1; }}
+          onInput=${(e) => { pendingCursor.current = null; lineRef.current = e.target.value; setLine(e.target.value); walk.current.pos = -1; }}
           onKeyDown=${onKeyDown} />
       </div>
       <span class="cn-measure" ref=${measureRef} aria-hidden="true">MMMMMMMMMM</span>
