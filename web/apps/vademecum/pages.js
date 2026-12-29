@@ -183,7 +183,7 @@ export const APP_TEXT = {
   },
   tavola: {
     about: 'Tavola is a whiteboard for plans and diagrams: shapes, sticky notes, arrows, frames and freehand drawing.',
-    start: ['Open Tavola from the App Cabinet.', 'Open "Plan for a studiolo", or choose Board > New board….', 'Press a tool key such as R for a rectangle and drag on the board.'],
+    start: ['Open Tavola from the App Cabinet.', 'Open "Plan for a studiolo", or make a new one with Board > New board…', 'Press a tool key such as R for a rectangle and drag on the board.'],
     features: [
       'Rectangles, ellipses, diamonds, pen lines, text and sticky notes.',
       'Arrows that stay attached to shapes, with labels.',

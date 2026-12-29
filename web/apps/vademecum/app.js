@@ -69,7 +69,7 @@ function AppPage({ app, os }) {
       <h2>What you can do</h2>
       <ul>${text.features.map((s) => html`<li>${s}</li>`)}</ul>`}
     ${(app.fileTypes || []).length > 0 && html`<h2>Files it opens</h2>
-      <p>${app.fileTypes.map((t, i) => html`${i ? ', ' : ''}<code>${t}</code>`)}. Double-click such a file in Cabinet to open it here.</p>`}
+      <p>Double-click a file ending in ${app.fileTypes.map((t, i, all) => html`${i === 0 ? '' : i === all.length - 1 ? ' or ' : ', '}<code>${t}</code>`)} in Cabinet and it opens here.</p>`}
     ${keys.length > 0 && html`<h2>Keyboard</h2>
       <table class="vade-keys">
         <tbody>${keys.map((k) => html`<tr><td class="vade-keys__k"><${Keys} keys=${k.keys} /></td><td>${k.what}</td></tr>`)}</tbody>
