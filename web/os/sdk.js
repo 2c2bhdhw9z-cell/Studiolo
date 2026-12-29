@@ -1,8 +1,9 @@
 // The app contract (PLAN.md section 3). Documented with an example in /os/README.md.
 //   export default function App({ win, os, args }) { ... }
 import { api, events } from '/os/api.js';
-import { appForFile, findApp } from '/os/apps.js';
-import { beforeClose, desk, getWin, openWindow, patchWin, requestClose, showToast } from '/os/shell/store.js';
+import { appForFile, appsFor, findApp } from '/os/apps.js';
+import { registerSearch } from '/os/shell/search.js';
+import { beforeClose, desk, focusWindow, getWin, openWindow, patchWin, requestClose, showToast, switchRoom } from '/os/shell/store.js';
 
 // ---- os.settings: cached copy of /api/settings, kept live by `settings.changed`.
 let current = {};
@@ -83,6 +84,10 @@ export async function notify({ title, body = '', app = null, action = null, sile
   }
 }
 
+// Apps that keep their window args current with win.setArgs: only their windows can be trusted to
+// still show the file they were opened on, so only they are reused by openFile.
+const tracksArgs = new Set();
+
 // ---- win: one stable handle per window.
 const handles = new Map();
 export function winHandle(id) {
@@ -95,6 +100,14 @@ export function winHandle(id) {
       if (!w) return;
       const title = String(t ?? '').trim().slice(0, 120) || findApp(w.appId)?.name || 'Window';
       if (w.title !== title) patchWin(id, { title });
+    },
+    /** Remember what this window shows (e.g. { path }) so a reload reopens the same thing. */
+    setArgs(args) {
+      const w = getWin(id);
+      if (!w || !args || typeof args !== 'object' || Array.isArray(args)) return;
+      tracksArgs.add(w.appId);
+      const next = JSON.parse(JSON.stringify(args));
+      if (JSON.stringify(next) !== JSON.stringify(w.args || {})) patchWin(id, { args: next });
     },
     setDirty(d) {
       const w = getWin(id);
@@ -117,6 +130,35 @@ desk.subscribe((s) => {
   if (handles.size > s.wins.length) for (const id of handles.keys()) if (!s.wins.some((w) => w.id === id)) handles.delete(id);
 });
 
+/** Open a file in the app whose fileTypes match (or { app }); an open window on the same file is focused instead. */
+export function openFile(path, { app: appId } = {}) {
+  const app = (appId && findApp(appId)) || appForFile(path);
+  if (!app) {
+    const ext = (/\.[^./]+$/.exec(String(path)) || [''])[0];
+    showToast({ title: 'No app opens this file', body: ext ? `Nothing in this studiolo opens ${ext} files yet.` : 'Nothing in this studiolo opens this kind of file yet.' });
+    return null;
+  }
+  // The same file is already open: bring that window forward (in its room) instead of a second copy.
+  // Trust a window opened on this path if its app keeps args current (win.setArgs), or if its title
+  // ("App — what", the contract's pattern) still names this file, so a window that moved on to another
+  // document is never mistaken for this one.
+  const name = String(path).split('/').pop();
+  const stem = name.replace(/\.[^.]+$/, '');
+  const showsIt = (w) => {
+    if (tracksArgs.has(w.appId)) return true;
+    const t = String(w.title || '');
+    const what = t.includes(' — ') ? t.slice(t.lastIndexOf(' — ') + 3) : t;
+    return what === name || what === stem;
+  };
+  const open = desk.get().wins.find((w) => w.appId === app.id && w.args && w.args.path === path && showsIt(w));
+  if (open) {
+    if (open.room !== desk.get().room) switchRoom(open.room);
+    focusWindow(open.id);
+    return open.id;
+  }
+  return openWindow(app.id, { path });
+}
+
 // ---- os: one object shared by every app.
 export function createOS(user) {
   const me = { ...user };
@@ -128,15 +170,9 @@ export function createOS(user) {
     settings,
     notify,
     openApp: (id, args = {}) => openWindow(id, args),
-    openFile(path) {
-      const app = appForFile(path);
-      if (!app) {
-        const ext = (/\.[^./]+$/.exec(String(path)) || [''])[0];
-        showToast({ title: 'No app opens this file', body: ext ? `Nothing in this studiolo opens ${ext} files yet.` : 'Nothing in this studiolo opens this kind of file yet.' });
-        return null;
-      }
-      return openWindow(app.id, { path });
-    },
+    appsFor: (path) => appsFor(path).map(({ load, ...m }) => m),
+    openFile,
+    registerSearch,
   };
   Object.defineProperty(os, 'dispose', { value: off, enumerable: false });
   return os;

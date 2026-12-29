@@ -1,10 +1,12 @@
 {
   "id": "welcome",
   "name": "Welcome",
-  "subtitle": "About this studiolo",
-  "icon": "/theme/icons/studiolo.svg",
+  "subtitle": "A guide to Studiolo",
+  "icon": "/theme/icons/apps/welcome.svg",
   "entry": "/apps/welcome/app.js",
-  "size": { "w": 560, "h": 420 },
+  "css": "/apps/welcome/app.css",
+  "size": { "w": 820, "h": 720 },
+  "minSize": { "w": 420, "h": 320 },
   "single": true,
   "category": "system",
   "order": 900

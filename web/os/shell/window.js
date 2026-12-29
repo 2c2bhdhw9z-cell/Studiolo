@@ -23,7 +23,7 @@ export function AppIcon({ app, size = 20 }) {
   if (!app?.icon || bad) {
     return html`<span class="st-app-letter" style=${`width:${size}px;height:${size}px;font-size:${Math.round(size * 0.55)}px`} aria-hidden="true">${(app?.name || '?').slice(0, 1)}</span>`;
   }
-  return html`<img class="st-app-icon" src=${app.icon} width=${size} height=${size} alt="" draggable="false" onError=${() => setBad(true)} />`;
+  return html`<img class="st-app-icon" src=${app.icon} width=${size} height=${size} alt="" draggable=${false} onError=${() => setBad(true)} />`;
 }
 
 class AppHost extends Component {
@@ -231,8 +231,8 @@ export function Window({ w, d, visible, focused, os }) {
     onPointerDownCapture=${() => { byPointer.current = true; focusWindow(w.id); }}>
     <header class="st-titlebar" onPointerDown=${startMove} onDblClick=${(e) => !e.target.closest('button') && toggleMaximize(w.id)} onContextMenu=${titleMenu}>
       <${AppIcon} app=${app} size=${16} />
+      ${w.dirty && html`<span class="st-win-dirty" role="img" aria-label="Unsaved changes" title="Unsaved changes"></span>`}
       <span class="st-win-title">${w.title}</span>
-      ${w.dirty && html`<span class="st-win-dirty" title="Unsaved changes">unsaved</span>`}
       <span class="st-win-controls">
         <button type="button" class="st-win-btn" aria-label="Minimize" title="Minimize" onClick=${() => minimizeWindow(w.id)}>${G.min()}</button>
         <button type="button" class="st-win-btn" aria-label=${restoreLabel} title=${restoreLabel} onClick=${() => toggleMaximize(w.id)}>${w.max || w.snap ? G.restore() : G.max()}</button>

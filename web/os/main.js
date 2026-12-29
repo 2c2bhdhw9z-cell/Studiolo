@@ -14,6 +14,8 @@ function SignIn({ onSignedIn, notice }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(notice || '');
   const [busy, setBusy] = useState(false);
+  // Nobody is known yet, so the sign-in page is in Day (LOOK.md); the desktop applies the person's theme.
+  useEffect(() => applyTheme({ theme: 'day' }), []);
 
   async function submit(e) {
     e.preventDefault();
@@ -30,9 +32,9 @@ function SignIn({ onSignedIn, notice }) {
     }
   }
 
-  return html`<main class="st-signin">
+  return html`<main class="st-signin st-wall" data-wall="certosina">
     <form class="st-signin-card" onSubmit=${submit}>
-      <img class="st-signin-mark" src="/theme/icons/studiolo.svg" alt="" width="48" height="48" />
+      <img class="st-signin-mark" src="/theme/icons/studiolo.svg" alt="" width="52" height="52" />
       <h1>Studiolo</h1>
       <p class="st-muted">${mode === 'signin' ? 'Sign in to your study.' : 'Create your own study.'}</p>
       <label class="st-field">Username<input class="st-input" name="username" autocomplete="username" value=${username} onInput=${(e) => setUsername(e.target.value)} required /></label>
