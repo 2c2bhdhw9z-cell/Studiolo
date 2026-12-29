@@ -43,3 +43,30 @@
 - Add a task to a list from the bar: PASS (saved "Buy stamps", due 2027-01-01 = Friday, list errands).
 - One window per file: PASS (second open of Torta della nonna brings the same window forward; no second window).
 - New note from the bar: PASS (/Notes/Vasari on intarsia.md, window "Commonplace — Vasari on intarsia").
+- Windows: PASS for opening Welcome from About Studiolo and dragging it by the title bar (moved 120,80 px). Edge resize not tried.
+- Maximize and restore: PASS (double-click: 1440×810 at the top; double-click again: back to 820×720 at the old place).
+- Minimize: PASS (hidden; the shelf shows "Welcome, minimized"; a click brings it back).
+- Snap: PASS for the left edge (outline `st-snap-preview is-left`, then 720×810 on the left). Right and top not tried.
+- Rooms: PASS (Ctrl+Alt+2 Workshop, Ctrl+Alt+3 Library, Ctrl+Alt+1 Study; a click on Workshop works; other rooms' windows are hidden).
+- Title bar menu: PASS (next to the pointer: Minimize, Maximize or Restore, a "Move to room" group with Workshop and Library, Close; `d-tbmenu.png`).
+- Keyboard snapping: PASS (Ctrl+Alt+Left left half, Ctrl+Alt+Up maximized, Ctrl+Alt+Down restored).
+- Window buttons: PASS for the glyphs; on hover the close button gets a red tint (`--st-danger` at 14 %).
+
+### Cabinet (45 to 59)
+- 45 Places: PASS (Documents lists Reading list.txt; the Home crumb goes back).
+- 46 New folder: PASS (Ctrl+Shift+N, "Projects", Enter; the server lists /Documents/Projects).
+- 48 Rename in place: PASS for Escape (F2, typed, Escape: still "Reading list.txt").
+- 52 Star: PASS (Starred lists Reading list.txt from /Documents).
+- 53 Tags: PASS (Tags > Lapis saves tag Lapis; the submenu also has Custom tag…).
+- 54 Search inside files: PASS (Ideas.md and Reading list.txt with "Montaigne" in `<mark>`; Enter opened "Commonplace — Ideas").
+- 55 Delete and Undo: PASS ("“Welcome to Studiolo.md” moved to the Trash. Undo"; Undo brings it back).
+- 56 Trash: PASS for restore (Original location /Documents, Deleted time; Enter: "Restored “Welcome to Studiolo.md” to /Documents."). Empty Trash not tried.
+- Proposed **File kinds**: PASS. Documents shows Tavola board (tavola.svg), Proscenio deck (deck.svg), Monochord song (mono.svg), Chess game (PGN) (plain file.svg), as written. `c-kinds.png`.
+- Proposed **Open in Console**: PASS. Right-click the Pictures folder in Home, Open in Console: window "Console — ~/Pictures", `pwd` prints `/Pictures` (`c-console.png`). The sidebar place menu is Open / Open in new window / Open in Console / Paste here.
+
+### Letters (75 to 88)
+- 75 Welcome letter and attachments: PASS (unread, Lorenzo Ghiberti; "Save to my files" says "Saved to /Downloads/Studiolo guide.md." and the file is there; Open opens "Commonplace — Studiolo guide"). Download not tried.
+- 76 Write with name suggestions: PASS ("bia" + Enter gives the Bianca Visconti chip; Ctrl+Enter: "Letter sent."; listed in Sent).
+- 78 Unknown recipient: PASS (exact message `There is no one called "nobody-here" on this Studiolo. Check the To line.`; Sent stays at 1).
+- 79 Drafts save themselves: PASS (after a reload the letter is open with subject and text; Drafts counts it).
+- 80 Reply: PASS for the start ("Re: Welcome to your Studiolo", "On Tue, 29 Dec 2026, 08:49 UTC, Lorenzo Ghiberti wrote:" above the quote). The thread view after sending was not tried.
