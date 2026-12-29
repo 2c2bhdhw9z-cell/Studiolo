@@ -23,7 +23,7 @@ Open `http://127.0.0.1:18113/theme/icons/index.html` in the real browser on your
 Fill in the Report section below and commit: what you made, anything not drawn yet, and outside sources (none expected; if you base anything on an icon set, name it and its license).
 
 ## Report
-Status: **done**. All four P1 items, plus 26 extra glyphs and 9 extra file icons. Branch `os-designer-2/w2`. Only files under `web/theme/icons/` (and this card) were touched.
+Status: **done**. All four P1 items, plus 27 extra glyphs and 9 extra file icons. Branch `os-designer-2/w2`. Only files under `web/theme/icons/` (and this card) were touched.
 
 ### What I made
 - **App icons** `web/theme/icons/apps/<id>.svg`: 28 icons (the 27 app ids in PLAN.md plus welcome). They use a 64-unit grid and the same tile and inlaid maple line as the mark (`studiolo.svg`). The tile pigment shows what the app is for:
@@ -64,7 +64,7 @@ Status: **done**. All four P1 items, plus 26 extra glyphs and 9 extra file icons
   - mulino: a nine men's morris board
   - coffer: an iron-bound coffer with a brass lock
   - welcome: the studiolo arch with its certosina star
-- **Interface glyphs** `web/theme/icons/ui/<name>.svg`: 171 in all. They are every name on the card (145, starting with the UI kit's 32 requests) plus 26 extras that the planned apps will need: `folder-plus`, `file-plus`, `hash`, `eyedropper`, `backspace`, `dice`, `location`, `move`, `sliders`, `wave`, `reply-all`, `smile`, `meh`, `frown`, `record`, `playlist`, `monitor`, `presentation`, `trophy`, `quill`, `metronome`, `divide`, `equals`, `plus-minus`, `cake` and `activity`. They use a 24-unit grid, a 1.75 stroke, round caps and joins, and are used as masks.
+- **Interface glyphs** `web/theme/icons/ui/<name>.svg`: 172 in all. They are every name on the card (145, starting with the UI kit's 32 requests) plus 27 extras: `mark` (the brand star as a one-colour glyph) and 26 that the planned apps will need: `folder-plus`, `file-plus`, `hash`, `eyedropper`, `backspace`, `dice`, `location`, `move`, `sliders`, `wave`, `reply-all`, `smile`, `meh`, `frown`, `record`, `playlist`, `monitor`, `presentation`, `trophy`, `quill`, `metronome`, `divide`, `equals`, `plus-minus`, `cake` and `activity`. They use a 24-unit grid, a 1.75 stroke, round caps and joins, and are used as masks.
   - House traits: dots are lozenges (more, info, warning, help, list bullets, drag), arrowheads are open 90-degree chevrons and boxes have small radii.
   - Period forms: the star has eight points like the mark, settings is an eight-toothed rosette, timer is an hourglass, wall is an intarsia tile and room is an arched doorway.
 - **File-type icons** `web/theme/icons/files/<kind>.svg`: the 19 kinds on the card plus 9 extras (`html`, `book`, `calendar`, `contact`, and standard folders `folder-documents`, `folder-notes`, `folder-pictures`, `folder-music`, `folder-library`), on a 48-unit grid. Documents are one parchment leaf with a folded corner, a pigment band at the foot and a walnut emblem. Band colours:
@@ -93,6 +93,8 @@ Status: **done**. All four P1 items, plus 26 extra glyphs and 9 extra file icons
   - the settings astrolabe was muddy
   - abacus, orrery and welcome were simplified for 16 px
   - quote read as the digits "99"
+  - the star looked like a gear at 16 px; its points are now sharper, in the mark's proportions (`ui-star-loupe16.png`)
+  - the rotate arrowhead was small
 - **Signed in as demo:** I checked the shelf (`shell-shelf.png`) and the App Cabinet on Day and Lamplight (`shell-cabinet-day.png`, `shell-cabinet-lamplight.png`). Only the welcome app exists in this branch. To see all 28 icons at the shell's real 26 px (shelf) and 40 px (cabinet), I changed the icon of the shelf item and copied cabinet tiles in the page with browser `eval`. Nothing from that check was committed.
 - **UI kit gallery** `/ui/gallery.html`: the kit's `Icon` grid now draws these glyphs (`ui-kit-gallery-icons.png`).
 - `agent-browser errors` was empty on every page, and the server log has no 404s.
@@ -114,6 +116,7 @@ None. Every icon was drawn from scratch for Studiolo; no icon set or font was us
 
 ### Known problems
 - Nothing on the card is left undrawn.
+- The star glyph has eight points on purpose, to match the mark. If testers find it unclear in Docket or Letters, a five-point star is a one-line change in `tools/ui-a.mjs`.
 - At 16 px the weakest is mulino: the inner square of the board merges into a dot. It still reads as a morris board. Cantoria and mulino were both redrawn larger after the 16 px check (`apps-fix3-loupe16.png`).
 
 ### Requests

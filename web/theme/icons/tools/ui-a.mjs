@@ -58,7 +58,7 @@ export const ICONS = {
   inbox: g('<path d="M3.5 13.5L6 5.5h12l2.5 8V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M3.5 13.5h5l1 2.5h5l1-2.5h5"/>'),
   send: g('<path d="M20.5 3.5l-17 7 7 3 3 7z"/><path d="M20.5 3.5l-10 10"/>'),
   archive: g('<rect x="3.5" y="4.5" width="17" height="5" rx="1.5"/><path d="M5 9.5v9A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-9"/><path d="M10 13h4"/>'),
-  star: g(`<path d="${star(12, 12, 9.5, 4.75)}"/>`),
+  star: g(`<path d="${star(12, 12, 10.25, 4.1)}"/>`),
   tag: g(`<path d="M3.5 4.75v6.6c0 .4.16.78.44 1.06l7.95 7.95a1.5 1.5 0 0 0 2.12 0l6.3-6.3a1.5 1.5 0 0 0 0-2.12l-7.95-7.95a1.5 1.5 0 0 0-1.06-.44H4.75c-.7 0-1.25.55-1.25 1.25z"/>${dot(8.25, 8.25, 1.5)}`),
   search: g(LENS),
   settings: g(`<path d="${rosette(12, 12, 9.25, 6.6)}"/><circle cx="12" cy="12" r="2.75"/>`),
@@ -140,7 +140,7 @@ export const ICONS = {
   'zoom-out': g(`${LENS}<path d="M7.75 10.5h5.5"/>`),
 
   // Drawing tools.
-  rotate: g('<rect x="3.5" y="10" width="10.5" height="10.5" rx="1.5"/><path d="M9.5 4.5h3.5a6 6 0 0 1 6 6V12M16.5 9.5L19 12l2.5-2.5"/>'),
+  rotate: g('<rect x="3.5" y="10" width="10.5" height="10.5" rx="1.5"/><path d="M8.5 6h5a5.5 5.5 0 0 1 5.5 5.5v2.25"/><path d="M16 11l3 3 3-3"/>'),
   crop: g('<path d="M7 3.5v12A1.5 1.5 0 0 0 8.5 17h12M3.5 7h12A1.5 1.5 0 0 1 17 8.5v12"/>'),
   brush: g('<path d="M20.5 3.5c-3.25 1.5-7 5-8.75 7.75l1.5 1.5C16 11 19 7.25 20.5 3.5z"/><path d="M10.75 12.5c-2.4-.2-4.25 1.25-4.25 3.5 0 1.75-1 2.9-3 3.75 2.75 1 6.25.6 8-1.25 1.25-1.3 1.4-3.1.6-4.5z"/>'),
   eraser: g('<path d="M8.5 20H20M3.94 15.56a1.5 1.5 0 0 1 0-2.12l9.5-9.5a1.5 1.5 0 0 1 2.12 0l4.5 4.5a1.5 1.5 0 0 1 0 2.12L10.5 20H8.5z"/><path d="M9 10.5l5 5"/>'),
@@ -242,6 +242,8 @@ export const ICONS = {
   meh: g(`<circle cx="12" cy="12" r="8.75"/>${dot(9, 10, 1.4)}${dot(15, 10, 1.4)}<path d="M8.75 15h6.5"/>`),
   frown: g(`<circle cx="12" cy="12" r="8.75"/>${dot(9, 10, 1.4)}${dot(15, 10, 1.4)}<path d="M8.25 16.25a4.75 4.75 0 0 1 7.5 0"/>`),
   activity: g('<path d="M3 12h4l2.5-6.5 5 13 2.5-6.5h4"/>'),
+  // The brand mark as a single-colour glyph: the eight-point certosina star with its boss.
+  mark: g(`<path d="${star(12, 12, 9.75, 4.25)}"/>${dot(12, 12, 1.75)}`),
 };
 
 if (isMain(import.meta.url)) writeSet('ui', ICONS);
