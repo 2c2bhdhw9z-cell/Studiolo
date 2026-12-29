@@ -15,7 +15,7 @@
 
 ## Results
 
-**Totals: 60 lines tried, 59 PASS, 1 REWORD (269), 0 FAIL.** Lines with "(… part)" were tried only in that part. Not tried: Easel 201-212 and 214, Loggia 215, 218-227, Lectern 234-236, 238, 242, 244, Horologe 246, 247, 249-253, 255-257, Reckoner 260-263, 265-267, Tavola 270-282, Cantoria 284, 285, 291, 292, Monochord 295-306, Diario 310-315, 317, 319, Rubrica 321-325, 331, 332, Scacchi 333-345, 347, Proscenio 350-362, Console 194, 195, Almanac 184. Scacchi and Proscenio were all tried and passed in w9 (08:06-08:50) and their code has not changed since; only Cabinet, the SDK, Almanac, Cantoria and Lectern changed in wave 9 inside this range.
+**Totals: 64 lines tried, 63 PASS, 1 REWORD (269), 0 FAIL.** Lines with "(… part)" were tried only in that part. Not tried: Easel 201-212 and 214, Loggia 215, 218-227, Lectern 234-236, 238, 242, 244, Horologe 246, 247, 249-253, 255, 256, Reckoner 261-263, 265-267, Tavola 270-282, Cantoria 284, 285, 291, 292, Monochord 296-306, Diario 311-315, 317, 319, Rubrica 321-325, 331, 332, Scacchi 333-345, 347, Proscenio 350-362, Console 194, 195, Almanac 184. Scacchi and Proscenio were all tried and passed in w9 (08:06-08:50) and their code has not changed since; only Cabinet, the SDK, Almanac, Cantoria and Lectern changed in wave 9 inside this range.
 - No page errors in any session (`agent-browser errors` printed nothing).
 - Method note: `agent-browser keyboard type` inserts text without key events, so Reckoner ignores it; its lines were run with one `press` per character, which works.
 
@@ -70,6 +70,10 @@
 | 316 | Export (Diario) | PASS | Export > "Whole journal as Markdown…" > Save: toast "Exported 1 entry to /Documents/Diario 2026-12-29.md." and its Open opened "Commonplace — Diario 2026-12-29" (N03). With no entry yet it says "There are no entries in your journal to export yet." |
 | 327 | Groups (Rubrica) | PASS | Painters listed Leonardo da Vinci, Sandro Botticelli, Sofonisba Anguissola. |
 | 330 | vCard export (Rubrica) | PASS (one contact) | Leonardo > More > Export as vCard… > Save: "Exported 1 contact to /Documents/Leonardo da Vinci.vcf." and the file is in /Documents (M03). |
+| 257 | Stopwatch with laps (Horologe) | PASS | Space, L three times, Space: 3 laps with split and total, "Fastest" and "Slowest" marked; after a reload (Horologe reopens on Clock) the Stopwatch tab showed the same 00:02.73 and laps (Q01). |
+| 260 | Plain-word errors (Reckoner) | PASS | 1/0 Enter: "Can't divide by zero."; Backspace edited the kept "1/0" (two Backspaces, 2, Enter gave 12 = 12). |
+| 295 | New song (Monochord) | PASS | On Monochord's start screen the button reads "New song"; "My tune", Enter: "Monochord — My tune.mono". |
+| 310 | Tags (Diario) | PASS | "work" in "Add a tag", Enter: a "work" chip, still there after a reload (P02). |
 | 346 | Open a PGN from Cabinet | PASS | Double-click "Opera game (Morphy, 1858).pgn": "Scacchi — Opera game (Morphy, 1858).pgn", replay of 1. e4 e5 2. Nf3 d6 ...; two Right presses marked e5 (B03). |
 | 232, 233, 237, 239, 240, 241 | Lectern e2e (`tests/e2e/lectern.sh`) | PASS | Pages, Contents, highlight + note, bookmark, find, reopen on the same page, export to /Notes, second account sees nothing. |
 | 283, 286, 288, 289, 290 | Cantoria e2e (`tests/e2e/cantoria.sh`) | PASS | Library of four, play/seek, Space/Left/Right/Shift+Right/Shift+Left, shuffle, repeat cycle, queue, drag, playlist survives a reload. |
