@@ -2,8 +2,8 @@ import fs from 'fs';
 const OUT = new URL('../walls', import.meta.url).pathname; // run: node web/theme/tools/make-walls.mjs
 fs.mkdirSync(OUT, { recursive: true });
 const P = {
-  day:       { base: '#c9ad86', light: '#d6be98', mid: '#bfa078', dark: '#a27e58', line: '#7a5737', bone: '#dcc7a2', loz: '#b39570', well: '#b9986f', plaster: '#e3d8c4', grain: 0.07, mottle: 0.05 },
-  lamplight: { base: '#21170f', light: '#2f2217', mid: '#271b12', dark: '#170f09', line: '#0b0703', bone: '#4b3825', loz: '#170f09', well: '#170f09', plaster: '#22180f', grain: 0.10, mottle: 0.07 },
+  day:       { base: '#c9ad86', light: '#d6be98', mid: '#bfa078', dark: '#a27e58', line: '#7a5737', bone: '#dcc7a2', loz: '#b39570', well: '#b9986f', plaster: '#e3d8c4', grain: 0.07, mottle: 0.04 },
+  lamplight: { base: '#21170f', light: '#2f2217', mid: '#271b12', dark: '#170f09', line: '#0b0703', bone: '#4b3825', loz: '#170f09', well: '#170f09', plaster: '#22180f', grain: 0.10, mottle: 0.045 },
 };
 const svg = (w, h, body, vb) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb || `0 0 ${w} ${h}`}" preserveAspectRatio="none">${body}</svg>\n`;
 const f = n => +n.toFixed(2);
@@ -20,11 +20,11 @@ function certosina(c) {
 }
 
 function spina(c) {
-  const S = 12, CW = 48, W = 96, H = 24; let body = `<rect width="${W}" height="${H}" fill="${c.base}"/>`;
+  const S = 20, CW = 80, W = 160, H = 40; let body = `<rect width="${W}" height="${H}" fill="${c.base}"/>`;
   body += `<clipPath id="a"><rect x="0" y="0" width="${CW}" height="${H}"/></clipPath><clipPath id="b"><rect x="${CW}" y="0" width="${CW}" height="${H}"/></clipPath>`;
   let a = '', b = '';
-  for (let k = -8, i = 0; k <= 12; k++, i++) {
-    const y0 = k * S, fill = (k % 2 + 2) % 2 ? c.light : c.mid;
+  for (let k = -6, i = 0; k <= 8; k++, i++) {
+    const y0 = k * S, fill = (k % 2 + 2) % 2 ? c.light : c.base;
     a += `<polygon points="0,${y0} ${CW},${y0 - CW} ${CW},${y0 - CW + S} 0,${y0 + S}" fill="${fill}" stroke="${c.line}" stroke-width="0.6" stroke-opacity="0.35"/>`;
     b += `<polygon points="${CW},${y0 - CW} ${W},${y0} ${W},${y0 + S} ${CW},${y0 - CW + S}" fill="${fill}" stroke="${c.line}" stroke-width="0.6" stroke-opacity="0.35"/>`;
   }
@@ -56,9 +56,9 @@ function graticola(c) {
 }
 
 function intonaco(c) {
-  const T = 200;
+  const T = 400;
   return svg(T, T, `<filter id="g" filterUnits="userSpaceOnUse" x="0" y="0" width="${T}" height="${T}"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`
-    + `<filter id="m" filterUnits="userSpaceOnUse" x="0" y="0" width="${T}" height="${T}"><feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`
+    + `<filter id="m" filterUnits="userSpaceOnUse" x="0" y="0" width="${T}" height="${T}"><feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`
     + `<rect width="${T}" height="${T}" fill="${c.plaster}"/><rect width="${T}" height="${T}" filter="url(#m)" opacity="${c.mottle}"/><rect width="${T}" height="${T}" filter="url(#g)" opacity="${c.grain}"/>`);
 }
 
