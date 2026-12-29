@@ -113,12 +113,12 @@
 [data-accent="murex"] { --st-accent: #6e2f63; --st-accent-ink: #fffcf5; }
 
 [data-theme="lamplight"],
-[data-theme="lamplight"][data-accent="lapis"] { --st-accent: #8fb0ea; --st-accent-ink: #1c140d; }
-[data-theme="lamplight"][data-accent="vermilion"] { --st-accent: #f0896e; --st-accent-ink: #1c140d; }
-[data-theme="lamplight"][data-accent="verdigris"] { --st-accent: #5fbdaf; --st-accent-ink: #1c140d; }
-[data-theme="lamplight"][data-accent="ochre"] { --st-accent: #e0ac52; --st-accent-ink: #1c140d; }
-[data-theme="lamplight"][data-accent="malachite"] { --st-accent: #74c48a; --st-accent-ink: #1c140d; }
-[data-theme="lamplight"][data-accent="murex"] { --st-accent: #d094c4; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="lapis"] { --st-accent: #8aa8dc; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="vermilion"] { --st-accent: #e8876b; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="verdigris"] { --st-accent: #64b5a7; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="ochre"] { --st-accent: #d9a650; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="malachite"] { --st-accent: #7dbd8c; --st-accent-ink: #1c140d; }
+[data-theme="lamplight"][data-accent="murex"] { --st-accent: #c993bd; --st-accent-ink: #1c140d; }
 
 /* Derived tokens. Declared on every themed element so nested themes recompute them. */
 :root,
