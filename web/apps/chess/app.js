@@ -493,6 +493,10 @@ export default function Scacchi({ win, os, args }) {
   const targets = selected >= 0 && canMove ? legalMoves(state).filter((m) => m.from === selected) : [];
   const checkSq = gameStatus([state]).check || (ply === last && boardStatus.check) ? kingSquare(state.board, state.turn) : -1;
   const mat = material(state.board);
+  // Pieces taken in this game: missing now but present at the game's start (puzzles and FEN starts begin with fewer pieces).
+  const startLost = material(rep.states[0].board).lost;
+  const minus = (a, b) => { const left = [...a]; for (const t of b) { const i = left.indexOf(t); if (i >= 0) left.splice(i, 1); } return left; };
+  const lostNow = { w: minus(mat.lost.w, startLost.w), b: minus(mat.lost.b, startLost.b) };
   const rows = [];
   for (let i = 0; i < rep.moves.length; i += 2) rows.push(i);
   const firstBlack = rep.states[0].turn === 'b';
@@ -532,7 +536,7 @@ export default function Scacchi({ win, os, args }) {
   });
 
   const lostRow = (color) => {
-    const taken = mat.lost[color === 'w' ? 'b' : 'w'];
+    const taken = lostNow[color === 'w' ? 'b' : 'w'];
     const lead = color === 'w' ? mat.balance : -mat.balance;
     return html`<span class="chess-taken" aria-label=${`${SIDE[color]} has taken ${taken.length} piece${taken.length === 1 ? '' : 's'}`}>
       ${taken.map((t) => html`<${PieceIcon} piece=${color === 'w' ? t : t.toUpperCase()} size=${18} />`)}

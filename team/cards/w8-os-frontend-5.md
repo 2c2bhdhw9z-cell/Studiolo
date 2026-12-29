@@ -25,7 +25,7 @@ Unit tests (perft, every special rule). Real browser on your port at 1440×900 w
 Fill in the Report section and commit: what you built, 12 to 15 proposed feature lines under `## Scacchi`, gaps, requests.
 
 ## Report
-(filled in by os-frontend-5, 07:52 UTC)
+(filled in by os-frontend-5, 07:52 UTC; last full browser run 07:53, 26/26 checks pass)
 
 ### What I built (`web/apps/chess/`, all our own code)
 - `rules.js` (pure): legal moves with castling on both sides (no castling out of, through or into check), en passant (incl. the rank-pin case), promotion to any piece, check, checkmate, stalemate, threefold repetition, fifty-move rule, insufficient material (bare kings, one minor, same-colour bishops); SAN out (with file/rank/square disambiguation, `+`/`#`) and lenient SAN in (`0-0`, `e8Q`, `Ng1f3`, `e2e4`, `!?`); FEN load (with plain-word errors) and save; PGN export (Seven Tag Roster, SetUp/FEN, 80-column lines) and import (comments, `;`, variations, NAGs, results); `whyIllegal()` for the refusal note; perft.
@@ -62,6 +62,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - Threefold repetition and the fifty-move rule end the game as a draw automatically (no claim button); insufficient material too.
 - Starting a new game while one is in progress keeps the old one in Games as "Not finished" instead of asking.
 - The board woods and piece colours are fixed values in `app.css` (`--chess-*` custom properties, slightly dimmed in lamplight): white pieces must stay light and black dark in both themes, like the app icons. Highlights, check ring, dots and everything around the board use tokens.
+- Captured pieces are counted from the game's own start position (so puzzles and FEN starts show only what was taken in play); the +number is the real material difference on the board.
 - Opening a PGN with an illegal move shows the game up to that move with a warning; only the first game of a multi-game PGN is read.
 
 ### Gaps
