@@ -200,6 +200,12 @@ export default function Cabinet({ win, os, args }) {
       });
     } catch (err) {
       if (seq !== loadSeq.current) return;
+      if (l.kind === 'folder' && err.code === 'not_dir') {
+        // Opened on a file (args.path): show its folder with the file selected.
+        setSelectAfter(l.path);
+        setLoc({ kind: 'folder', path: parentOf(l.path) });
+        return;
+      }
       setEntries([]);
       setError(err.status === 404 ? 'gone' : err.message);
     } finally {
