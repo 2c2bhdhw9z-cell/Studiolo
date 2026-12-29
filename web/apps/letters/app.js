@@ -35,7 +35,7 @@ function listDate(iso, h24) {
   return d.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
 }
 const fullDate = (iso, h24) => (iso ? new Date(iso).toLocaleString([], { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', ...hourOpt(h24) }) : '');
-const isTyping = (el) => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+const isTyping = (el) => !!el && ((el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 const names = (list) => (list || []).map(personName).join(', ');
 const stamp = (m) => m.sentAt || m.updatedAt || m.createdAt || '';
 
