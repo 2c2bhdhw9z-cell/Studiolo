@@ -53,6 +53,13 @@
 | 264 | Tape (Reckoner) | PASS (reload part) | All five calculations were still on the Tape after a reload. |
 | 269 | New board (Tavola) | REWORD | Tavola opened from the App Cabinet shows "No board open" with a **New board** button; there is no Board menu until a board is open. The New board button, "Ideas", Enter gave "Tavola — Ideas.tavola" and Ideas.tavola in /Documents. |
 | 348 | Sample deck (Proscenio) | PASS | "The art of the studiolo" opened with the sorter, slide 3 with the Gubbio studiolo picture, notes on slide 1 (F03). |
+| 183 | Export and import .ics (Almanac) | PASS (import half) | "Import .ics…", Documents, double-click Concerts.ics: a "Concerts" calendar appeared with Madrigals at the Oratorio (Jan 8), Organ recital (Jan 15) and Early music festival (Jan 22, 2027). Export not tried. |
+| 191 | History kept on the server | PASS | After a reload, a click into Console and Up gave "theme lamplight"; Ctrl+R "mkd" found "mkdir -p Projects/2027"; `history` listed 14 numbered commands. Other account not tried. |
+| 196 | mkdir, cp and mv | PASS | `tree Projects` drew 2027/Old with Reading, Recipes, Ideas.md and Welcome to Commonplace.md: "4 folders, 4 files" (J01). |
+| 198 | System facts | PASS | `who` "Demo (you)", `uptime` "Studiolo up 0 minutes, 1 person online…", `df` "13 MB used, 1011 MB free, 1.0 GB", `whoami` "demo". |
+| 199 | Theme, notifications and keys | PASS | `notify "Tea is ready"` made the bell "Notifications, 1 unread"; `theme day` and `theme lamplight` switched the theme; Ctrl+C left "^C"; Ctrl+L cleared the screen. |
+| 231 | Add to library (Lectern) | PASS | Add to library, Notes, Welcome to Commonplace.md, Open: "A book of things worth keeping" joined the shelf (L02). |
+| 294 | Sample song (Monochord) | PASS | "La Monocorda.mono" under Songs in Documents opened "Monochord — La Monocorda.mono"; Play started it (pattern chip "is-playing", J02). |
 | 346 | Open a PGN from Cabinet | PASS | Double-click "Opera game (Morphy, 1858).pgn": "Scacchi — Opera game (Morphy, 1858).pgn", replay of 1. e4 e5 2. Nf3 d6 ...; two Right presses marked e5 (B03). |
 | 230-244 | Lectern e2e (`tests/e2e/lectern.sh`) | PASS | Pages, Contents, highlight + note, bookmark, find, reopen on the same page, export to /Notes, second account sees nothing. |
 | 283-292 | Cantoria e2e (`tests/e2e/cantoria.sh`) | PASS | Library of four, play/seek, Space/Left/Right/Shift+Right/Shift+Left, shuffle, repeat cycle, queue, drag, playlist survives a reload. |
