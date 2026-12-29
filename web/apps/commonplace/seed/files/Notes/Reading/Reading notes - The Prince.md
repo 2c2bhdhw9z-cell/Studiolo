@@ -4,9 +4,11 @@ Written in 1513 and dedicated to Lorenzo de' Medici. #reading #politics
 
 ## Passages
 
-> Everyone sees what you appear to be, few experience what you really are.
+From W. K. Marriott's translation (1908).
 
-> Whoever is the cause of another becoming powerful is ruined.
+> Every one sees what you appear to be, few really know what you are.
+
+> He who is the cause of another becoming powerful is ruined.
 
 ## Chapters so far
 
