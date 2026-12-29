@@ -7,7 +7,7 @@ All icons are generated: edit `tools/apps-a.mjs`, `tools/ui-a.mjs` or `tools/fil
 ## Use
 
 - **App icons** `apps/<id>.svg`, one per app id in PLAN.md plus `welcome`: manifest `"icon": "/theme/icons/apps/<id>.svg"`, shown as `<img>` (16 px title bar, 20 px command bar, 26 px shelf, 40 px App Cabinet). Full colour, fixed: they read on parchment, on the dark shelf and in Lamplight.
-- **Interface glyphs** `ui/<name>.svg` (145 names): `<Icon name="trash" />` and `<IconButton icon="trash" label="Delete" />` from `/ui/index.js` draw them as CSS masks in `currentColor`, so they take any token colour. In plain CSS: `background: currentColor; mask: url(/theme/icons/ui/trash.svg) center / contain no-repeat;`.
+- **Interface glyphs** `ui/<name>.svg` (the 145 names on the card plus folder-plus, file-plus, hash, eyedropper, backspace, dice, location, move, sliders, wave): `<Icon name="trash" />` and `<IconButton icon="trash" label="Delete" />` from `/ui/index.js` draw them as CSS masks in `currentColor`, so they take any token colour. In plain CSS: `background: currentColor; mask: url(/theme/icons/ui/trash.svg) center / contain no-repeat;`.
 - **File types** `files/<kind>.svg`: folder, folder-open, file, text, markdown, folio, abacus, csv, image, audio, video, pdf, code, archive, json, tavola, deck, mono, trash. Full colour `<img>`, 16 to 48 px. Suggested mapping: `.md` markdown, `.txt` text, `.folio` folio, `.abacus` abacus, `.csv` csv, `.png .jpg .jpeg .gif .webp .svg` image, `.wav .mp3 .ogg .m4a .flac` audio, `.mp4 .webm .mov` video, `.pdf` pdf, `.js .mjs .css .html .py .sh` code, `.json` json, `.zip .tar .gz` archive, `.tavola` tavola, `.deck` deck, `.mono` mono; anything else file.
 
 ## Rules (keep new icons in the family)
