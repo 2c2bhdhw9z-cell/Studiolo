@@ -42,7 +42,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 Files: `web/apps/almanac/` (`manifest.json`, `app.js` 900 lines, `model.js`, `app.css`, `seed/data/calendars.json`, `seed/data/events.json`, `seed/files/Documents/Concerts.ics`) and `tests/unit/almanac-model.test.mjs`.
 - `model.js` holds the pure parts: local date keys, month grids by `weekStart`, `defaultStart` (today: the next full hour after now, so 21:30 gives 22:00 and 23:40 gives 00:00 tomorrow; another day: 09:00), repeat expansion (daily, weekdays, weekly, monthly with the 31st falling back to the month's last day, yearly with 29 Feb falling back to 28 Feb, `until`), keeping the wall-clock time across daylight saving, the next reminder, side-by-side layout of overlapping events, and `.ics` export and import (RRULE, UNTIL, VALARM, escaped text, all-day `VALUE=DATE`).
 - `app.js` has a sidebar (New event, a small month with dots on busy days, calendars with tick boxes and a "…" menu, Show tasks, Import .ics…) and a toolbar (Today, previous and next, the period, Month/Week/Day/Agenda/Year, Search). It covers every P1 item on the card. Keys while the window is focused and nothing is being typed: T, ←/→/↑/↓, J/K, M, W, D, A, Y, N (new event) and / (search). The view and Show tasks are kept in settings (`app.almanac.view`, `app.almanac.showTasks`). Week start and 24-hour time follow Settings live.
-- Reminders: `PUT /api/reminders/by-ref` with `ref {app:'almanac',collection:'events',id}`, `tz` and the next occurrence's time. A daily, weekly, monthly or yearly series without "Until" passes the same `repeat` to the server, so every occurrence fires with Almanac closed. Deleting an event removes its reminders, and Undo puts them back.
+- Reminders: `PUT /api/reminders/by-ref` with `ref {app:'almanac',collection:'events',id}`, `tz` and the next occurrence's time. A series without "Until" passes its `repeat` to the server when the server keeps the right day: always for daily and weekly, and for weekdays, monthly (days 1 to 28) and yearly only when the reminder falls on the event's own day. Then every occurrence fires with Almanac closed. Deleting an event removes its reminders, and Undo puts them back.
 - Seed: Personal (lapis), Studio (verdigris) and Feast days (vermilion) with fixed ids, plus 15 events. They include two today (10:00 and 13:00), one at 14:30 tomorrow, a weekly class, weekday walks, a monthly meeting, a two-day all-day fair, and yearly feasts: St. Luke on 18 October, St. Sylvester, Epiphany and Candlemas. `Documents/Concerts.ics` is a sample to import.
 
 ### Verified in the browser (port 18108, 1440×900, fresh DATA_DIR each run; `agent-browser errors` empty in every run)
@@ -60,7 +60,9 @@ Screenshots are in `/projects/sandbox/ops/shots/os-frontend-3/`.
 - **Live update.** A second tab added an event while the first had the New event dialog open with "Half-typed tit". The text, focus and caret (14) stayed, typing went on normally, and the event appeared in the week behind the dialog (`20-live-update.png`).
 - **Second account.** "ottavia" sees only its own 15 sample events and 3 calendars, with nothing from demo's import (`18-second-account.png`).
 - **Both themes.** Lamplight (`01-week.png`, `19-month-fixed.png`) and Day (`16-month-day-theme.png`, `17-week-day-theme.png`). Year view: `24-year.png`.
-- **Unit tests.** `node --test tests/unit/almanac-model.test.mjs` passes 7/7 in UTC, Europe/Rome, America/New_York and Pacific/Kiritimati.
+- **Unit tests.** `node --test tests/unit/almanac-model.test.mjs` passes 8/8 in UTC, Europe/Rome and America/New_York (7/7 also in Pacific/Kiritimati before the 8th test was added).
+- **Independent review (05:39).** It found two bugs, both fixed and tested. First: a monthly or yearly series whose reminder fell on another day ("The day before"), or a monthly series on the 29th to 31st, would have had its reminder shifted by the server's repeat rule. Such series now get a one-shot reminder for the next occurrence (`serverRepeat` in `model.js`). Second: `.ics` import turned a typed `\\n` in notes into a line break.
+- **Unsaved edits.** While the event dialog holds changes, the window shows the unsaved dot and closing it asks first (checked in the browser).
 
 ### Proposed feature lines
 ## Almanac
@@ -89,7 +91,7 @@ Screenshots are in `/projects/sandbox/ops/shots/os-frontend-3/`.
 - Clicking an event in Week or Day view opens the popover. A drag of 5 px or more moves it, in 15-minute steps. Creating snaps to 30 minutes.
 
 ### Gaps
-- A series with "Until", or a weekdays series whose reminder falls on the day before, gets a one-shot reminder for its next occurrence only. It is set again when the event is saved, not when an occurrence passes.
+- Some series get a one-shot reminder for the next occurrence only: series with "Until", and weekdays, monthly or yearly series whose reminder falls on the day before (or monthly on the 29th to 31st). That reminder moves on when the event is saved or when Almanac opens, not by itself while Almanac stays closed.
 - There are no exceptions for a single occurrence (move or delete just one).
 - Drag-to-create stays inside one day column. Multi-day events show on each day, not as one bar spanning the days.
 - Reminders of hidden calendars still fire.
