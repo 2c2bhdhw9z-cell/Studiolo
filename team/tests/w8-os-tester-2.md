@@ -1,12 +1,12 @@
 # w8-os-tester-2: Cantoria, Monochord, Diario and Rubrica lines, tested in a real browser
 
-- Tester: os-tester-2, 07:24 to 08:05 UTC, 2026-12-29. Build: `main` at 2073f16 (branch `os-tester-2/w8`), `node server/index.js` with a fresh `DATA_DIR` for every run, agent-browser at 1440x900, browser zone UTC.
+- Tester: os-tester-2, 07:24 to 08:06 UTC, 2026-12-29. Build: `main` at 2073f16 (branch `os-tester-2/w8`), `node server/index.js` with a fresh `DATA_DIR` for every run, agent-browser at 1440x900, browser zone UTC.
 - Accounts: demo / demo in two sessions per app, plus a new account made with "Create an account" (otto, or ottavia for Diario).
 - Method: real clicks, double-clicks, right-clicks and pointer drags (`mouse move/down/up`), real keys (`press`, one press per character for all typed text). `eval` only read state (DOM text, input values and carets, `audio.currentTime`, canvas pixels, the data and files APIs). Native `<select>` fields (Monochord Mode and Root) were set with `agent-browser select`.
-- Ports: 18115, 18215, 18315, 18415 (one run at a time). Scripts and logs: `/projects/sandbox/ops/os-tester-2/w8/` (`c1.sh` Cantoria, `m1.sh` Monochord, `d1.sh` Diario, `r1.sh` Rubrica, `f1.sh` and `s1.sh` re-checks, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-2/w8/` (`c-*`, `m-*`, `d-*`, `r-*`, `f-*`, `s-*`). `agent-browser errors` was empty in every session of every run.
+- Ports: 18115, 18215, 18315, 18415 (one run at a time). Scripts and logs: `/projects/sandbox/ops/os-tester-2/w8/` (`c1.sh` Cantoria, `m1.sh` Monochord, `d1.sh` Diario, `r1.sh` Rubrica, `f1.sh`, `s1.sh` and `x1.sh` re-checks, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-2/w8/` (`c-*`, `m-*`, `d-*`, `r-*`, `f-*`, `s-*`, `x-*`). `agent-browser errors` was empty in every session of every run.
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line contains only what I reproduced. **FAIL** = could not be reproduced as written here; the line is left out.
 
-**Totals: 44 PASS, 4 REWORD, 3 FAIL** (Cantoria 10 / 1 / 1, Monochord 11 / 1 / 1, Diario 12 / 0 / 1, Rubrica 11 / 2 / 0). None of the 3 FAILs is a proven app bug: one is media keys (cannot be pressed here), two are "changed elsewhere" lines my runs did not reach (see notes). Judge checks: 24 PASS, 0 FAIL.
+**Totals: 46 PASS, 4 REWORD, 1 FAIL** (Cantoria 10 / 1 / 1, Monochord 12 / 1 / 0, Diario 13 / 0 / 0, Rubrica 11 / 2 / 0). The one FAIL is Cantoria's media keys, which cannot be pressed here; it is not a proven app bug. Judge checks: 6 PASS, 0 FAIL (each across all four apps).
 
 ## Cantoria (w7-os-frontend-4)
 
@@ -40,7 +40,7 @@
 | 9 | Copy and clear | PASS | m-15-clear-confirm | Edit: Copy A to B / C / D, Clear pattern A. Copy A to C gave C 9 notes; "Clear pattern C" + confirm emptied it (the item names the current pattern). |
 | 10 | Play live | PASS | m1.log, f-m-space | A S D F G H J K lit 8 different rows, low to high. Space started (playhead 4 → 9, "Stop") and stopped. Once (m1.log) Space right after the live keys did not start; it did in the re-check. |
 | 11 | Autosave | PASS | m-14-after-reload | "Saved"; after a reload: 9 notes, tempo 97, song order A B. |
-| 12 | Changed elsewhere | FAIL | m-16-changed-elsewhere | Not reached: the second session restored "Monochord — My tune.mono" and the App Cabinet opened a second Monochord window on top, so my clicks hit the wrong window. Left out; please try by hand. |
+| 12 | Changed elsewhere | PASS | x-m-conflict, x-m-kept | Re-check (x1.log): a second session restored the same song window. A note changed in the first session saved; a note changed in the second then gave "This song was changed somewhere else since you opened it." with Load the other version and Keep mine; Keep mine saved. (First try, m-16: the App Cabinet had opened a second Monochord window on top, so my clicks missed.) |
 | 13 | Export WAV | PASS | m-17-export-toast, m-18-cantoria-plays | Toast "Exported “My tune.wav” to Music (7 s). Play" (1,296,408 B); Play opened "Cantoria — My tune" by Demo, playing at 3.2 s. |
 
 ## Diario (w7-os-frontend-6)
@@ -59,7 +59,7 @@
 | 10 | Export | PASS | d-13-export-dialog, d-14-export-toast, d-15-export-opened | "Exported 2 entries to /Documents/Diario 2026-12-29.md." Open gave "Commonplace — Diario 2026-12-29". |
 | 11 | Private journal | PASS | d-23-signed-out, d-24-ottavia | Mark menu > Sign out, Create an account "ottavia": empty page, no squares, Entries 0; server `[]`. |
 | 12 | Commonplace search | PASS | d-16-ctrlk | Ctrl+K "lemon": group "Diario" with "Tuesday, December 29, 2026" and the snippet. ottavia saw no Diario group (d-25). |
-| 13 | Changed elsewhere | FAIL | d-18..d-20 | Not reached: Export's Open had put Commonplace on top, so my first session's keys went there. Left out; please try by hand. |
+| 13 | Changed elsewhere | PASS | x-d-notice, x-d-banner, x-d-kept | Re-check (x1.log): while the first session typed, the second added " S2" and saved. The first showed "This page was changed in another window." and kept its text; when it stopped: "… Your words are still here and not saved." with Keep mine / Load the other version. Keep mine saved the first session's text on the server. (First try missed: Commonplace was on top.) |
 
 ## Rubrica (w7-os-frontend-6)
 
@@ -94,7 +94,7 @@
 1. No line failed because of an app bug. The nearest: Cantoria's **Shift+Left restarts the song** once it has played over 3 s; only a second press goes to the previous song (the corrected line says so).
 2. Monochord: once, Space right after the A–K live keys did not start playback (m1.log); in the re-check it did. Please try by hand.
 3. Monochord is not single-window: with a song window already open (restored in a second session), the App Cabinet opens a second Monochord window on top.
-4. Not reproduced here, please try by hand: media keys (Cantoria), "Changed elsewhere" in Monochord and Diario, a phone-number search in Rubrica, the address in a vCard import.
+4. Not reproduced here, please try by hand: media keys (Cantoria), a phone-number search in Rubrica, the address in a vCard import.
 
 ## Final lines for FEATURES.md (all reproduced as written)
 
@@ -124,6 +124,7 @@
 - Copy and clear: click Edit next to the pattern letters and choose "Copy A to C", or "Clear pattern A" and confirm.
 - Play live: with Monochord focused, press A S D F G H J K to play the eight notes of the mode in the chosen voice; Space starts and stops.
 - Autosave: set a note, wait until it says Saved, reload the page, and the song comes back with its notes, tempo and song order.
+- Changed elsewhere: open the same song in two browser tabs, change a note in the first, then change a note in the second, and the second says "This song was changed somewhere else" with Load the other version or Keep mine.
 - Export WAV: click Export WAV and a toast names "<song>.wav" in Music; click Play on the toast and Cantoria plays it under the song's name.
 
 ## Diario
@@ -139,6 +140,7 @@
 - Export: click Export, choose "Whole journal as Markdown…" or the month, and press Save; the toast names the file in /Documents, and its Open button opens it.
 - Private journal: write an entry, sign out from the Studiolo mark menu, create a new account in the same browser and open Diario; its page, heatmap and stats are empty.
 - Commonplace search: with Diario open, press Ctrl+K and type a word from an entry; the entry is listed under "Diario" with its date and a snippet.
+- Changed elsewhere: edit today's entry in a second browser while typing in the first; the first shows "This page was changed in another window" without touching your text, and "Keep mine" saves yours.
 
 ## Rubrica
 - Contacts: open Rubrica from the App Cabinet (Connect); the demo account has eight contacts, with the favourites Isabella d'Este and Leonardo da Vinci first and the rest from A to Z.
@@ -156,4 +158,4 @@
 - Add a resident: in "People on this Studiolo" click the add-person button next to Lorenzo Ghiberti; he becomes a contact whose card has "Write a letter" and "Message".
 ```
 
-Left out (3 lines): Cantoria "Media keys", Monochord "Changed elsewhere" and Diario "Changed elsewhere". Corrected (4): Cantoria "Player keys", Monochord "Sample song", Rubrica "Search" and "vCard import". All four apps are done.
+Left out (1 line): Cantoria "Media keys". Corrected (4): Cantoria "Player keys", Monochord "Sample song", Rubrica "Search" and "vCard import". All four apps are done.
