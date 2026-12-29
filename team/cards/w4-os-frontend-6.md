@@ -31,7 +31,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 Salon (`salon`, "Chat", category `connect`, order 55, `single: true`), against os-backend-3's chat API. No server or shell files changed.
 - `web/apps/salon/manifest.json`, `app.js` (980 lines), `app.css` (366 lines, tokens only, scoped under `.salon`).
 - `web/apps/salon/model.js` (220 lines): pure helpers for message text (bold, italic, strike, inline and fenced code, quotes, http(s) links, @mentions), grouping and the New line, the mention picker, typing and "who reacted" labels, and "seen by".
-- `tests/unit/salon-model.test.mjs`: 12 tests. `node --test tests/unit/*.test.mjs` passes 50/50.
+- `tests/unit/salon-model.test.mjs`: 12 tests, including code fences, links, mentions inside words and e-mail addresses, and the New line. `node --test tests/unit/*.test.mjs` passes 50/50.
 
 What a person gets:
 - **Sidebar.**
@@ -84,7 +84,12 @@ Scripts are in `/projects/sandbox/ops/os-frontend-6/` (`t1.sh` to `t5.sh`). Scre
   - The new topic and the rename to "Bottega" reached Ana live (`t51`). Ana's Room > Leave room moved her to General, and demo's member count went to 1.
 - **Narrow window** (`t61`, `t63`): I dragged the window's corner down to its minimum size. The sidebar shrinks to 200 px, the members panel floats over the messages, and a long topic ends in "…".
 - `agent-browser errors` was empty for all three sessions in every run.
-- An independent review found 2 bugs, both fixed and retested (`t40`, `t41`): opening a room at the New line marked everything read, and a second click on the same notification did nothing.
+- Two independent code reviews found 4 bugs. All are fixed:
+  - Opening a room at the New line marked everything read. Retested in `t40`.
+  - A second click on the same notification did nothing. Retested in `t41`.
+  - Code typed on the opening ``` line was dropped. Retested in the browser and covered by a unit test (`t64-a-codeblock.png`).
+  - A failed send could lose its text when the person had started typing again. The fix is in the code; I did not try it in the browser.
+- I also fixed two smaller issues: keys of an input method composition are left alone, and the typing signal is throttled per room.
 
 ### Proposed feature lines
 ## Salon
@@ -111,6 +116,7 @@ Scripts are in `/projects/sandbox/ops/os-frontend-6/` (`t1.sh` to `t5.sh`). Scre
 - Mentions are highlighted only for usernames of the room's members, the same people the server notifies.
 - The emoji set is fixed at six. There is no full emoji picker.
 - The hover toolbar is also reachable from the keyboard: it shows on `:focus-within` when you Tab into a message's buttons.
+- Switching rooms while editing a message cancels the edit and leaves the message as it was. The composer draft and reply are kept.
 
 ### Known gaps
 - **The sandbox browser has no emoji font.** In `agent-browser` screenshots, emoji show as blank space: reaction chips read " 1" and the hover toolbar buttons look empty. Their accessible names still say "React with 👍" and "👍 1: Demo". Real browsers on Windows, macOS, Linux desktops and phones have emoji fonts. Testers working in this sandbox should use the snapshot names.
