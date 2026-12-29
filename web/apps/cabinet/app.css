@@ -118,6 +118,12 @@
   white-space: nowrap;
 }
 .cab-colhead span { cursor: default; }
+.cab-colhead > * { justify-self: start; height: auto; min-height: 0; }
+.cab-colhead > .cab-num { justify-self: end; }
+.cab-nav { min-width: 28px; padding: 0 var(--st-space-1); }
+.cab-nav__g { width: 14px; height: 14px; }
+.cab-nav__g--back { transform: rotate(180deg); }
+.cab-nav__g--up { transform: rotate(-90deg); }
 .cab-colhead button:hover { color: var(--st-ink); }
 .cab-list .cab-item { min-height: 30px; border-radius: 0; }
 .cab-num { text-align: right; justify-self: end; font-variant-numeric: tabular-nums; }

@@ -4,7 +4,7 @@ import { html, useState, useEffect, useRef, useMemo, useLayoutEffect } from '/os
 import { api } from '/os/api.js';
 import { APPS } from '/os/apps.js';
 import {
-  Button, IconButton, SearchField, MenuButton, Segmented, Sidebar, SidebarHeading, SidebarItem, showContextMenu,
+  Button, Glyph, SearchField, MenuButton, Segmented, Sidebar, SidebarHeading, SidebarItem, showContextMenu,
   confirm, prompt, toast, Dialog, ProgressBar, EmptyState, Spinner, formatBytes, formatDate, formatTime, formatRelative, cx,
 } from '/ui/index.js';
 import {
@@ -38,6 +38,10 @@ function useKindIcon(kind) {
     if (st === 'ok' || st === 'missing') return undefined;
     let alive = true;
     let p = iconState.get(kind);
+    if (p === 'ok' || p === 'missing') {
+      force((n) => n + 1);
+      return undefined;
+    }
     if (!p) {
       p = new Promise((resolve) => {
         const img = new Image();
@@ -1157,9 +1161,9 @@ export default function Cabinet({ win, os, args }) {
 
   return html`<div class=${cx('cab', focusedCls)} ref=${rootRef} onKeyDown=${onKeyDown}>
     <div class="cab-toolbar" role="toolbar" aria-label="Cabinet">
-      <${IconButton} icon="arrow-left" label="Back (Alt+Left)" size="s" disabled=${!back_} onClick=${back} />
-      <${IconButton} icon="arrow-right" label="Forward (Alt+Right)" size="s" disabled=${!fwd_} onClick=${forward} />
-      <${IconButton} icon="arrow-up" label="Up (Backspace)" size="s" disabled=${!inFolder || loc.path === '/'} onClick=${up} />
+      <${Button} variant="quiet" size="s" class="cab-nav" aria-label="Back" title="Back (Alt+Left)" disabled=${!back_} onClick=${back}><${Glyph} name="chevron-right" class="cab-nav__g cab-nav__g--back" /><//>
+      <${Button} variant="quiet" size="s" class="cab-nav" aria-label="Forward" title="Forward (Alt+Right)" disabled=${!fwd_} onClick=${forward}><${Glyph} name="chevron-right" class="cab-nav__g" /><//>
+      <${Button} variant="quiet" size="s" class="cab-nav" aria-label="Up" title="Up to the enclosing folder (Backspace)" disabled=${!inFolder || loc.path === '/'} onClick=${up}><${Glyph} name="chevron-right" class="cab-nav__g cab-nav__g--up" /><//>
       <nav class="cab-crumbs" aria-label="Path">
         ${crumbs.map((c, i) => html`${i > 0 && html`<span class="cab-crumbs__sep" aria-hidden="true">›</span>`}${c.path !== null && i < crumbs.length - 1
           ? html`<button type="button" class=${cx('cab-crumb', dropTarget === c.path && 'is-drop')} onClick=${() => goFolder(c.path)} ...${dropOn(c.path)}>${c.label}</button>`
