@@ -40,9 +40,8 @@ Fill in the Report section below and commit everything. Reply with: how many lin
 - Abacus "CSV": a new account has no CSV file to open or import; the line is now "CSV export" only.
 
 ### Judge-style checks
-- PASS: slow typing (1 key/s) in quick add and in a task title while a second session adds and completes tasks (text, caret and focus intact); sync between sessions in about 160 ms; "tonight 8pm" and "tomorrow" in an evening zone (America/Los_Angeles) give the right local dates; a reminder 2 minutes ahead arrived at 03:49:02 with Docket closed; Undo puts the task back in the same place with an identical server copy; Abacus click-and-type, SUM / AVERAGE / IF / VLOOKUP, and edit, Saved, edit, close, reopen; a new account sees none of demo's tasks.
+- PASS: slow typing (1 key/s) in quick add and in a task title while a second session adds and completes tasks (text, caret and focus intact); sync between sessions in about 160 ms; "tonight 8pm" and "tomorrow" in an evening zone (America/Los_Angeles) give the right local dates; a reminder 2 minutes ahead arrived at 03:49:02 with Docket closed; Undo puts the task back in the same place with an identical server copy; Abacus click-and-type, SUM / AVERAGE / IF / VLOOKUP, and edit, Saved, edit, close, reopen; a new account sees none of demo's tasks or workbooks (a demo-only workbook gives 404 to the other account).
 - **FAIL: Docket row-to-row drag reorder.** `agent-browser drag` and mouse down/move/up both leave the order unchanged on screen and on the server. Drops on sidebar lists and Board columns work.
-- Only partly checked: that a demo-only workbook stays hidden from a second account (the new account lists only its own sample workbook).
 
 ### Worst bug
 Docket: dragging a task onto another task in a list does nothing (C6 in the tests file). Second: typing a new due date in the details panel clears the task's time (15:00 became none), because the field is briefly empty while the year is typed and an empty date clears both. The line still passes, because it changes the date before the time.
