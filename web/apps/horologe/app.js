@@ -8,6 +8,7 @@ import WorldPane from './world.js';
 import AlarmsPane from './alarms.js';
 import TimerPane from './timer.js';
 import StopwatchPane from './stopwatch.js';
+import { unlockAudio } from './chime.js';
 
 const TABS = [
   { id: 'clock', label: 'Clock' },
@@ -37,7 +38,7 @@ export default function Horologe({ win, os, args }) {
     const label = TABS.find((t) => t.id === tab)?.label || '';
     win.setTitle(`Horologe — ${label}`);
   }, [tab]);
-  return html`<div class="hz">
+  return html`<div class="hz" onPointerDown=${unlockAudio} onKeyDown=${unlockAudio}>
     <div class="hz-tabs"><${Tabs} tabs=${TABS} value=${tab} onChange=${setTab} label="Clocks" /></div>
     <div class="hz-panes">
       ${TABS.map(({ id }) => {
