@@ -62,7 +62,17 @@ function intonaco(c) {
     + `<rect width="${T}" height="${T}" fill="${c.plaster}"/><rect width="${T}" height="${T}" filter="url(#m)" opacity="${c.mottle}"/><rect width="${T}" height="${T}" filter="url(#g)" opacity="${c.grain}"/>`);
 }
 
-const walls = { certosina, spina, cubi, graticola, intonaco };
+function ottagoni(c) {
+  const T = 56, k = T / (2 + Math.SQRT2), i = 4.5, ki = (T - 2 * i) / (2 + Math.SQRT2);
+  const oct = (o, cc, size) => `${o + cc},${o} ${o + size - cc},${o} ${o + size},${o + cc} ${o + size},${o + size - cc} ${o + size - cc},${o + size} ${o + cc},${o + size} ${o},${o + size - cc} ${o},${o + cc}`;
+  const r = (n) => +n.toFixed(2);
+  return svg(T, T, `<rect width="${T}" height="${T}" fill="${c.well}"/>`
+    + `<polygon points="${oct(0, r(k), T)}" fill="${c.light}" stroke="${c.line}" stroke-width="0.8" stroke-opacity="0.45"/>`
+    + `<polygon points="${oct(i, r(ki), T - 2 * i)}" fill="none" stroke="${c.bone}" stroke-width="0.8" stroke-opacity="0.7"/>`
+    + `<circle cx="${T / 2}" cy="${T / 2}" r="1.6" fill="${c.loz}" stroke="${c.line}" stroke-width="0.5" stroke-opacity="0.4"/>`);
+}
+
+const walls = { certosina, spina, cubi, graticola, intonaco, ottagoni };
 for (const [id, fn] of Object.entries(walls)) for (const t of ['day', 'lamplight']) fs.writeFileSync(`${OUT}/${id}-${t}.svg`, fn(P[t]));
 fs.writeFileSync(`${OUT}/walls.json`, JSON.stringify([
   { id: 'certosina', name: 'Certosina', description: 'Small inlaid stars and lozenges on a fine diagonal stringing, after the bone-and-wood inlay of the Certosa workshops.' },
@@ -70,5 +80,6 @@ fs.writeFileSync(`${OUT}/walls.json`, JSON.stringify([
   { id: 'cubi', name: 'Cubi', description: 'Tumbling-block cubes in three woods: the trompe-l\u2019oeil of the Urbino studiolo, kept soft.' },
   { id: 'graticola', name: 'Graticola', description: 'A cupboard lattice of crossed maple laths with small studs at every crossing.' },
   { id: 'intonaco', name: 'Intonaco', description: 'Plain lime plaster with a faint grain. The quietest wall.' },
+  { id: 'ottagoni', name: 'Ottagoni', description: 'Maple octagons with small walnut squares between them, like the inlaid floor of a Renaissance chapel.' },
 ], null, 2) + '\n');
 console.log(fs.readdirSync(OUT).join(' '));

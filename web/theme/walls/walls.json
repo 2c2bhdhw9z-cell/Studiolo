@@ -23,5 +23,10 @@
     "id": "intonaco",
     "name": "Intonaco",
     "description": "Plain lime plaster with a faint grain. The quietest wall."
+  },
+  {
+    "id": "ottagoni",
+    "name": "Ottagoni",
+    "description": "Maple octagons with small walnut squares between them, like the inlaid floor of a Renaissance chapel."
   }
 ]

@@ -20,7 +20,7 @@ Live reference: `/theme/guide.html` (no sign-in; `?theme=lamplight&accent=murex`
 
 ## Walls
 
-- Files `/theme/walls/<id>-day.svg` and `<id>-lamplight.svg`; list with names and descriptions in `/theme/walls/walls.json` (`certosina` default, `spina`, `cubi`, `graticola`, `intonaco`).
+- Files `/theme/walls/<id>-day.svg` and `<id>-lamplight.svg`; list with names and descriptions in `/theme/walls/walls.json` (`certosina` default, `spina`, `cubi`, `graticola`, `intonaco`, `ottagoni`).
 - Easiest: put `class="st-wall" data-wall="<id>"` on the element that shows the wall (the room). walls.css picks the right file for the current theme through `--st-wall-image`. Or set the background yourself: `background: var(--st-wall) url(/theme/walls/<id>-<theme>.svg) repeat;`.
 - Do not scale the tiles (they are drawn on whole pixels). Do not put text straight on a wall; put it on a surface or a `--st-shelf` plate.
 

@@ -13,13 +13,16 @@
 [data-wall="cubi"] { --st-wall-image: url("/theme/walls/cubi-day.svg"); }
 [data-wall="graticola"] { --st-wall-image: url("/theme/walls/graticola-day.svg"); }
 [data-wall="intonaco"] { --st-wall-image: url("/theme/walls/intonaco-day.svg"); }
+[data-wall="ottagoni"] { --st-wall-image: url("/theme/walls/ottagoni-day.svg"); }
 [data-theme="lamplight"] [data-wall="certosina"], [data-theme="lamplight"][data-wall="certosina"] { --st-wall-image: url("/theme/walls/certosina-lamplight.svg"); }
 [data-theme="lamplight"] [data-wall="spina"], [data-theme="lamplight"][data-wall="spina"] { --st-wall-image: url("/theme/walls/spina-lamplight.svg"); }
 [data-theme="lamplight"] [data-wall="cubi"], [data-theme="lamplight"][data-wall="cubi"] { --st-wall-image: url("/theme/walls/cubi-lamplight.svg"); }
 [data-theme="lamplight"] [data-wall="graticola"], [data-theme="lamplight"][data-wall="graticola"] { --st-wall-image: url("/theme/walls/graticola-lamplight.svg"); }
 [data-theme="lamplight"] [data-wall="intonaco"], [data-theme="lamplight"][data-wall="intonaco"] { --st-wall-image: url("/theme/walls/intonaco-lamplight.svg"); }
+[data-theme="lamplight"] [data-wall="ottagoni"], [data-theme="lamplight"][data-wall="ottagoni"] { --st-wall-image: url("/theme/walls/ottagoni-lamplight.svg"); }
 [data-theme="day"][data-wall="certosina"] { --st-wall-image: url("/theme/walls/certosina-day.svg"); }
 [data-theme="day"][data-wall="spina"] { --st-wall-image: url("/theme/walls/spina-day.svg"); }
 [data-theme="day"][data-wall="cubi"] { --st-wall-image: url("/theme/walls/cubi-day.svg"); }
 [data-theme="day"][data-wall="graticola"] { --st-wall-image: url("/theme/walls/graticola-day.svg"); }
 [data-theme="day"][data-wall="intonaco"] { --st-wall-image: url("/theme/walls/intonaco-day.svg"); }
+[data-theme="day"][data-wall="ottagoni"] { --st-wall-image: url("/theme/walls/ottagoni-day.svg"); }
