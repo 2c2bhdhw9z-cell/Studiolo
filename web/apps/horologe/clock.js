@@ -66,6 +66,8 @@ export default function ClockPane({ os, active }) {
   const [cityId, setCityId] = useState(() => (cityById(os.settings.get('app.horologe.sunCity')) ? os.settings.get('app.horologe.sunCity') : fallback));
   useEffect(() => os.settings.on('app.horologe.sunCity', (v) => cityById(v) && setCityId(v)), []);
   const city = cityById(cityId) || cityById(fallback);
+  // With no listed city for this zone and none picked, the dial names the zone ("UTC", "Denver"), not Rome.
+  const dialName = cityForZone(here) || cityId !== fallback || cityById(os.settings.get('app.horologe.sunCity')) ? city.name : here.split('/').pop().replace(/_/g, ' ');
 
   const ymd = ymdIn(city.zone, now);
   const dayKey = `${city.id}|${ymd.year}-${ymd.month}-${ymd.day}`;
@@ -126,7 +128,7 @@ export default function ClockPane({ os, active }) {
         const [x, y] = pt((i + 1) * 30, 110);
         return html`<text key=${'h' + i} class="hz-f-num12" x=${f2(x)} y=${f2(y)}>${i + 1}</text>`;
       })}
-      <text class="hz-f-label" x=${C} y="262">${city.name}</text>
+      <text class="hz-f-label" x=${C} y="262">${dialName}</text>
       <text class="hz-f-sub" x=${C} y="280">${isDay ? 'Sun is up' : 'Sun is down'}</text>
       ${hand(hourDeg, 72, 12, 'hz-f-hand-h')}
       ${hand(minDeg, 104, 14, 'hz-f-hand-m')}
