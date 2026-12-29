@@ -10,14 +10,13 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Files open in the browser: signed in, open http://127.0.0.1:8080/api/fs/read?path=%2FDocuments%2FWelcome%20to%20Studiolo.md and the welcome guide appears as text.
 - Pictures open as pictures: signed in, open http://127.0.0.1:8080/api/fs/read?path=%2FPictures%2FIntarsia.svg and an inlaid-wood pattern appears.
 - Download any file: signed in, open http://127.0.0.1:8080/api/fs/read?path=%2FDocuments%2FWelcome%20to%20Studiolo.md&download=1 and the browser saves `Welcome to Studiolo.md`.
-- Search inside files: signed in, open http://127.0.0.1:8080/api/fs/search?q=private and the welcome guide is listed with a short snippet around the word "private".
+- File search API: signed in, open http://127.0.0.1:8080/api/fs/search?q=private and the welcome guide is listed with a short snippet around the word "private".
 - Storage use: signed in, open http://127.0.0.1:8080/api/fs/usage and it shows the bytes used and the 1 GB quota (1073741824).
 - Files are private: in a signed-out browser, open http://127.0.0.1:8080/api/fs/list?path=/ and it answers "Please sign in."
 - System statistics: sign in as demo / demo, then open http://127.0.0.1:8080/api/stats and see the server uptime, Node version, CPU count and load, memory in use, the number of users and users online, and how many bytes your files use.
 - Statistics history: sign in as demo / demo, wait half a minute, open http://127.0.0.1:8080/api/stats/history and see a sample every 10 seconds with memory, load and users online.
 - Who is online: sign in as demo / demo and keep the desktop open, then open http://127.0.0.1:8080/api/presence in a second tab and see `Demo` listed.
 - Notifications are kept: sign in as demo / demo, open http://127.0.0.1:8080/api/notifications and see your notifications with the number unread; they are still there after a reload or a restart.
-- Reminders fire on time with no app open: sign in as demo / demo, run `fetch('/api/reminders',{method:'POST',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({at:new Date(Date.now()+60000).toISOString(),title:'Tea'})})` in the browser console, close every window, and a minute later open /api/notifications to find "Tea".
 - General room: sign in as demo / demo, then open http://127.0.0.1:8080/api/chat/rooms/general/messages and see the residents' welcome messages, ending with "Everyone, please welcome Demo".
 
 ## Docket
@@ -106,7 +105,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 ## Salon
 - Rooms and direct messages: sign in as demo, open Salon from the shelf, and the sidebar lists General with its last message and a direct message from Bianca Visconti with an unread count.
 - Read General: open General, and the residents' welcome messages are grouped by sender under "Today" with their times, below a red "New" line.
-- New room: click "New room", type the name "Workshop" and the topic "Chisels and glue", press Enter, and #Workshop opens with that topic in its header.
+- New room: click "New room", type a name no room has yet (for example "Workshop") and the topic "Chisels and glue", press Enter, and the new room opens with that topic in its header.
 - Browse and join: as a second account, click "Browse rooms" and press Join next to Workshop, and the room opens and appears in the sidebar; Room > Leave room, confirmed, takes it away again.
 - Live messages and typing: with demo and a second account in Workshop in two browsers, start typing as one, and the other sees "<name> is typing…" and then the message as soon as Enter is pressed.
 - Markdown and new lines: type "**bold** _italic_ `code`", press Shift+Enter, type https://example.com and press Enter, and the message shows bold, italic and code on the first line and a clickable link on the second.
@@ -157,6 +156,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Welcome on first sign-in: create a new account; Welcome opens by itself with a guide and a button for each app; close it, sign out and in again, and it does not open by itself.
 - Keyboard snapping: click a window and press Ctrl+Alt+Left; it fills the left half; Ctrl+Alt+Up maximizes it; Ctrl+Alt+Down restores it.
 - Window switcher: with three windows open in a room, press Alt+`; the window at the back comes to the front; press Alt+Shift+` and the previous order is back.
+- File dialogs: in Proscenio choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
 
 ## Settings
 - Theme: open Settings (Ctrl+K, type Settings, Enter), click Lamplight, then Day: every window and the cornice change at once.
@@ -179,7 +179,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Never loses a word: in that document click at the end of a paragraph, type a sentence, wait for "Saved" in the status bar, type a second sentence, wait for "Saved", type a third and close the window at once; reopen the document from Ctrl+K and all three sentences are there.
 - New from a template: open Folio from the shelf and click Letter under "Start a document" (in an open document, File → New document → Letter), keep or change the name and press Enter; a letter with your name, today's date, greeting and signature opens, and Cabinet shows it in Documents.
 - Character formatting: select a word and press Ctrl+B, Ctrl+I, Ctrl+U and Ctrl+Shift+X, then pick Colour → Vermilion and Highlight → Ochre from the toolbar; the word is bold, italic, underlined, struck through, red and highlighted, and stays so after a reload.
-- Paragraph styles and fonts: put the cursor in a paragraph and choose Heading 1 from the style menu (it shows "Body"); the heading appears in the outline, and clicking it in the outline jumps there; select a few words and pick Mono from the font menu and Larger from the size menu to change their font and size.
+- Paragraph styles and fonts: put the cursor in a paragraph and choose Heading 1 from the style menu (it shows "Body"); the heading appears in the outline, and clicking it in the outline jumps there; click inside a word and pick Mono from the font menu and Larger from the size menu, and the word changes font and size and what you type there goes on in that style (select a few words to change just those).
 - Lists: on an empty line press Ctrl+Shift+8 and type two items, press Tab on the second to nest it; Ctrl+Shift+7 makes a numbered list, Ctrl+Shift+9 a check list whose box you tick with a click.
 - Links: select two words, press Ctrl+Shift+K, type "metmuseum.org" and press Enter; the words become a link to https://metmuseum.org, and with the cursor inside it Ctrl+Shift+K again offers Open link, Remove link and Save.
 - Pictures: click the Picture button (the file dialog opens in Pictures) and double-click Lute.svg; click the picture and choose 25 %, then drag its corner handle to make it larger.
@@ -256,17 +256,17 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Crop and adjust a copy: in the viewer press E, choose Ratio "Square 1:1", drag a corner handle, move Brightness, click "Sepia" and then "Save a copy"; a square sepia "<name> (edited).jpg" appears next to the original, which is unchanged.
 - Rotate and replace: in the editor press R (the size under the name swaps, e.g. 1200 × 800 to 800 × 1200), click "Replace original…" and confirm with Replace; the picture file itself is now turned.
 - Favourites and trash: in the viewer press F (or the star) and the picture appears under Favourites; right-click a thumbnail, choose Move to Trash, and Undo in the toast brings it back.
-- Show in Cabinet and Easel: in the viewer open More and choose Show in Cabinet (Cabinet opens the folder with the picture selected) or, for a JPG, Open in Easel (Easel opens the same picture).
+- Show in Cabinet and Easel: in the viewer open More and choose Show in Cabinet (Cabinet opens the folder with the picture selected) or, for a JPG, PNG or WebP, Open in Easel (Easel opens the same picture).
 - Pictures open in Loggia: in Cabinet open Pictures and double-click Lute.svg; it opens in Loggia's viewer.
 
 ## Lectern
-- Shelf: Open Lectern from the App Cabinet; each Markdown or text book in /Library shows as a coloured cover with its title; under it are the title, the file name, a progress bar and how much is read, and the last-read book comes first.
+- Shelf: Open Lectern from the App Cabinet; each Markdown or text book in /Library shows as a coloured cover with its title and author; under it are the title, the author (or the file name if the book names none), a progress bar and how much is read, and the last-read book comes first.
 - Add to library: In Lectern's shelf click "Add to library", choose a .md or .txt file (for example in /Notes) and press Open; the file is copied into /Library and appears on the shelf.
 - Turning pages: Open a book from the shelf and press Right arrow, Page Down or Space to turn a page and Left arrow or Page Up to go back; the footer shows "Page n of m".
 - Contents: In an open book click the Contents button (list icon) and click a chapter; the page jumps to that chapter and it is marked in the list.
 - Text settings: Click "Aa" and drag Font size, Line spacing or Line length; the text reflows, stays at the same passage, and the setting is still there after a reload.
 - Reading themes: Click "Aa" and choose Paper, Sepia or Night; the page changes colour while the rest of Studiolo keeps its own theme.
-- Scrolling view: Click "Aa" and choose Scroll; the book becomes one scrolling column, and after a click in the text Page Down or Space moves one screen.
+- Scrolling view: Click "Aa" and choose Scroll; the panel closes, the book becomes one scrolling column, and Page Down or Space moves one screen.
 - Reading place: Turn a few pages, close the Lectern window, open Lectern and the same book again (or sign in from another browser); it opens on the same page and the shelf shows the percent read.
 - Time left: While reading, the footer shows the percent read and the minutes left in the chapter and in the book.
 - Highlights: Select a few words in a book with the mouse and click one of the colour dots; they stay highlighted in that colour after a reload, and clicking the highlight lets you change its colour or remove it.
@@ -325,7 +325,7 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Artists and Folders: click Artists (or Folders) in Cantoria's sidebar and choose "Studiolo Consort" (or "Music") to see only those songs.
 - Sort and filter: click the Time column head (click again to reverse), or type "gag" in Filter songs and only "Gagliarda del Duca" stays.
 - Play and seek: double-click "Pavana La Studiola", watch the time count up, then click three quarters along the seek bar and playback jumps there.
-- Player keys: with Cantoria focused, Space pauses and plays, Right and Left jump 5 seconds, Shift+Right goes to the next song, and Shift+Left goes back to the start of the song (press it again for the previous song).
+- Player keys: with Cantoria focused, Space pauses and plays, Right and Left jump 5 seconds, Shift+Right goes to the next song, and Shift+Left (or the Previous button) goes back to the start of the song; press it twice quickly for the previous song.
 - Shuffle and repeat: while a song plays click Shuffle and open Queue to see the rest in a new order; click Repeat to cycle Repeat all, Repeat one (shows a 1) and off.
 - Queue: right-click a song and choose Play next or Add to queue, open Queue in the sidebar, drag a row by its ⋮⋮ handle to a new place, and remove one with ×.
 - Playlists: click a song, press Shift+Down to select the next one too, choose Playlist > New playlist…, type a name and press Enter; reload the page and the playlist is still in the sidebar with both songs.
@@ -377,3 +377,37 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - vCard export: select a contact, choose More → "Export as vCard…" and press Save; a .vcf with that name is written to /Documents ("Export all as vCard…" writes every contact to /Documents/Contacts.vcf).
 - vCard import: export a contact with More → "Export as vCard…", delete it, then click "Import vCard…" and double-click its .vcf; it comes back with its email, phone, birthday, notes and groups, and importing it again says it is already in your contacts.
 - Add a resident: in "People on this Studiolo" click the add-person button next to Lorenzo Ghiberti; he becomes a contact whose card has "Write a letter" and "Message".
+
+## Scacchi
+- Play the computer: open Scacchi, click the e2 pawn and then e4, and within about two seconds the computer answers and both moves appear in the move list.
+- Move by drag or by click: drag the g1 knight to f3 (or click it, see the dots on its legal squares, then click f3) and the move is played.
+- Illegal moves are refused: in a new game click e2 and then e5; the pawn stays and a note says "A pawn cannot move there."
+- Checkmate: click New game, choose "A friend here", Start, and play f2-f3, e7-e5, g2-g4, d8-h4; the status says "Checkmate — Black wins" and the white king is ringed in red.
+- Castling: in a friend game play e4 e5 Nf3 Nc6 Bc4 Bc5, then click e1 and g1; the rook moves to f1 and the move list shows O-O.
+- Promotion with a choice: in a friend game play h4 g5 hxg5 a6 g6 a5 gxh7 a4, then move the h7 pawn to g8, pick the knight under "Promote to", and the list shows hxg8=N.
+- Undo: against the computer play e2-e4, wait for its reply and click Undo; your move and the reply are both taken back.
+- Review the game: click any earlier move in the list (or press ← and →) to see that position, then click "Back to the game".
+- Levels and colours: click New game, choose The computer, You play Black, Level Master, Start; the board turns so Black is at the bottom and the computer makes the first move within about two seconds.
+- Draw offer and resigning: at the start of a computer game click Offer a draw (Scacchi declines because it is not behind), then click Resign and confirm; the status says you resigned and who wins.
+- Saved per person: play two moves against the computer and reload the page; Scacchi reopens the same game and you can go on playing.
+- Finished games: click Games to see every finished game with its result and how it ended, and click one to replay it move by move.
+- Export as PGN: click Export PGN and Save; the .pgn file appears in /Documents in Cabinet.
+- Open a PGN from Cabinet: in Cabinet open Documents and double-click "Opera game (Morphy, 1858).pgn"; Scacchi shows Morphy's game as a replay you can step through with the arrows.
+- Puzzles: click Puzzles, choose "Philidor's smothered mate", move the queen from d5 to g8, and after Rxg8 move the knight from h6 to f7; the status says checkmate.
+
+## Proscenio
+- Sample deck: open Proscenio from the App Cabinet and click "The art of the studiolo"; its 7 slides show in the sorter, slide 3 with the Gubbio studiolo picture, and every slide has speaker notes.
+- New deck: in Proscenio press New deck, type Talk and press Enter; the title bar shows "Proscenio — Talk.deck" and the deck is in Documents.
+- Text in place: click the subtitle on the slide and type, press Ctrl+B, type a word and press Ctrl+B again; the word is bold and the toolbar shows "Saved" a second later.
+- Bullets: Add slide ▸ Title and text, click the text box, press the Bullets button and type two lines with Enter between them; they show as a bulleted list.
+- Text sizes: click a slide's title and choose Heading in the Text size menu; the title changes to the theme's heading size.
+- Layouts: press Add slide and pick each of Title and text, Two columns, Image with caption, Quote and Section; each new slide has its own boxes with grey hints. On a Two columns slide, choosing Title and text under Layout keeps the title and puts the left column's text in the body.
+- Images: on a slide press Image, double-click a picture in Pictures; it appears on the slide, dragging it moves it, dragging its round corner handle resizes it, and Remove image in the right panel takes it off.
+- Speaker notes: type in Speaker notes on the right, reload the page; the deck opens again with the notes still there.
+- Reorder slides: drag a slide thumbnail down past two others and drop it; it moves there. Alt+Up moves the selected slide up one place.
+- Duplicate and delete: select a slide and press Duplicate slide; a copy appears right after it. Press Delete slide and it goes, and Ctrl+Z brings it back.
+- Themes: choose Lapis Night, Parchment or Fresco under "Theme (whole deck)"; every slide changes at once.
+- Undo and redo: change the theme, press Ctrl+Z and the old theme comes back, Ctrl+Shift+Z brings the new one back.
+- Present: press Present; the deck fills the screen from slide 1 with a "1 / 6"-style counter; ArrowRight, Space and a click go on, ArrowLeft goes back, N shows the notes over the slide and Escape leaves.
+- Presenter view: press Presenter view; a second window shows the current and next slide, the notes and a running timer, and its Next button or arrow keys move the show in the main window too.
+- Export HTML: choose Export ▸ HTML file… and press Save; the .html file appears in Documents with every slide and its pictures inside it. Downloaded from Cabinet (right-click ▸ Download) and opened, it steps through the slides with the arrow keys.
