@@ -162,16 +162,16 @@ export const ICONS = {
 <path d="M15.5 35.5h3v6h-3zM21.5 35.5h3v6h-3zM33.5 35.5h3v6h-3zM39.5 35.5h3v6h-3zM45.5 35.5h3v6h-3z" fill="${C.walnut}" stroke="none"/>
 <rect x="12.5" y="46.5" width="39" height="4.5" rx="1.5" fill="${C.pear}"/>`),
 
-  // Music player: a lute.
+  // Music player: a lute, big round body, rose and bridge, the pegbox bent back.
   cantoria: appIcon('Cantoria', TILE.play, `
-<g transform="rotate(38 32 32)">
-<path d="M29 13.5l-2.5-4.5h11l-2.5 4.5z" fill="${C.pear}" stroke-width="2"/>
-<rect x="29" y="13" width="6" height="19" fill="${C.pear}"/>
-<circle cx="32" cy="42" r="13" fill="${C.maple}"/>
-<circle cx="32" cy="38" r="4" fill="${C.walnut}" stroke="none"/>
-<circle cx="32" cy="38" r="2" fill="none" stroke="${C.pear}" stroke-width="1"/>
-<rect x="27.5" y="46" width="9" height="3" rx="1" fill="${C.pear}" stroke-width="1.5"/>
-<path d="M30.5 15v31M33.5 15v31" stroke-width="1"/>
+<g transform="rotate(40 32 32)">
+<path d="M28.25 13l-3-4.5h13.5l-3 4.5z" fill="${C.pear}" stroke-width="2"/>
+<rect x="28.25" y="12.5" width="7.5" height="18" fill="${C.pear}"/>
+<circle cx="32" cy="41.5" r="14" fill="${C.maple}"/>
+<path d="M32 27.5v28" stroke="${C.pear}" stroke-width="1.5"/>
+<circle cx="32" cy="37" r="4.5" fill="${C.walnut}" stroke="none"/>
+<circle cx="32" cy="37" r="2.25" fill="none" stroke="${C.pear}" stroke-width="1.25"/>
+<rect x="26.5" y="46" width="11" height="3.5" rx="1.25" fill="${C.pear}" stroke-width="1.75"/>
 </g>`),
 
   // Calculator: a reckoning tablet with brass counters.
@@ -246,14 +246,14 @@ ${ring('<ellipse cx="32" cy="28.5" rx="15" ry="5.5" transform="rotate(-24 32 28.
 
   // Nine men's morris: the board with three counters.
   mulino: appIcon('Mulino', TILE.play, `
-<rect x="11" y="11" width="42" height="42" rx="3" fill="${C.maple}"/>
-<g fill="none" stroke-width="2">
-<rect x="16" y="16" width="32" height="32"/><rect x="22" y="22" width="20" height="20"/><rect x="28" y="28" width="8" height="8"/>
-<path d="M32 16v12M32 36v12M16 32h12M36 32h12"/>
+<rect x="10" y="10" width="44" height="44" rx="3" fill="${C.maple}"/>
+<g fill="none" stroke-width="2.25">
+<rect x="14.5" y="14.5" width="35" height="35"/><rect x="21.5" y="21.5" width="21" height="21"/><rect x="28.5" y="28.5" width="7" height="7"/>
+<path d="M32 14.5v14M32 35.5v14M14.5 32h14M35.5 32h14"/>
 </g>
-<circle cx="22" cy="32" r="4.25" fill="${C.walnut}" stroke="none"/>
-<circle cx="42" cy="22" r="4.25" fill="${C.pear}" stroke-width="2"/>
-<circle cx="32" cy="48" r="4.25" fill="${C.walnut}" stroke="none"/>`),
+<circle cx="21.5" cy="32" r="4.5" fill="${C.walnut}" stroke="none"/>
+<circle cx="42.5" cy="21.5" r="4.5" fill="${C.pear}" stroke-width="2"/>
+<circle cx="32" cy="49.5" r="4.5" fill="${C.walnut}" stroke="none"/>`),
 
   // Password vault: an iron-bound coffer with a brass lock.
   coffer: appIcon('Coffer', TILE.system, `

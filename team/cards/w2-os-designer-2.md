@@ -114,7 +114,7 @@ None. Every icon was drawn from scratch for Studiolo; no icon set or font was us
 
 ### Known problems
 - Nothing on the card is left undrawn.
-- At 16 px the weakest are mulino (the board lines merge) and cantoria (the neck is thin); both still read as a board and a lute.
+- At 16 px the weakest is mulino: the inner square of the board merges into a dot. It still reads as a morris board. Cantoria and mulino were both redrawn larger after the 16 px check (`apps-fix3-loupe16.png`).
 
 ### Requests
 - **Architect and app seats:**
