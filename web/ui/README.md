@@ -52,7 +52,8 @@ html`<${EmptyState} icon="inbox" title="No letters yet" text="Letters sent to yo
 ```js
 html`<${Spinner} size="s" />`                    // s | m | l
 html`<${ProgressBar} value=${0.4} label="Upload" />`   // value 0..max (max=1); no value = indeterminate
-html`<${Badge} kind="danger">Overdue<//>`         // neutral | accent | ok | warn | danger | info
+html`<${Badge} kind="danger">Overdue<//>`         // neutral | accent | ok | warn | danger | info; sits on the top-right corner of its positioned parent
+html`<${Badge} inline kind="ok">Done<//>`         // inline: in the text flow, for list rows, tabs and headings (Tabs counts use it)
 html`<${Avatar} name="Ana Ferrara" size=${32} />` // initials on a pigment chosen from the name; src=${url} for a picture
 html`<${Kbd}>Ctrl+K<//>`
 ```
@@ -92,7 +93,7 @@ const [path] = (await openFileDialog({ accept: ['.md'] })) || [];               
 const target = await saveFileDialog({ title: 'Save as', startIn: '/Documents', suggestedName: 'letter.md', accept: ['.md'] }); // path or null
 if (target) await os.api.put(`/api/fs/write?path=${encodeURIComponent(target)}&overwrite=1`, text);
 ```
-A modal over the files API: places (Home and your top-level folders), a clickable breadcrumb, folders first with icons from `/theme/icons/files/`, New folder, and in the save dialog a name field (the name is selected without its extension). `accept` hides other files and is shown as "Showing .md files and folders"; the save dialog adds `accept[0]` when the typed name has none of them. Double-click or Enter opens a folder or chooses a file; Backspace or Alt+Up goes to the parent folder; with `multiple`, Shift/Ctrl+click, Shift+arrows, Space and Ctrl+A select several files. Escape cancels (`null`). Saving over an existing name asks "Replace existing file?" first; the save dialog writes nothing itself, so write with `overwrite=1` once it returns. `fileIconFor(entry)` gives the icon URL for an `fs` entry.
+After New folder the keyboard goes straight on: in the save dialog the file name field has focus (base name selected), in the open dialog the list with the new folder selected; Escape in the New folder prompt makes nothing. A modal over the files API: places (Home and your top-level folders), a clickable breadcrumb, folders first with icons from `/theme/icons/files/`, New folder, and in the save dialog a name field (the name is selected without its extension). `accept` hides other files and is shown as "Showing .md files and folders"; the save dialog adds `accept[0]` when the typed name has none of them. Double-click or Enter opens a folder or chooses a file; Backspace or Alt+Up goes to the parent folder; with `multiple`, Shift/Ctrl+click, Shift+arrows, Space and Ctrl+A select several files. Escape cancels (`null`). Saving over an existing name asks "Replace existing file?" first; the save dialog writes nothing itself, so write with `overwrite=1` once it returns. `fileIconFor(entry)` gives the icon URL for an `fs` entry.
 
 ## Popover (`/ui/popover.js`)
 

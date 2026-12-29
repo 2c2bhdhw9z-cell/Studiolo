@@ -352,6 +352,7 @@
 .st-badge--ok { border-color: color-mix(in srgb, var(--st-ok) 40%, transparent); background: color-mix(in srgb, var(--st-ok) 14%, transparent); color: var(--st-ok); }
 .st-badge--warn { border-color: color-mix(in srgb, var(--st-warn) 40%, transparent); background: color-mix(in srgb, var(--st-warn) 14%, transparent); color: var(--st-warn); }
 .st-badge--danger { border-color: color-mix(in srgb, var(--st-danger) 40%, transparent); background: color-mix(in srgb, var(--st-danger) 14%, transparent); color: var(--st-danger); }
+.st-badge.st-badge--inline { position: static; top: auto; right: auto; bottom: auto; left: auto; min-width: 0; flex: none; vertical-align: middle; }
 .st-badge--info { border-color: color-mix(in srgb, var(--st-info) 40%, transparent); background: color-mix(in srgb, var(--st-info) 14%, transparent); color: var(--st-info); }
 
 .st-avatar { display: inline-grid; place-items: center; flex: none; width: var(--st-avatar-size); height: var(--st-avatar-size); overflow: hidden; border-radius: 50%; background: var(--st-accent); color: var(--st-accent-ink); font: 600 calc(var(--st-avatar-size) * 0.4) / 1 var(--st-font-ui); letter-spacing: 0.02em; user-select: none; }

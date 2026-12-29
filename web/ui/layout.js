@@ -28,7 +28,7 @@ export function Tabs({ tabs = [], value, onChange, label, class: cls }) {
         tabindex=${i === sel ? 0 : -1}
         class=${cx('st-tab', i === sel && 'is-selected')}
         onClick=${() => onChange?.(t.id)}
-      >${t.icon && html`<${Icon} name=${t.icon} />`}<span>${t.label}</span>${t.count != null && html`<${Badge}>${t.count}<//>`}</button>`
+      >${t.icon && html`<${Icon} name=${t.icon} />`}<span>${t.label}</span>${t.count != null && html`<${Badge} inline>${t.count}<//>`}</button>`
     )}
   </div>`;
 }

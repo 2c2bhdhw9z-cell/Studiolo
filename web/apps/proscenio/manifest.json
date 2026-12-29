@@ -1,0 +1,14 @@
+{
+  "id": "proscenio",
+  "name": "Proscenio",
+  "subtitle": "Slides",
+  "icon": "/theme/icons/apps/proscenio.svg",
+  "entry": "/apps/proscenio/app.js",
+  "css": "/apps/proscenio/app.css",
+  "fileTypes": [".deck"],
+  "size": { "w": 1240, "h": 760 },
+  "minSize": { "w": 760, "h": 460 },
+  "single": false,
+  "category": "create",
+  "order": 68
+}
