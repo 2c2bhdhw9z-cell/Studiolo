@@ -24,7 +24,7 @@ Unit tests for parsing, pipes, redirection and globs. Real browser on your port 
 Fill in the Report section and commit: what you built, 12 to 15 proposed feature lines under `## Console`, gaps, requests.
 
 ## Report
-(filled in by os-frontend-6, 2026-12-29 05:30 UTC)
+(filled in by os-frontend-6, 2026-12-29 05:40 UTC)
 
 **Status: done (P1).** Console is in `web/apps/console/`: `manifest.json` (id `console`, "Console", subtitle "Terminal", category `system`, order 70), `shell.js` (the interpreter, about 1150 lines, pure functions over an injected `sys` object), `app.js` (the screen and the bridge to the Studiolo APIs), `app.css` (tokens only, mono face). Tests: `tests/unit/console-shell.test.mjs`. Nothing runs on the server machine; every command is our own code over `/api/fs/*`, `/api/stats`, `/api/presence`, `/api/apps`, `/api/data/console/history`, `os.notify`, `os.settings`, `os.openFile` and `os.openApp`.
 
@@ -47,6 +47,8 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
   - The feature lines below were run as written on a fresh account (`mkdir -p Projects/2027`, `cp -r Notes Projects/2027`, `mv …`, `tree Projects`, `ls "*.txt"`, `rm Notes`, `calc 1/0`, `find . -name "*.md"`, `grep -n -i`, `head`, `wc -w`, `cal` with today marked, `open Documents/"Welcome to Studiolo.md"`): `c13-lines.png`. Console also opens from the shelf icon.
   - `agent-browser errors` was empty in every run.
 - Independent review (semantic_reviewer, 5 minutes) found four bugs, all fixed with tests: `tail -n +2` showed the last 2 lines; `mv a.txt NewFolder/` renamed the file when the folder did not exist; `rm -r .` trashed the folder you were in; `mkdir -p file/sub` reported success. A bug found by hand is fixed too: the shell focused the window frame after opening, so the command line had no focus until clicked.
+- Second review (semantic_reviewer, 4 minutes, `app.js` only) found four more, all fixed and rechecked in the browser with real keys: Ctrl+U on an empty line (or Up then Home) left a stale cursor position, so typing `ls` gave `sl` (now `ls`, and Up, Home, `xy` gives `xyls`); a slow Tab completion could overwrite what was typed after Tab (now ignored if the line changed; `cd Doc` Tab gives `cd Documents/`, then `x` stays); history was loaded once per tab, so a second tab's lines could be overwritten (now every new window reloads it); a failed history load could replace the saved history with one line (now nothing is saved until a load succeeds). After a reload, Up gave `echo kept`, then `ls`, and Down twice gave back the empty draft.
+- All unit tests in the repo: `node --test tests/unit/*.test.mjs` 71/71 pass.
 
 ### Proposed feature lines
 ## Console
