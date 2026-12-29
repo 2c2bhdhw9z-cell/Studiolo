@@ -53,6 +53,12 @@ typein ".pr-b-subtitle .pr-text" "A talk about "; $AB press Control+b >/dev/null
 sleep 1.6
 expect "subtitle typed in place with bold" "$(saved "d.slides[0].blocks.subtitle.html")" "A talk about <b>rooms</b>"
 
+# Text size from the theme for the block being edited.
+clicksel ".pr-canvas .pr-b-title .pr-text"; sleep 0.2
+$AB select ".pr-size select" l >/dev/null; sleep 1.5
+expect "title set to the theme's Heading size" "$(saved "d.slides[0].blocks.title.size")" "l"
+expect "the title is drawn at the Intarsia heading size" "$(js "getComputedStyle(document.querySelector('.pr-canvas .pr-b-title')).fontSize")" "50px"
+
 # A slide of every layout.
 addslide "Title and text"
 typein ".pr-b-title .pr-text" "Why slides"
@@ -181,6 +187,10 @@ expect "exported page shows 2 / 6 after ArrowRight" "$(js "document.querySelecto
 shot 10-exported
 rm -f "$OUT.json" "$OUT.html"
 $AB open "$BASE/" >/dev/null; sleep 4
+
+# Print to PDF builds one page per slide in a hidden frame and opens the print dialog.
+clickref 'button "Export'; sleep 0.4; clickref 'menuitem "Print or save as PDF'; sleep 2
+expect "print runs and its hidden frame is cleaned up" "$(js "document.querySelector('.pr-print-frame')?'still there':'removed'")" "removed"
 
 # Lamplight.
 js "fetch('/api/settings',{method:'PATCH',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({theme:'lamplight'})}).then(r=>r.status)" >/dev/null; sleep 1.5
