@@ -22,7 +22,7 @@ const TYPES = {
 const BLANK = { title: '', username: '', password: '', website: '', notes: '', holder: '', number: '', expiry: '', cvv: '', favourite: false };
 
 // ---- Clipboard: copy a secret, clear it after 30 s if it is still there ------------------------------
-const clip = { timer: 0, hash: null, foreign: false };
+const clip = { timer: 0, hash: null, foreign: false, waiting: false };
 if (typeof document !== 'undefined') {
   const mark = () => { clip.foreign = true; };
   document.addEventListener('copy', mark, true);
@@ -37,6 +37,7 @@ async function copyText(text, what, secret) {
     return;
   }
   if (!secret) {
+    clip.foreign = true; // the clipboard no longer holds a secret: leave it alone
     toast(`${what} copied.`, { kind: 'success' });
     return;
   }
@@ -47,16 +48,26 @@ async function copyText(text, what, secret) {
   toast(`${what} copied. The clipboard is cleared in 30 seconds.`, { kind: 'success' });
 }
 
+// Read the clipboard only when the browser already allows it (never trigger a permission prompt);
+// otherwise assume it still holds the secret unless something else was copied in Studiolo since.
+async function stillHolds(hash) {
+  try {
+    const st = await navigator.permissions?.query({ name: 'clipboard-read' });
+    if (st?.state === 'granted') {
+      const text = await Promise.race([
+        navigator.clipboard.readText(),
+        new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 1000)),
+      ]);
+      return (await C.sha256(text)) === hash;
+    }
+  } catch { /* fall through to the safe guess */ }
+  return !clip.foreign;
+}
+
 async function clearClipboard() {
   const hash = clip.hash;
   if (!hash) return;
-  let still;
-  try {
-    still = (await C.sha256(await navigator.clipboard.readText())) === hash;
-  } catch {
-    still = !clip.foreign; // cannot read it: clear unless something else was copied here since
-  }
-  if (!still) {
+  if (!(await stillHolds(hash))) {
     clip.hash = null;
     return;
   }
@@ -64,8 +75,22 @@ async function clearClipboard() {
     await navigator.clipboard.writeText('');
     clip.hash = null;
   } catch {
-    window.addEventListener('focus', () => setTimeout(clearClipboard, 50), { once: true }); // the page has no focus yet
+    retryOnActivity(); // the browser wants a focused page or a user gesture: clear on the next click or key
   }
+}
+
+function retryOnActivity() {
+  if (clip.waiting) return;
+  clip.waiting = true;
+  const evs = ['pointerdown', 'keydown'];
+  const again = () => {
+    clip.waiting = false;
+    for (const t of evs) document.removeEventListener(t, again, true);
+    window.removeEventListener('focus', again);
+    clearClipboard();
+  };
+  for (const t of evs) document.addEventListener(t, again, true);
+  window.addEventListener('focus', again);
 }
 
 // ---- Helpers --------------------------------------------------------------------------------------

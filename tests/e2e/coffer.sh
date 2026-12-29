@@ -24,14 +24,24 @@ typein() { $AB click "$1" >/dev/null; $AB keyboard type "$2" >/dev/null; }
 H="{headers:{'X-Requested-With':'studiolo'}}"
 VAULT="fetch('/api/data/coffer/vault/main',$H).then(r=>r.text())"
 pick() { local i; i=$(js "[...document.querySelectorAll('.coffer-row__title')].findIndex(x=>x.textContent==='$1')"); [ "$i" -ge 0 ] 2>/dev/null && $AB click ".coffer-list [data-index='$i']" >/dev/null || bad "no row $1"; sleep 0.6; }
+pasted() {
+  js "(()=>{const i=document.querySelector('.coffer-toolbar input[type=search]');i.value='';i.focus();return 'ok'})()" >/dev/null
+  $AB press Control+v >/dev/null; sleep 0.4
+  js "document.querySelector('.coffer-toolbar input[type=search]').value"
+  $AB press Escape >/dev/null; sleep 0.3
+}
 names() { js "[...document.querySelectorAll('.coffer-row__title')].map(x=>x.textContent).join(',')"; }
 P1='lantern orchid mosaic 7 vapor'
 P2='quiet harbor velvet 42 ember'
 PW='Hunter2-Secret-Pw!'
 openCoffer() {
-  clickref 'button "App Cabinet'; sleep 1
-  $AB keyboard type "Coffer" >/dev/null; sleep 0.5; $AB press Enter >/dev/null; sleep 2
-  [ -n "$(js "document.querySelector('.coffer')?'y':''")" ] || { bad "Coffer did not open from the App Cabinet"; return 1; }
+  for try in 1 2 3; do
+    js "import('/os/shell/store.js').then(m=>{for(const w of m.desk.get().wins)m.closeNow(w.id);return 'ok'})" >/dev/null; sleep 0.8
+    clickref 'button "App Cabinet'; sleep 1.5
+    $AB keyboard type "Coffer" >/dev/null; sleep 0.6; $AB press Enter >/dev/null; sleep 2
+    [ -n "$(js "document.querySelector('.coffer')?'y':''")" ] && return 0
+  done
+  shot fail-open; $AB snapshot -i 2>&1 | head -12; bad "Coffer did not open from the App Cabinet"; return 1
 }
 signin() {
   $AB fill "input[name=username]" "$1" >/dev/null && $AB fill "input[name=password]" "$2" >/dev/null && $AB click "button[type=submit]" >/dev/null
@@ -97,12 +107,14 @@ V=$(js "document.querySelector('[data-field=Password]').textContent.trim()")
 shot 06-revealed
 $AB clipboard write "something else" >/dev/null 2>&1
 $AB click "[data-field=Password] ~ .coffer-field__actions button:last-child" >/dev/null; sleep 0.8
-CB=$($AB clipboard read 2>&1 | tail -1); echo "clipboard: $CB"; echo "toasts: $(js "[...document.querySelectorAll('.st-toast')].map(t=>t.textContent).join(' | ')")"
+CB=$(pasted); echo "clipboard: $CB"
 [ "$CB" = "$PW" ] && ok "Copy puts the password on the clipboard" || bad "clipboard has: $CB"
 T=$(js "[...document.querySelectorAll('.st-toast')].map(t=>t.textContent).join(' | ')"); echo "toast: $T"
 echo "$T" | grep -q "30 seconds" && ok "copy toast says it clears in 30 s" || bad "no copy toast"
+sleep 31; $AB click ".coffer-list__head" >/dev/null; sleep 0.8; CB=$(pasted); echo "after 30 s: [$CB]"
+[ -z "$CB" ] && ok "clipboard cleared after 30 seconds" || bad "clipboard after 30 s: $CB"
 $AB click "[data-field=Username] ~ .coffer-field__actions button" >/dev/null; sleep 0.6
-CB=$($AB clipboard read 2>/dev/null | tail -1)
+CB=$(pasted)
 [ "$CB" = "ana@example.com" ] && ok "Copy username" || bad "username copy: $CB"
 
 # The server holds no plain text.
@@ -139,10 +151,10 @@ clickref 'radio "Passphrase"'; sleep 0.5
 G=$(js "document.querySelector('[data-testid=generated]').textContent"); echo "words: $G"
 [ "$(echo "$G" | tr '-' '\n' | wc -l)" = "5" ] && ok "words mode makes 5 words" || bad "words: $G"
 clickref 'button "Copy"'; sleep 0.8
-CB=$($AB clipboard read 2>/dev/null | tail -1)
-[ "$CB" = "$G" ] && ok "generator Copy" || bad "generator copy: $CB"
 shot 09-generator-words
 $AB press Escape >/dev/null; sleep 0.5
+CB=$(pasted)
+[ "$CB" = "$G" ] && ok "generator Copy" || bad "generator copy: $CB"
 
 # Change passphrase.
 clickref 'button "Vault"'; sleep 0.5; clickref 'menuitem "Change passphrase'; sleep 0.8
