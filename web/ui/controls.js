@@ -477,7 +477,7 @@ export function Tooltip({ text, children, delay = 450 }) {
   };
   const hide = () => {
     clearTimeout(timer.current);
-    hideTip();
+    queueMicrotask(hideTip);
   };
   useEffect(() => hide, []);
   return html`<span

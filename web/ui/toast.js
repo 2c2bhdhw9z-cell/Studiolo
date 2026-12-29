@@ -16,7 +16,19 @@ function setPaused(value) {
   paint();
 }
 
+// Repaints are batched into a microtask: focus events fired while Preact removes a toast
+// must never start a second render of the same root in the middle of the first one.
+let scheduled = false;
 function paint() {
+  if (scheduled) return;
+  scheduled = true;
+  queueMicrotask(() => {
+    scheduled = false;
+    paintNow();
+  });
+}
+
+function paintNow() {
   if (!host || !host.isConnected) {
     host = document.createElement('div');
     host.className = 'st-layer st-toast-layer';
