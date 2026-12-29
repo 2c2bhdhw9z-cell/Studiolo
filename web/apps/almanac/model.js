@@ -175,6 +175,20 @@ export function nextReminder(ev, now = new Date()) {
   return null;
 }
 
+// The repeat rule the reminders server can keep by itself (so every occurrence fires with Almanac closed),
+// or 'none' when only the next occurrence's reminder can be sent (Until, a reminder on another day of a
+// weekdays/monthly/yearly series, or a day of month the server would shift such as the 29th to 31st).
+export function serverRepeat(ev, nx) {
+  const e = normEvent(ev);
+  if (!nx || e.until || !e.repeat || e.repeat === 'none') return 'none';
+  if (e.repeat === 'daily' || e.repeat === 'weekly') return e.repeat;
+  const sameDay = toKey(nx.at) === nx.occ.key;
+  if (!sameDay) return 'none';
+  if (e.repeat === 'weekdays') return 'weekdays';
+  const baseDay = (e.allDay ? fromKey(e.start) : new Date(e.start)).getDate();
+  return baseDay <= 28 ? e.repeat : 'none';
+}
+
 // Laying out timed occurrences of one day in columns so overlapping ones sit side by side.
 export function layoutDay(occs) {
   const items = occs.slice().sort((a, b) => a.top - b.top || b.bottom - a.bottom);
@@ -207,7 +221,7 @@ export function matchesQuery(ev, q) {
 // ---------- iCalendar ----------
 const RRULE = { daily: 'FREQ=DAILY', weekdays: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY', yearly: 'FREQ=YEARLY' };
 const icsEsc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
-const icsUnesc = (s) => String(s || '').replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
+const icsUnesc = (s) => String(s || '').replace(/\\([nN,;\\])/g, (_, c) => (c === 'n' || c === 'N' ? '\n' : c));
 const utcStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const dateStamp = (key) => key.replace(/-/g, '');
 function fold(line) {

@@ -8,7 +8,7 @@ import {
 } from '/ui/index.js';
 import {
   toKey, fromKey, addDays, addDaysKey, dayDiff, hm, combine, startOfWeek, monthWeeks, minutesOfDay, defaultStart,
-  normEvent, occurrences, occurrencesAll, nextReminder, layoutDay, matchesQuery, toICS, parseICS, KEY_RE, DAY_MS,
+  normEvent, occurrences, occurrencesAll, nextReminder, serverRepeat, layoutDay, matchesQuery, toICS, parseICS, KEY_RE, DAY_MS,
 } from './model.js';
 
 const BASE = '/api/data/almanac';
@@ -123,7 +123,7 @@ export default function Almanac({ win, os, args }) {
         setLoaded(true);
         // Series whose reminder is a one-shot for the next occurrence get it moved on when Almanac opens.
         for (const x of e.items || []) {
-          if (x.reminder !== null && x.reminder !== undefined && x.repeat && x.repeat !== 'none' && (x.until || x.repeat === 'weekdays')) syncReminder(x);
+          if (x.reminder !== null && x.reminder !== undefined && x.repeat && x.repeat !== 'none' && serverRepeat(x, nextReminder(x)) === 'none') syncReminder(x);
         }
       } catch (err) {
         if (alive) setLoadError(err.message || 'Could not load the calendar.');
@@ -186,10 +186,7 @@ export default function Almanac({ win, os, args }) {
         await os.api.del(`/api/reminders?refApp=almanac&refCollection=events&refId=${encodeURIComponent(e.id)}`);
         return;
       }
-      const sameDay = toKey(nx.at) === nx.occ.key;
-      const repeat = e.until ? 'none'
-        : ['daily', 'weekly', 'monthly', 'yearly'].includes(e.repeat) ? e.repeat
-          : e.repeat === 'weekdays' && sameDay ? 'weekdays' : 'none';
+      const repeat = serverRepeat(e, nx);
       const when = e.allDay ? (repeat === 'none' ? F_DAY_MED.format(nx.occ.start) : 'All day')
         : `${repeat === 'none' ? F_DAY_MED.format(nx.occ.start) + ', ' : ''}${formatTime(nx.occ.start, { hour24: h24 })}–${formatTime(nx.occ.end, { hour24: h24 })}`;
       await os.api.put('/api/reminders/by-ref', {

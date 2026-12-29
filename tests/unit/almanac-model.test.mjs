@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  toKey, fromKey, defaultStart, occurrences, nextReminder, normEvent, toICS, parseICS, monthWeeks, startOfWeek, layoutDay,
+  toKey, fromKey, defaultStart, occurrences, nextReminder, normEvent, toICS, parseICS, monthWeeks, startOfWeek, layoutDay, serverRepeat,
 } from '../../web/apps/almanac/model.js';
 
 const at = (y, m, d, h = 0, mi = 0) => new Date(y, m - 1, d, h, mi);
@@ -89,4 +89,20 @@ test('month weeks follow the week start; overlapping events sit side by side', (
   const laid = layoutDay([{ top: 600, bottom: 660 }, { top: 630, bottom: 700 }, { top: 720, bottom: 780 }]);
   assert.deepEqual(laid.map((x) => [x.col, x.cols]), [[0, 2], [1, 2], [0, 1]]);
   assert.equal(toKey(fromKey('2027-03-28')), '2027-03-28');
+});
+
+test('server repeat only when the server keeps the same day; .ics keeps a typed backslash-n', () => {
+  const now = at(2027, 2, 1, 8);
+  const mar1 = { id: 'm1', allDay: true, start: '2027-03-01', end: '2027-03-01', repeat: 'monthly', reminder: 1440 };
+  assert.equal(serverRepeat(mar1, nextReminder(mar1, now)), 'none', 'a reminder the day before a monthly event is sent one at a time');
+  const same = { ...mar1, reminder: 0 };
+  assert.equal(serverRepeat(same, nextReminder(same, now)), 'monthly');
+  const the31st = { id: 'm31', allDay: false, start: at(2027, 1, 31, 10).toISOString(), end: at(2027, 1, 31, 11).toISOString(), repeat: 'monthly', reminder: 0 };
+  assert.equal(serverRepeat(the31st, nextReminder(the31st, now)), 'none');
+  const weekly = { id: 'w', allDay: false, start: at(2027, 1, 4, 9).toISOString(), end: at(2027, 1, 4, 10).toISOString(), repeat: 'weekly', reminder: 1440 };
+  assert.equal(serverRepeat(weekly, nextReminder(weekly, now)), 'weekly');
+  assert.equal(serverRepeat({ ...weekly, until: '2027-03-01' }, nextReminder(weekly, now)), 'none');
+  const notes = 'Files in C:\\new folder';
+  const back = parseICS(toICS({ name: 'X' }, [{ id: 'n', title: 'T', allDay: true, start: '2027-01-01', end: '2027-01-01', notes }]));
+  assert.equal(back[0].notes, notes);
 });
