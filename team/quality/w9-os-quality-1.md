@@ -1,6 +1,6 @@
 # w9 os-quality-1: the judge's hour, before the judge
 
-Tested 08:06 to 08:27 UTC on a fresh clone of `main` at `1700172` (`/projects/sandbox/ops/fresh-clone-q1`).
+Tested 08:06 to 08:30 UTC on a fresh clone of `main` at `1700172` (`/projects/sandbox/ops/fresh-clone-q1`).
 The browser ran in UTC and, for the time checks, in Pacific/Honolulu (UTC-10, where the local date is a day behind UTC).
 Screenshots are in `/projects/sandbox/ops/q1-s/shots/`. Probe scripts are in `/projects/sandbox/ops/q1-p/probe*.sh`.
 
@@ -49,8 +49,13 @@ Account A was demo and account B was a new account. Checked with curl and with t
   - Docket "zebra dentist fri 5pm" was due 2027-01-01 at 17:00.
   - The Diario page was Mon, Dec 28.
   - Almanac's New event offered 23:00 to 00:00, and Horologe's New alarm offered 23:00, the next full hour in both.
-- **Reload:** the open windows (Welcome, Commonplace, Diario, Folio, Letters) came back after a reload and after a server restart, with their content.
-- **FEATURES spot checks passed:** lines 131, 133, 134, 141, 142, 143, 144, 147, 158 and 159. Ctrl+/ (line 139) did not respond to the test tool's key press, but a real `keydown` with Ctrl and `/` opens the card. That is a limit of the tool, not a bug.
+- **Reload:** the open windows (Welcome, Commonplace, Diario, Folio, Letters, Docket, Abacus, Reckoner) came back after a reload and after a server restart, with their content.
+  - Abacus: "zebracell" typed into a cell of Household budget.abacus was saved and was still shown after a reload.
+  - Reckoner: line 296, typed with real keys, gives (2+3)×4 = 20 and 0.1+0.2 = 0.3, and both stay on the tape after a reload. Screenshot: `reckoner-alone.png`.
+- **FEATURES spot checks passed:** lines 131, 133, 134, 141, 142, 143, 144, 147, 158, 159 and 296. Ctrl+/ (line 139) did not respond to the test tool's key press, but a real `keydown` with Ctrl and `/` opens the card. That is a limit of the tool, not a bug.
+- **Notes for testers using agent-browser:**
+  - `keyboard type` inserts text without key events. Use `press` for apps that listen to keys, such as Reckoner and Scacchi.
+  - `click` on a window covered by another window lands on the top window, and keys then go there. Close the other windows first.
 
 ## Issues
 
@@ -122,6 +127,6 @@ Account A was demo and account B was a new account. Checked with curl and with t
 - Proposal: add the lines the testers have approved for them. Scacchi and Welcome screenshots are in `shots/apps/`. Welcome's first-sign-in behaviour is already listed as line 157 under Desktop.
 
 ## Not covered
-- The parallel sub-agents I planned were not available in this session, so one person did all of it in 21 minutes.
-- I checked "survives a reload with its data" for Commonplace, Diario, Folio, Letters and Docket, but not for the other 17 apps. Those 17 were only opened and checked for errors and placeholders.
+- The parallel sub-agents I planned were not available in this session, so one person did all of it in 24 minutes.
+- I checked "survives a reload with its data" for Commonplace, Diario, Folio, Letters, Docket, Abacus and Reckoner, but not for the other 15 apps. Those 15 were only opened and checked for errors and placeholders.
 - Privacy for vault, playlist, album, highlight and console history rests on the per-user data and files APIs that I probed. I did not click through each of those apps as account B.
