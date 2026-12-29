@@ -173,6 +173,7 @@ export function Compose({ os, win, draftId, fresh, onClose }) {
       if (saver.current.gone) return true;
       if (fresh && !saver.current.touched) { await dropQuietly(); return true; }
       await flush();
+      if (saver.current.dirty) { notSaved(); return false; }
       return true;
     });
     return () => {
@@ -234,14 +235,24 @@ export function Compose({ os, win, draftId, fresh, onClose }) {
     await dropQuietly();
     onClose({ discarded: true });
   }
+  // A save that failed (server away, connection lost) keeps the panel open, so no text is lost.
+  function notSaved() {
+    toast('Your letter is not saved yet, so it stays open. Check the connection and try again.', { kind: 'error', action: { label: 'Save now', onClick: () => { saver.current.dirty = true; saveNow(); } } });
+  }
   async function close() {
     if (fresh && !saver.current.touched) { await dropQuietly(); onClose({ closed: true }); return; }
     await flush();
+    if (saver.current.dirty) { notSaved(); return; }
     saver.current.gone = true;
     onClose({ closed: true });
   }
   function onKeyDown(e) {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      // A name still being typed in To or Cc becomes a chip on blur; send once that has rendered.
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      setTimeout(send, 0);
+    }
     else if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[aria-modal="true"], [role="menu"], .st-popover')) { e.preventDefault(); close(); }
   }
 
