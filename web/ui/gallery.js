@@ -5,7 +5,9 @@ import {
   DateField, TimeField, ColorSwatches, Tabs, Toolbar, ToolbarSeparator, ToolbarSpacer, SplitPane, Sidebar,
   SidebarHeading, SidebarItem, ListView, EmptyState, Spinner, ProgressBar, Badge, Avatar, Kbd, MenuButton,
   showContextMenu, Dialog, confirm, prompt, alert, toast, formatBytes, formatDate, formatTime, formatRelative, NumberField, Tooltip, TagInput,
+  openFileDialog, saveFileDialog, Popover, openPopover,
 } from './index.js';
+import { useRef } from '/os/lib.js';
 
 export const ICONS = [
   'plus', 'edit', 'trash', 'copy', 'cut', 'paste', 'folder', 'file', 'inbox', 'send', 'archive', 'star', 'tag',
@@ -42,6 +44,40 @@ function fileMenu(log, f) {
     '-',
     { label: 'Move to Trash', icon: 'trash', danger: true, shortcut: 'Del', onClick: () => log(`Trash ${f}`) },
   ];
+}
+
+function FileDialogsDemo() {
+  const [result, setResult] = useState('Nothing chosen yet.');
+  const show = (r) => setResult(r === null ? 'Cancelled (null).' : JSON.stringify(r));
+  return html`<section class="g-card">
+    <h2>File dialogs</h2>
+    <p class="g-note">Real dialogs over your files (sign in to Studiolo first in this browser).</p>
+    <div class="g-row">
+      <${Button} onClick=${async () => show(await openFileDialog({ title: 'Open a file', startIn: '/Documents' }))}>Open a file…<//>
+      <${Button} onClick=${async () => show(await openFileDialog({ title: 'Open notes', accept: ['.md'], multiple: true }))}>Open several .md files…<//>
+      <${Button} variant="primary" onClick=${async () => show(await saveFileDialog({ title: 'Save as', startIn: '/Documents', suggestedName: 'Letter to Ana.md', accept: ['.md'] }))}>Save as…<//>
+    </div>
+    <p class="g-note" data-testid="filedlg-result">Result: <code>${result}</code></p>
+  </section>`;
+}
+
+function PopoverDemo() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef();
+  const edgeRef = useRef();
+  return html`<section class="g-card">
+    <h2>Popover</h2>
+    <div class="g-row">
+      <${Button} buttonRef=${ref} aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen((o) => !o)}>Show details<//>
+      <${Popover} open=${open} anchor=${ref} onClose=${() => setOpen(false)} label="Details">
+        <p style="margin:0 0 8px">An anchored panel. Escape or a click outside closes it.</p>
+        <${Button} size="s" onClick=${() => setOpen(false)}>Done<//>
+      <//>
+    </div>
+    <div class="g-row" style="position:fixed;right:16px;bottom:16px;z-index:5">
+      <${Button} size="s" buttonRef=${edgeRef} onClick=${() => openPopover(edgeRef.current, html`<p style="margin:0">Opened at the corner of the screen: it flips above and shifts left to stay in view.</p>`, { placement: 'bottom-start', label: 'Corner popover' })}>Popover at the edge<//>
+    </div>
+  </section>`;
 }
 
 function Gallery() {
@@ -257,6 +293,9 @@ function Gallery() {
         <div class="g-row">${['Ana Ferrara', 'Lorenzo de Medici', 'Isabella', 'Piero della Francesca', 'demo', 'Giulia Bianchi'].map((n) => html`<${Avatar} key=${n} name=${n} />`)}<${Avatar} name="Federico" size=${44} /></div>
         <div class="g-row">Search anything: <${Kbd}>Ctrl+K<//> · Close window: <${Kbd}>Ctrl+W<//> · <${Kbd}>Esc<//></div>
       </section>
+
+      <${FileDialogsDemo} />
+      <${PopoverDemo} />
 
       <section class="g-card">
         <h2>Empty state</h2>

@@ -84,6 +84,26 @@ html`<${Dialog} open=${show} title="Rename room" onClose=${() => setShow(false)}
 <//>`  // modal, traps focus, Escape calls onClose, gives focus back when it closes
 ```
 
+## File dialogs (`/ui/files.js`)
+
+```js
+const paths = await openFileDialog({ title: 'Open', startIn: '/Documents', accept: ['.md'], multiple: true }); // array of paths, or null
+const [path] = (await openFileDialog({ accept: ['.md'] })) || [];                                             // one file: still an array
+const target = await saveFileDialog({ title: 'Save as', startIn: '/Documents', suggestedName: 'letter.md', accept: ['.md'] }); // path or null
+if (target) await os.api.put(`/api/fs/write?path=${encodeURIComponent(target)}&overwrite=1`, text);
+```
+A modal over the files API: places (Home and your top-level folders), a clickable breadcrumb, folders first with icons from `/theme/icons/files/`, New folder, and in the save dialog a name field (the name is selected without its extension). `accept` hides other files and is shown as "Showing .md files and folders"; the save dialog adds `accept[0]` when the typed name has none of them. Double-click or Enter opens a folder or chooses a file; Backspace or Alt+Up goes to the parent folder; with `multiple`, Shift/Ctrl+click, Shift+arrows, Space and Ctrl+A select several files. Escape cancels (`null`). Saving over an existing name asks "Replace existing file?" first; the save dialog writes nothing itself, so write with `overwrite=1` once it returns. `fileIconFor(entry)` gives the icon URL for an `fs` entry.
+
+## Popover (`/ui/popover.js`)
+
+```js
+const ref = useRef();
+html`<${Button} buttonRef=${ref} onClick=${() => setOpen(!open)}>Details<//>
+  <${Popover} open=${open} anchor=${ref} onClose=${() => setOpen(false)} placement="bottom-start" label="Details">…<//>`  // placement: bottom|top - start|end|center
+const p = openPopover(buttonEl, html`<p>Hello</p>`, { placement: 'top-end', onClose }); p.close();                     // content may be (close) => vnode
+```
+An anchored panel on `--st-surface` with the inlay ring. It flips to the other side and shifts sideways so it stays inside the viewport, follows scroll and resize, and closes on Escape (focus goes back to the anchor) or a click outside.
+
 ## Toasts
 
 ```js
