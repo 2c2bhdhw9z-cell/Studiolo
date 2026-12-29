@@ -243,7 +243,7 @@ function Workbook({ os, win, path }) {
   // ----- save -----
   function serialize() {
     const wb = wbRef.current;
-    if (!isCsv) return JSON.stringify({ ...wb, active: si });
+    if (!isCsv) return JSON.stringify({ ...wb, active: live.current.si ?? 0 });
     const sh = wb.sheets[0];
     const { mc, mr } = bounds(sh);
     const calc = E.computeWorkbook(wb);
@@ -447,6 +447,7 @@ function Workbook({ os, win, path }) {
     });
   }
   function startEdit(value, mode) {
+    live.current.pointing = false;
     setActiveChart(null);
     setEdit({ value, mode });
     if (inputRef.current) inputRef.current.value = value;
@@ -455,6 +456,7 @@ function Workbook({ os, win, path }) {
   function commitEdit(dc = 0, dr = 0) {
     if (!edit) return;
     const value = edit.value;
+    live.current.pointing = false;
     setEdit(null);
     if (inputRef.current) inputRef.current.value = '';
     if (value !== rawAt(sel.ac, sel.ar)) commit((w) => setCellRaw(w.sheets[si], sel.ac, sel.ar, value));
@@ -462,11 +464,12 @@ function Workbook({ os, win, path }) {
     focusGrid();
   }
   function cancelEdit() {
+    live.current.pointing = false;
     setEdit(null);
     if (inputRef.current) inputRef.current.value = '';
     focusGrid();
   }
-  live.current = { commitEdit: () => commitEdit(), editing: !!edit };
+  live.current = { ...live.current, commitEdit: () => commitEdit(), editing: !!edit, si };
 
   function forRange(r, fn) {
     for (let row = r.r1; row <= r.r2; row++) for (let col = r.c1; col <= r.c2; col++) fn(col, row);
@@ -970,6 +973,7 @@ function Workbook({ os, win, path }) {
     }
   }
   function onInput(e) {
+    live.current.pointing = false;
     const value = e.target.value;
     if (!edit) startEdit(value, 'enter');
     else setEdit({ ...edit, value });
@@ -1115,7 +1119,9 @@ function Workbook({ os, win, path }) {
   function headerMenu(e, axis, index) {
     e.preventDefault();
     const r = norm(sel);
-    const inSel = axis === 'col' ? index >= r.c1 && index <= r.c2 : index >= r.r1 && index <= r.r2;
+    const whole = axis === 'col' ? r.r1 === 0 && r.r2 === geom.nRows - 1 : r.c1 === 0 && r.c2 === geom.nCols - 1;
+    const inSel = whole && (axis === 'col' ? index >= r.c1 && index <= r.c2 : index >= r.r1 && index <= r.r2);
+    if (!inSel) setSel(axis === 'col' ? { ac: index, ar: 0, fc: index, fr: geom.nRows - 1 } : { ac: 0, ar: index, fc: geom.nCols - 1, fr: index });
     const first = inSel ? (axis === 'col' ? r.c1 : r.r1) : index;
     const n = inSel ? (axis === 'col' ? r.c2 - r.c1 + 1 : r.r2 - r.r1 + 1) : 1;
     const label = axis === 'col' ? (n > 1 ? `${n} columns` : 'column') : n > 1 ? `${n} rows` : 'row';
@@ -1190,8 +1196,8 @@ function Workbook({ os, win, path }) {
   function renderCell(c, r, top) {
     const id = E.cellId(c, r);
     const cell = sheet.cells[id];
-    const v = cell ? calc.valueAt(si, c, r) : null;
-    if (!cell) return null;
+    if (!cell) return html`<div key=${id} class="ab-cell ab-cell--empty" style=${`left:${X(c)}px;top:${top}px;width:${colW(c)}px;height:${rowH(r)}px`}></div>`;
+    const v = calc.valueAt(si, c, r);
     const shown = E.formatValue(v, cell.fmt, LOCALE);
     const align = cell.align || (typeof v === 'number' ? 'right' : typeof v === 'boolean' || E.isError(v) ? 'center' : 'left');
     const cls = ['ab-cell', `is-${align}`, cell.b && 'is-bold', cell.i && 'is-italic', E.isError(v) && 'is-error', typeof v === 'number' && v < 0 && 'is-negative']
