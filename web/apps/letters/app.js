@@ -370,7 +370,7 @@ export default function Letters({ os, win, args }) {
         ${m.labels && m.labels.length ? html`<div class="lt-row__labels">${m.labels.map((l) => html`<span class="lt-label" key=${l}>${l}</span>`)}</div>` : null}
       </div>
       <button type="button" class=${cx('lt-star', m.starred && 'is-on')} aria-pressed=${String(!!m.starred)} aria-label=${m.starred ? 'Unstar' : 'Star'} title=${m.starred ? 'Unstar' : 'Star'}
-        onClick=${(e) => { e.stopPropagation(); star(m); }}>${m.starred ? '★' : '☆'}</button>
+        onClick=${(e) => { e.stopPropagation(); star(m); }}><${Icon} name="star" size=${16} /></button>
     </li>`;
   }
 
@@ -428,7 +428,7 @@ export default function Letters({ os, win, args }) {
         ${cur.kind === 'received' ? html`<${Button} size="s" icon="mail" onClick=${() => markUnread(cur)}>Mark unread<//>` : null}
         <${MenuButton} size="s" icon="tag" label="Labels" items=${() => labelItems(cur)}>Labels<//>
       </div>
-      <h2 class="lt-reading__subject">${cur.subject || '(no subject)'}${cur.starred ? html` <span class="lt-star is-on" aria-label="Starred">★</span>` : null}</h2>
+      <h2 class="lt-reading__subject">${cur.subject || '(no subject)'}</h2>
       ${cur.labels && cur.labels.length ? html`<div class="lt-reading__labels">${cur.labels.map((l) => html`<span class="lt-label" key=${l}>${l}</span>`)}</div>` : null}
       ${thread.messages.length > 1 ? html`<p class="lt-reading__count">${thread.messages.length} letters in this conversation, oldest first</p>` : null}
       <div class="lt-thread">${thread.messages.map((x) => messageView(x, cur))}</div>
