@@ -95,6 +95,19 @@ function plainBlock(type, raw) {
   return { type, text: raw.replace(/\s+/g, ' ').trim(), em: [], strong: [] };
 }
 
+// "THE SHORT VOYAGE" -> "The Short Voyage"; "CHAPTER IV." -> "Chapter IV." (Roman numerals stay).
+const SMALL = new Set(['a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
+function unshout(s) {
+  if (/\p{Ll}/u.test(s) || !/\p{Lu}{2}/u.test(s)) {
+    return s.replace(/^(CHAPTER|BOOK|PART|VOLUME|LETTER|ACT|CANTO|STAVE|SECTION|PREFACE|INTRODUCTION|PROLOGUE|EPILOGUE|FOREWORD|AFTERWORD|APPENDIX|CONCLUSION|POSTSCRIPT|DEDICATION)\b/, (w) => w[0] + w.slice(1).toLowerCase());
+  }
+  return s.toLowerCase().split(/(\s+)/).map((w, i) => {
+    if (/^[ivxlcdm]+[.:]?$/.test(w) && w.length <= 6 && i > 0) return w.toUpperCase();
+    if (i > 0 && SMALL.has(w)) return w;
+    return w.replace(/^(\P{L}*)(\p{L})/u, (m, pre, ch) => pre + ch.toUpperCase());
+  }).join('');
+}
+
 const nameOf = (path) => String(path || '').split('/').pop().replace(/\.[^.]+$/, '') || 'Untitled';
 
 function authorFrom(text) {
@@ -188,13 +201,16 @@ export function parseText(src, path) {
         title = `${first.replace(/[.:]+$/, '')}. ${nxt[0]}`;
         j += 1;
       }
-      blocks.push(plainBlock('h2', title));
+      blocks.push(plainBlock('h2', unshout(title)));
       continue;
     }
     blocks.push(plainBlock('p', p.join(' ')));
   }
   // The first short line is the title; "by Someone" near it is the author.
-  if (blocks.length && blocks[0].type === 'p' && blocks[0].text.length <= 90 && !/[.!?]$/.test(blocks[0].text)) blocks[0].type = 'h1';
+  if (blocks.length && blocks[0].type === 'p' && blocks[0].text.length <= 90 && !/[.!?]$/.test(blocks[0].text)) {
+    blocks[0].type = 'h1';
+    blocks[0].text = unshout(blocks[0].text);
+  }
   return finish(blocks, path, {});
 }
 
