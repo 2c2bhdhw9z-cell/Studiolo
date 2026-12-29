@@ -45,10 +45,24 @@ export function DeskIcons({ height }) {
   if (!entries.length) return null;
   const rows = Math.max(1, Math.floor((height - SHELF_H - PAD * 2) / CELL_H));
   const open = (e) => (e.type === 'dir' ? openWindow('cabinet', { path: e.path }) : openFile(e.path));
+  // Arrow keys move along the columns the icons are laid out in; Enter opens.
+  function onKey(ev, e, i) {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      open(e);
+      return;
+    }
+    const step = { ArrowDown: i % rows < rows - 1 ? 1 : 0, ArrowUp: i % rows > 0 ? -1 : 0, ArrowRight: rows, ArrowLeft: -rows }[ev.key];
+    if (step === undefined || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    ev.preventDefault();
+    const j = i + step;
+    if (!step || j < 0 || j >= entries.length) return;
+    ev.currentTarget.closest('.st-deskicons')?.querySelectorAll('.st-deskicon')[j]?.focus();
+  }
   return html`<ul class="st-deskicons" aria-label="Desk">
     ${entries.map((e, i) => html`<li key=${e.path} style=${`left:${PAD + Math.floor(i / rows) * CELL_W}px;top:${PAD + (i % rows) * CELL_H}px`}>
       <button type="button" class=${`st-deskicon${sel === e.path ? ' is-selected' : ''}`} title=${e.name} aria-label=${`${e.name}, ${e.type === 'dir' ? 'folder' : 'file'} on the desk. Double-click to open.`}
-        onClick=${() => setSel(e.path)} onDblClick=${() => open(e)} onKeyDown=${(ev) => ev.key === 'Enter' && (ev.preventDefault(), open(e))}
+        onClick=${() => setSel(e.path)} onDblClick=${() => open(e)} onKeyDown=${(ev) => onKey(ev, e, i)} onFocus=${() => setSel(e.path)}
         onBlur=${() => setSel((s) => (s === e.path ? null : s))}>
         <img src=${fileIcon(e)} width="40" height="40" alt="" draggable=${false} />
         <span class="st-deskicon-name">${e.name}</span>
