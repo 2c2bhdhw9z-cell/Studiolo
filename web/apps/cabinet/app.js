@@ -159,7 +159,9 @@ export default function Cabinet({ win, os, args }) {
   const band = useRef(null);
   const [bandRect, setBandRect] = useState(null);
 
-  const [sortKey, sortDir] = sort.split(':');
+  const [recentSort, setRecentSort] = useState('mtime:desc');
+  const effSort = loc.kind === 'recent' ? recentSort : sort;
+  const [sortKey, sortDir] = effSort.split(':');
   const inFolder = loc.kind === 'folder';
   const isTrash = loc.kind === 'trash';
   const searchOn = inFolder && query.trim().length > 0;
@@ -307,9 +309,8 @@ export default function Cabinet({ win, os, args }) {
   const shown = useMemo(() => {
     if (searchOn) return results || [];
     if (isTrash) return sortEntries(entries, sortKey === 'mtime' ? 'mtime' : sortKey, sortKey === 'name' ? sortDir : sortDir);
-    if (loc.kind === 'recent' && sort === 'name:asc') return entries; // newest first by default
     return sortEntries(entries, sortKey, sortDir);
-  }, [entries, results, searchOn, sort, loc.kind]);
+  }, [entries, results, searchOn, effSort, loc.kind]);
   const shownRef = useRef(shown);
   shownRef.current = shown;
 
@@ -379,10 +380,15 @@ export default function Cabinet({ win, os, args }) {
     if (appsFor(e).length) os.openFile(e.path);
     else setPreview(e);
   }
-  function openSelection() {
-    const list = selectedEntries();
-    if (list.length === 1 || list.every((e) => e.type !== 'dir')) list.forEach(open);
+  // One item opens; several open every file among them, or the first folder when there are only folders.
+  function openMany(list) {
+    if (list.length <= 1) return open(list[0]);
+    const files = list.filter((e) => e.type === 'file');
+    if (files.length) files.forEach(open);
     else open(list.find((e) => e.type === 'dir'));
+  }
+  function openSelection() {
+    openMany(selectedEntries());
   }
 
   // ---- actions
@@ -439,13 +445,20 @@ export default function Cabinet({ win, os, args }) {
     renamingRef.current = null;
     const e = shownRef.current.find((x) => keyOf(x) === r.key);
     const name = r.value.trim();
-    filesRef.current?.focus();
-    if (!e || !name || name === e.name) return;
-    if (name.includes('/')) {
-      toast('A name cannot contain “/”.', { kind: 'error' });
+    const reopen = () => {
       setRenaming({ key: r.key, value: r.value }); // keep what was typed so it can be fixed
+      requestAnimationFrame(() => renameInput.current?.focus());
+    };
+    if (!e || !name || name === e.name) {
+      filesRef.current?.focus();
       return;
     }
+    if (name.includes('/')) {
+      toast('A name cannot contain “/”.', { kind: 'error' });
+      reopen();
+      return;
+    }
+    filesRef.current?.focus();
     const to = join(parentOf(e.path), name);
     try {
       const moved = await api.post('/api/fs/move', { from: e.path, to });
@@ -455,7 +468,7 @@ export default function Cabinet({ win, os, args }) {
       anchor.current = moved.path;
     } catch (err) {
       fail(err);
-      setRenaming({ key: r.key, value: r.value });
+      reopen();
     }
   }
   function cancelRename() {
@@ -479,6 +492,7 @@ export default function Cabinet({ win, os, args }) {
 
   async function transfer(paths, dest, mode) {
     let done = 0;
+    let lastName = '';
     for (const from of paths) {
       const e = { name: baseName(from), path: from };
       if (mode === 'move' && parentOf(from) === dest) continue;
@@ -498,13 +512,14 @@ export default function Cabinet({ win, os, args }) {
         const name = await freeName(dest, e.name, { style: sameDir ? 'copy' : 'number', isDir: st.type === 'dir', alwaysChange: sameDir });
         await api.post(mode === 'move' ? '/api/fs/move' : '/api/fs/copy', { from, to: join(dest, name) });
         done++;
+        lastName = e.name;
       } catch (err) {
         fail(err);
       }
     }
     if (done) {
       const where = dest === '/' ? 'Home' : baseName(dest);
-      toast(`${mode === 'move' ? 'Moved' : 'Copied'} ${done === 1 ? `“${baseName(paths[0])}”` : `${done} items`} to ${where}.`, { kind: 'success' });
+      toast(`${mode === 'move' ? 'Moved' : 'Copied'} ${done === 1 ? `“${lastName}”` : `${done} items`} to ${where}.`, { kind: 'success' });
     }
     load();
     return done;
@@ -959,6 +974,10 @@ export default function Cabinet({ win, os, args }) {
     ];
   }
   function changeSort(v) {
+    if (locRef.current.kind === 'recent') {
+      setRecentSort(v); // Recent keeps newest-first as its own default
+      return;
+    }
     setSort(v);
     os.settings.set('app.cabinet.sort', v).catch(fail);
   }
@@ -1027,10 +1046,7 @@ export default function Cabinet({ win, os, args }) {
       one && { label: 'Properties', onClick: () => showProps(one) },
     ]);
   }
-  const openSelectionFrom = (list) => () => {
-    if (list.length === 1) open(list[0]);
-    else list.filter((x) => x.type === 'file').forEach(open);
-  };
+  const openSelectionFrom = (list) => () => openMany(list);
   function areaMenu(ev) {
     if (ev.target.closest('.cab-item')) return;
     ev.preventDefault();
