@@ -139,19 +139,24 @@ body.st-dragging .st-shelf-app::before { display: none; }
 .st-edge-se { bottom: -5px; right: -5px; width: 14px; height: 14px; cursor: nwse-resize; }
 
 /* Overlays */
-.st-overlay { position: fixed; inset: 0; z-index: 7000; display: grid; place-items: center; background: color-mix(in srgb, var(--st-cornice) 45%, transparent); }
+.st-overlay { position: fixed; inset: 0; z-index: 7000; display: grid; place-items: center; background: var(--st-scrim); animation: st-fade var(--st-dur-2) var(--st-ease); }
+.st-overlay > * { animation: st-rise var(--st-dur-2) var(--st-ease); }
+@keyframes st-fade { from { opacity: 0; } }
+@keyframes st-rise { from { opacity: 0; transform: translateY(4px); } }
 .st-overlay.is-top { place-items: start center; padding-top: 12vh; }
 .st-overlay-foot { padding: var(--st-space-2) var(--st-space-4); border-top: 1px solid var(--st-line); color: var(--st-ink-3); font-size: var(--st-text-xs); }
-.st-cabinet { width: min(860px, 92vw); max-height: 80vh; display: flex; flex-direction: column; background: var(--st-surface); border: 1px solid var(--st-line-strong); border-radius: var(--st-radius-l); box-shadow: var(--st-shadow-3); }
-.st-cabinet-head { display: flex; align-items: center; gap: var(--st-space-4); padding: var(--st-space-4) var(--st-space-5); border-bottom: 1px solid var(--st-line); }
-.st-cabinet-head h2 { margin: 0; flex: 1; font-family: var(--st-font-display); font-weight: 500; font-size: calc(var(--st-text-xl) * var(--st-text-scale, 1)); }
-.st-cabinet-head .st-input { width: 260px; }
-.st-cabinet-body { overflow: auto; padding: var(--st-space-2) var(--st-space-5) var(--st-space-4); }
-.st-cabinet-shelf h3 { margin: var(--st-space-3) 0 var(--st-space-2); font-size: var(--st-text-xs); text-transform: uppercase; letter-spacing: .12em; color: var(--st-ink-3); font-weight: 600; }
-.st-cabinet-row { display: flex; flex-wrap: wrap; gap: var(--st-space-2); padding-bottom: var(--st-space-2); border-bottom: 3px double var(--st-line-strong); }
-.st-tile { width: 132px; display: grid; justify-items: center; gap: 2px; padding: var(--st-space-3) var(--st-space-2); font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: var(--st-radius-m); cursor: pointer; text-align: center; }
-.st-tile.is-selected { background: var(--st-accent-soft); border-color: var(--st-accent); }
-.st-tile-name { font-weight: 600; margin-top: var(--st-space-1); }
+.st-cabinet { width: min(920px, 92vw); max-height: 80vh; display: flex; flex-direction: column; background: var(--st-surface); border-radius: var(--st-radius-l); box-shadow: var(--st-inlay-ring), var(--st-shadow-3); }
+.st-cabinet-head { padding: var(--st-space-4) var(--st-space-5) var(--st-space-2); }
+.st-cabinet-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.st-cabinet-head .st-input { width: 100%; box-sizing: border-box; }
+.st-cabinet-body { overflow: auto; padding: 0 var(--st-space-5) var(--st-space-4); }
+.st-cabinet-shelf h3 { margin: var(--st-space-3) 0 0; padding-bottom: var(--st-space-1); font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); font-size: var(--st-text-s); font-weight: 500; color: var(--st-ink-2); box-shadow: 0 1px 0 var(--st-inlay-dark), 0 2px 0 var(--st-inlay-light), 0 3px 0 var(--st-inlay-dark); margin-bottom: var(--st-space-2); }
+.st-cabinet-row { display: grid; grid-template-columns: repeat(auto-fill, 112px); gap: var(--st-space-1); padding-bottom: var(--st-space-2); }
+.st-tile { width: 112px; height: auto; display: grid; justify-items: center; gap: 2px; padding: var(--st-space-3) var(--st-space-1); font: inherit; color: var(--st-ink); background: none; border: 0; border-radius: var(--st-radius-m); cursor: pointer; text-align: center; }
+.st-tile:hover { background: var(--st-surface-2); }
+.st-tile.is-selected { background: var(--st-accent-soft); box-shadow: 0 0 0 2px var(--st-focus); }
+.st-tile img, .st-tile .st-app-letter { max-width: none; }
+.st-tile-name { font-size: var(--st-text-m); color: var(--st-ink); margin-top: var(--st-space-1); }
 .st-tile-sub { font-size: var(--st-text-xs); color: var(--st-ink-3); }
 .st-command { width: min(680px, 92vw); background: var(--st-surface); border-radius: var(--st-radius-l); box-shadow: var(--st-inlay-ring), var(--st-shadow-3); overflow: hidden; }
 .st-command-input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--st-line); padding: var(--st-space-4) var(--st-space-5); font: inherit; font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); background: var(--st-surface); color: var(--st-ink); outline: none; }
