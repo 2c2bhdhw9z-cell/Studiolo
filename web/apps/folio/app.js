@@ -697,11 +697,20 @@ export default function Folio({ win, os, args }) {
     const el = caret && (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement);
     const block = el?.closest(BLOCKS);
     if (!caret || !block || block === ed || !ed.contains(block)) return cmd(name, value);
-    const before = document.createRange();
-    before.selectNodeContents(block);
-    before.setEnd(caret.startContainer, caret.startOffset);
-    const pos = before.toString().length;
-    const text = block.textContent;
+    // Only the block's own text: a nested list inside a list item is left alone.
+    const own = () => {
+      const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest(BLOCKS) === block ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      const nodes = [];
+      while (w.nextNode()) nodes.push(w.currentNode);
+      return nodes;
+    };
+    let pos = 0;
+    let text = '';
+    for (const n of own()) {
+      if (n === caret.startContainer) pos = text.length + caret.startOffset;
+      else if (caret.comparePoint(n, n.data.length) <= 0) pos = text.length + n.data.length;
+      text += n.data;
+    }
     const isWord = (ch) => !!ch && /[\p{L}\p{M}\p{N}'’]/u.test(ch);
     let from = pos;
     let to = pos;
@@ -713,11 +722,9 @@ export default function Folio({ win, os, args }) {
       to = text.length;
     }
     const point = (at, later) => {
-      const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
-      let n;
       let seen = 0;
       let last = null;
-      while ((n = w.nextNode())) {
+      for (const n of own()) {
         const len = n.data.length;
         if (at < seen + len || (at === seen + len && !later && len)) return [n, at - seen];
         seen += len;
