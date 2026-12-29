@@ -208,9 +208,13 @@ test('the computer finds mate in one and never plays an illegal move', () => {
 });
 
 test('every puzzle is a real mate in two', () => {
-  assert.ok(PUZZLES.length >= 5);
+  assert.ok(PUZZLES.length >= 12);
   for (const p of PUZZLES) {
     const s = parseFEN(p.fen);
+    assert.ok(!legalMoves(s).some((m) => gameStatus([makeMove(s, m)]).reason === 'checkmate'), `${p.name}: no mate in one`);
+    const r = replay(p.fen, p.solution);
+    assert.equal(r.error, undefined, `${p.name}: the main line is legal`);
+    assert.equal(gameStatus(r.states).reason, 'checkmate', `${p.name}: the main line ends in mate`);
     const first = moveFromSAN(s, p.solution[0]);
     assert.ok(first, `${p.name}: first move ${p.solution[0]}`);
     const after = makeMove(s, first);
