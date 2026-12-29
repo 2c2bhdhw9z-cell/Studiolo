@@ -33,6 +33,7 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - `server/routes/mail.js` (Letters API), `server/routes/chat.js` (Salon API), `server/lib/residents.js` (the two residents).
 - Tests: `tests/api/mail.test.mjs` (10 tests, port 18104 or `MAIL_TEST_PORT`), `tests/api/chat.test.mjs` (8 tests, port 18119 or `CHAT_TEST_PORT`), shared helpers `tests/api/lib/harness.mjs`. Whole suite `node --test "tests/**/*.test.mjs"`: 95/95 pass, files run in parallel.
 - Two independent reviews (mail, chat); all four findings fixed, each with a test: archived drafts can be edited and sent, a reaction named `valueOf` no longer gives a 500, a mention added by an edit notifies once, and the room-name error states the 40-character limit.
+- Upgrade check: I made a data dir with `main`'s server (demo plus one registered account), then started this branch on it. Both accounts got the welcome letter, General (4 unread) and Bianca's DM. A second restart doubled nothing (1 letter, 4 General messages).
 - Browser check (`agent-browser eval` as demo on a fresh data dir): inbox = 1 unread letter "Welcome to your Studiolo" from Lorenzo Ghiberti with "Studiolo guide.md"; opening it marks it read; "Save to my files" wrote `/Downloads/Studiolo guide.md`; Salon shows "Bianca Visconti" (1 unread) and "General" (5 unread). `errors` empty. Screenshot `/projects/sandbox/ops/shots/os-backend-3/demo-desktop.png` (desktop loads, no notification badge from the welcome).
 
 ### Residents and seeding

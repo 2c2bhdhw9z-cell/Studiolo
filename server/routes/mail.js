@@ -441,7 +441,7 @@ export default function mailRoutes(router, s) {
     const letter = {
       to, cc,
       subject: (/^re:/i.test(orig.subject) ? orig.subject : `Re: ${orig.subject}`).slice(0, MAX_SUBJECT),
-      body: `${typed.trimEnd()}${typed.trim() ? '\n\n' : '\n\n'}${quote}`.slice(0, MAX_BODY),
+      body: `${typed.trimEnd()}\n\n${quote}`.slice(0, MAX_BODY),
       threadId: orig.threadId, inReplyTo: orig.letterId,
     };
     if (b.send === false) {
