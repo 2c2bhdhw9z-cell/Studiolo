@@ -33,7 +33,7 @@ Real browser on your port at 1440×900, with real key presses: every toolbar com
 Fill in the Report section and commit: what you built, 12 to 15 proposed feature lines under `## Folio`, gaps, requests.
 
 ## Report
-(filled in by os-frontend-4, 04:45 UTC; branch `os-frontend-4/w4`)
+(filled in by os-frontend-4, 04:52 UTC; branch `os-frontend-4/w4`)
 
 ### What I built (`web/apps/folio/`)
 - `manifest.json` (id `folio`, "Documents", work, order 15, `.folio`), `app.js` (the app), `convert.js` (sanitising, templates, import, export), `app.css`, and the sample `seed/files/Documents/On the art of the studiolo.folio` (title, headings, quote, list, table, the Certosina star SVG from Pictures, a check list, a link, a pigment colour and a highlight).
@@ -45,13 +45,17 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - **Find and replace** bar: live count "2 of 8", Enter/Shift+Enter, Match case, Replace (one) and Replace all (undoable), matches painted with the CSS Highlight API, Escape returns to the page.
 - **Version history:** Ctrl+S asks for a name and stores `{ path, name, kind, html, page, words, savedAt }` in `/api/data/folio/versions`; an automatic version after 10 minutes of editing; History panel lists, previews, deletes and restores (the current text is first kept as "Before restoring …").
 - **Export:** HTML (standalone, pictures embedded as data URLs, real pigment colours, `@page` size and margins), Markdown, plain text; **Print** through a hidden iframe with a clean print stylesheet and the theme fonts, so "Save as PDF" gives a proper document.
-- **Import** `.txt`, `.md` (marked) or `.html` into a new document; pasted HTML keeps structure but loses foreign styles; all HTML goes through DOMPurify.
+- **Import** `.txt`, `.md` (marked) or `.html` into a new document; pasted HTML keeps structure but loses foreign styles, scripts, event handlers and outside pictures; all HTML goes through DOMPurify.
+- **Comments (P2):** select words, Ctrl+Alt+M (or the speech-bubble button), write the comment; the words are marked, hovering shows the comment, and the Comments panel (sticky-note button, with a count) lists them with author and time, jumps to one on click and resolves it.
+- **Page breaks (P2):** Insert → Page break; the status bar counts pages and print starts a new page there.
 
 ### Verified in the browser (port 18109, 1440×900, real key presses; `agent-browser errors` empty in every run)
 - Autosave, the last team's failure: typed, waited for Saved, typed more, waited, typed again and closed the window at once, reopened from Ctrl+K: all six phrases there (`02-doc.png`, `03-closed.png`). Typing then reloading at once keeps the words too.
 - Every toolbar command on a new document (`04-toolbar.png`), link insert/edit/remove + undo/redo, table insert 2×3, add row and column, delete column and row, picture insert, 25 %, drag to 44.9 % (`06-image.png`), horizontal line, check box toggle, page setup Letter + wide.
 - Find "studiolo": 8 matches, Match case 6, Replace one, Replace all, Escape (`07-find.png`). Versions: Ctrl+S, preview, restore with the backup version (`08-history-preview.png`, `11-day.png`); automatic version after 10 minutes (clock moved forward in the page). Conflict banner and Keep mine (`13-conflict.png`). Export HTML/MD/TXT captured from the real menu; print document rendered and saved as a 2-page PDF (`12-print-doc.png`, `12-print.pdf`). Import of `Welcome to Commonplace.md` and `Reading list.txt` (`10-imported.png`). Both themes (`02-doc.png` Lamplight, `11-day.png` Day).
 - Screenshots in `/projects/sandbox/ops/shots/os-frontend-4/`.
+- Comments: added with Ctrl+Alt+M, saved, still there after a reload, resolved from the panel; typing right after a new comment stays outside it (`18-comment.png`). Page break: 2 pages (`17-pagebreak.png`). Paste of styled HTML with a script, an onclick and an outside picture keeps only the text and bold. Ctrl+click on a link and the new "Open link" button in the link dialog both open it in a new tab.
+- Independent review (fresh context) found two text-loss bugs, both fixed and retested: switching to another document while an autosave was pending could drop the last keystrokes or, on a slow server, save the new document's text into the old file (the save loop now stops when the editor shows another document, the page is read-only while the next document loads, and the old one is saved first); "Show that version" on a conflict replaced unsaved text without a backup (it now keeps it as a version first).
 - Bug found and fixed on the way: a save with nothing to do finished before `d.running` was assigned, so after Ctrl+S, Rename or Open on a saved document every later save was silently skipped. Fixed with `await null` first (commit "a save with nothing to do no longer blocks later saves").
 
 ### Proposed feature lines
@@ -62,7 +66,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - Character formatting: select a word and press Ctrl+B, Ctrl+I, Ctrl+U and Ctrl+Shift+X, then pick Colour → Vermilion and Highlight → Ochre from the toolbar; the word is bold, italic, underlined, struck through, red and highlighted, and stays so after a reload.
 - Paragraph styles and fonts: put the cursor in a paragraph and choose Heading 1 from the style menu (it shows "Body"), then Mono from the font menu and Larger from the size menu; the heading appears in the outline, and clicking it in the outline jumps there.
 - Lists: on an empty line press Ctrl+Shift+8 and type two items, press Tab on the second to nest it; Ctrl+Shift+7 makes a numbered list, Ctrl+Shift+9 a check list whose box you tick with a click.
-- Links: select two words, press Ctrl+Shift+K, type "metmuseum.org" and press Enter; the words become a link to https://metmuseum.org, Ctrl+click opens it, and the link button with the cursor inside lets you edit or remove it.
+- Links: select two words, press Ctrl+Shift+K, type "metmuseum.org" and press Enter; the words become a link to https://metmuseum.org, Ctrl+click opens it, and with the cursor inside it Ctrl+Shift+K again offers Open link, Remove link and Save.
 - Pictures: click the Picture button, open Pictures and double-click Lute.svg; click the picture and choose 25 %, then drag its corner handle to make it larger.
 - Tables: click Insert table, type 2 rows and press Enter, type in a cell and press Tab to move on; with the cursor in the table, the Table menu inserts a row below or a column right and deletes a row or column.
 - Find and replace: in the sample document press Ctrl+F and type "studiolo"; the bar shows "1 of 8" and highlights every match, Match case makes it 6, type "study" in Replace with and click Replace all; Ctrl+Z brings back the last one.
@@ -70,7 +74,8 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - Export: choose File → Download as HTML, Download as Markdown and Download as plain text; three files named after the document download, and the HTML file opens in a browser with its picture and colours.
 - Print or PDF: press Ctrl+P (or File → Print or save as PDF…); the browser's print dialog shows only the document on clean pages in the document's page size, ready for "Save as PDF".
 - Import: choose File → Import a text, Markdown or HTML file…, open Notes and double-click "Welcome to Commonplace.md", press Enter on the name; a new Folio document opens with its headings and lists.
-- Page setup and counts: click "A4 · normal margins" in the status bar and pick Letter, then Wide margins; the page changes shape, and the status bar shows words, characters, reading time and pages.
+- Page setup and counts: click "A4 · normal margins" in the status bar and pick Letter, then Wide margins; the page changes shape, and the status bar shows words, characters, reading time and pages (Insert → Page break adds a page).
+- Comments: select a few words, press Ctrl+Alt+M, type "Check this date" and press Enter; the words are marked, the Comments panel lists the comment with your name, clicking it selects the words, and Resolve removes the mark.
 
 ### Decisions
 - Ctrl+K stays the shell's command bar everywhere; the link shortcut is Ctrl+Shift+K.
@@ -79,9 +84,10 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 - Markdown export writes pictures as their file path (`/Pictures/Lute.svg`); HTML export embeds them.
 
 ### Gaps
-- No margin comments (P2). The page count is an estimate from the page height (no on-screen page boundaries other than forced page breaks).
+- Comments are listed in a side panel next to the page rather than drawn beside each line; no replies. The page count is an estimate from the page height (no on-screen page boundaries other than forced page breaks).
 - Undo history does not survive switching document or reload; restoring a version and table row/column edits are not undoable with Ctrl+Z (they save, and restoring keeps a backup version).
 - Find does not match across a line break or two table cells; Replace all on thousands of matches is slow.
+- Typing right after a link or a bold word continues that formatting (browser behaviour of contentEditable).
 - The keepalive flush on page hide is limited by the browser to about 64 KB; larger documents rely on the 700 ms autosave having run.
 - Versions are data items of at most 256 KB each (the data API limit); a larger document cannot be versioned and Folio says so in a toast.
 
