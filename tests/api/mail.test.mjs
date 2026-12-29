@@ -118,7 +118,7 @@ test('reading marks read; the recipient downloads the attachment and saves it in
   const one = await ben.get(`/api/mail/messages/${ids.benGot}`);
   assert.equal(one.data.read, true);
   assert.equal(one.data.body, 'Dear Ben,\n\nhere is the **plan**.');
-  await benLive.wait('mail.changed', (d) => d.reason === 'read');
+  await benLive.wait('mail.changed', (d) => d.reason === 'read' && d.ids.includes(ids.benGot));
   assert.equal((await ben.get('/api/mail/folders')).data.counts.inbox.unread, 0, 'the welcome letter was read in the first test');
 
   const att = one.data.attachments[0];
