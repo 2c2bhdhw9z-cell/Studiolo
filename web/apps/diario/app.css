@@ -5,7 +5,7 @@
 .diario-date { margin: 0 var(--st-space-1); font: 500 var(--st-text-xl) / 1.2 var(--st-font-display); min-width: 0; }
 .diario-spacer { flex: 1; }
 .diario-search { width: 230px; }
-.diario-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.diario-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: minmax(0, 1fr); }
 .diario-page { display: flex; flex-direction: column; gap: var(--st-space-3); padding: var(--st-space-4) var(--st-space-5); min-height: 0; overflow: auto; }
 .diario-prompt { margin: 0; padding: var(--st-space-3) var(--st-space-4); background: var(--st-surface-2); border-left: 3px solid var(--st-accent); border-radius: var(--st-radius-s); }
 .diario-prompt blockquote { margin: 0; font: italic 400 var(--st-text-l) / var(--st-leading) var(--st-font-display); color: var(--st-ink); }
@@ -33,13 +33,13 @@
 .diario-muted { color: var(--st-ink-3); }
 
 .diario-heat { font-size: var(--st-text-xs); color: var(--st-ink-3); }
-.diario-heat__months { display: grid; grid-template-columns: repeat(26, 9px); gap: 0; margin-left: 28px; height: 14px; white-space: nowrap; }
+.diario-heat__months { display: grid; grid-template-columns: repeat(26, 10px); gap: 0; margin-left: 28px; height: 14px; white-space: nowrap; }
 .diario-heat__months span { overflow: visible; }
 .diario-heat__body { display: flex; gap: 4px; }
-.diario-heat__dows { display: grid; grid-template-rows: repeat(7, 9px); width: 24px; line-height: 9px; font-size: 9px; }
-.diario-heat__grid { display: grid; grid-template-columns: repeat(26, 9px); }
-.diario-heat__week { display: grid; grid-template-rows: repeat(7, 9px); }
-.diario-heat__cell { display: inline-block; width: 7px; height: 7px; margin: 1px; padding: 0; min-height: 0; border: 0; border-radius: 1.5px; background: var(--st-surface-3); box-shadow: inset 0 0 0 1px var(--st-line); cursor: pointer; vertical-align: middle; }
+.diario-heat__dows { display: grid; grid-template-rows: repeat(7, 10px); width: 24px; line-height: 10px; font-size: 9px; }
+.diario-heat__grid { display: grid; grid-template-columns: repeat(26, 10px); }
+.diario-heat__week { display: grid; grid-template-rows: repeat(7, 10px); }
+.diario-heat__cell { display: inline-block; width: 8px; height: 8px; margin: 1px; padding: 0; min-height: 0; border: 0; border-radius: 1.5px; background: var(--st-surface-3); box-shadow: inset 0 0 0 1px var(--st-line); cursor: pointer; vertical-align: middle; }
 .diario-heat__cell.is-future { visibility: hidden; }
 .diario-heat__cell.lv1 { background: color-mix(in srgb, var(--st-accent) 30%, var(--st-surface)); box-shadow: none; }
 .diario-heat__cell.lv2 { background: color-mix(in srgb, var(--st-accent) 55%, var(--st-surface)); box-shadow: none; }
@@ -71,5 +71,4 @@
 .diario-hit__tags { font-size: var(--st-text-xs); color: var(--st-accent); }
 .diario-foot { display: flex; align-items: center; gap: 6px; padding: 6px var(--st-space-4); border-top: 1px solid var(--st-line); font-size: var(--st-text-s); color: var(--st-ink-2); background: var(--st-surface); }
 
-@container (max-width: 760px) { .diario-main { grid-template-columns: 1fr; } }
-@media (max-width: 900px) { .diario-main { grid-template-columns: minmax(0, 1fr) 260px; } }
+

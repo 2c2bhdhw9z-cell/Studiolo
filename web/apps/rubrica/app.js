@@ -284,7 +284,7 @@ export default function Rubrica({ win, os, args }) {
       <p class="rb-muted">Everyone with an account here. Write to them in Letters or talk in Salon.</p>
       <ul>${[...users].sort((a, b) => String(a.displayName).localeCompare(String(b.displayName))).map((u) => html`<li class="rb-person">
         <${Face} name=${u.displayName || u.username} avatar=${u.avatar} size=${40} />
-        <span class="rb-item__text"><span class="rb-item__name">${u.displayName || u.username}${u.id === me.id ? html` <${Badge} kind="accent">You<//>` : null}</span><span class="rb-item__sub">@${u.username}</span></span>
+        <span class="rb-item__text"><span class="rb-item__name">${u.displayName || u.username}${u.id === me.id ? html`<span class="rb-you">you</span>` : null}</span><span class="rb-item__sub">@${u.username}</span></span>
         ${u.id === me.id ? null : html`<span class="rb-person__actions">
           <${Button} size="s" icon="mail" onClick=${() => writeLetter(u)}>Write a letter<//>
           <${Button} size="s" icon="chat" onClick=${() => message(u)}>Message<//>

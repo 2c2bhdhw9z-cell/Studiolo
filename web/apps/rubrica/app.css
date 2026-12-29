@@ -56,3 +56,4 @@
 .rb-emblem-choice { height: auto; min-height: 0; padding: 3px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: inline-grid; }
 .rb-emblem-choice:hover { background: var(--st-surface-3); }
 .rb-emblem-choice.is-on { box-shadow: 0 0 0 2px var(--st-ink); }
+.rb-you { font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); font-weight: 400; color: var(--st-ink-3); }
