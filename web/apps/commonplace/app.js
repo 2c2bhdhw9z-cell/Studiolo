@@ -649,6 +649,8 @@ export default function Commonplace({ win, os, args }) {
     if (!ok) return;
     const wasOpen = doc.current && doc.current.path === n.path;
     if (wasOpen) await saveDoc(doc.current);
+    const at = visible.findIndex((x) => x.path === n.path);
+    const neighbour = at >= 0 ? visible[at + 1] || visible[at - 1] : null;
     const wasPinned = pinnedRef.current.includes(n.path);
     let item;
     try {
@@ -661,6 +663,7 @@ export default function Commonplace({ win, os, args }) {
     if (wasPinned) setPins(pinnedRef.current.filter((p) => p !== n.path));
     cache.current.delete(n.path);
     await refreshNow();
+    if (wasOpen && neighbour && !doc.current) openNote(neighbour.path, { quiet: true });
     toast(`“${n.name}” moved to the Trash.`, {
       timeout: 8000,
       action: {

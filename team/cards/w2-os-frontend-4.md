@@ -87,6 +87,9 @@ All of this was done with real clicks and key presses, and `agent-browser errors
   - Clicking the dashed [[Garden plan]] asks "Create “Garden plan”?"; Create note makes and opens it (`final/07-create-missing.png`).
   - Outline → "Try it" switches from Preview to Split with the cursor on that heading.
   - Sort → Title keeps pinned notes first, then sorts by name.
+  - Notebook rename "Errands" → "Chores": the folder is renamed and pins follow. Escape in the title field reverts the name.
+  - Deleting the open note opens its neighbour in the list, and Undo brings the deleted note back, open, in its old place.
+  - Dragging a note onto a notebook moves it. I checked this with real HTML5 drag events sent from the page, because `agent-browser drag` does not fire HTML5 drag-and-drop. More → Move to was checked with real clicks.
 
 Screenshots: `/projects/sandbox/ops/shots/os-frontend-4/`. The final run is in `final/` (`01-followed.png`, `02-undo-toast.png`, `03-search.png`, `04-second-account.png`, `05-ticked.png`, `06-notebook-undo.png`). Others: `03-ideas.png`, `08-today.png`, `13-conflict.png`, `14-openfile.png`, `15-two-windows.png`, `17-graph-day.png`.
 
