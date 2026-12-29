@@ -1156,6 +1156,20 @@ export default function Commonplace({ win, os, args }) {
             title=${isPinned(openPath) ? 'Unpin: stop keeping this note at the top' : 'Pin: keep this note at the top of the list'}
             onClick=${() => togglePin(openPath)}
           ><span class="cp-pin" aria-hidden="true"></span>${isPinned(openPath) ? 'Pinned' : 'Pin'}<//>
+          <${Segmented}
+            size="s"
+            label="View"
+            value=${mode}
+            onChange=${(m) => {
+              setMode(m);
+              os.settings.set(MODE_KEY, m).catch(() => {});
+            }}
+            options=${[
+              { value: 'edit', label: 'Edit' },
+              { value: 'split', label: 'Split' },
+              { value: 'preview', label: 'Preview' },
+            ]}
+          />
           <${MenuButton} size="s" variant="quiet" align="end" label="Note actions" items=${() => noteMenu(openNoteObj)}>More<//>
         </div>
         <div class="cp-toolbar" role="toolbar" aria-label="Formatting">
@@ -1183,20 +1197,6 @@ export default function Commonplace({ win, os, args }) {
                 items=${() => heads.map((h) => ({ label: '\u2003'.repeat(h.level - 1) + h.text, onClick: () => jumpTo(h.offset) }))}
               >Outline<//>`
             : null}
-          <${Segmented}
-            size="s"
-            label="View"
-            value=${mode}
-            onChange=${(m) => {
-              setMode(m);
-              os.settings.set(MODE_KEY, m).catch(() => {});
-            }}
-            options=${[
-              { value: 'edit', label: 'Edit' },
-              { value: 'split', label: 'Split' },
-              { value: 'preview', label: 'Preview' },
-            ]}
-          />
         </div>
         ${saveState === 'conflict'
           ? html`<div class="cp-banner" role="alert">
