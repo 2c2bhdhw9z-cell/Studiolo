@@ -71,11 +71,21 @@ Proposed feature lines:
 - Open and export: File > Open… picks any PNG, JPG or WebP from your files (Pictures first); File > Export PNG downloads the flattened picture; closing a window with unsaved changes asks first.
 ```
 
+### Independent review (05:39 to 05:43, fixed in ac86e0b)
+A semantic review found 5 issues. All are fixed, and the first four were rechecked in the browser:
+1. Pictures over 4096 px were cropped, and Save would then overwrite the original. They now open scaled down with no path, as described under Decisions.
+2. Fill painted over 1 px outlines because of the 1 px grow. Now a closed 1 px black pencil square filled vermilion keeps all 1212 of its outline pixels.
+3. Ctrl+V always pasted Easel's own copy, never a picture copied in another program. Now the browser's paste event goes first, and Easel's own copy is the fallback.
+4. Escape, Enter, Delete or Ctrl+Z pressed in the middle of a move drag caused errors on every mouse move. The drag now ends, and `agent-browser errors` stayed empty.
+5. Undo memory had no limit on big pictures. It is now capped by bytes as well as by step count.
+
 ### Decisions
 - Save writes the flattened picture in the file's own format: PNG for new pictures and .png files, JPEG (on white, quality 0.92) or WebP when the open file is .jpg/.jpeg/.webp, so editing a photo does not leave a second file next to it. Save as can change the format through the extension. There is no .easel project file: layers live only while the window is open, as the card allows.
 - Undo stores only the changed rectangle for pixel edits and whole-layer copies for rotate, flip, resize and crop. The limit is 100 steps. Opening or creating a picture starts a fresh history. Ctrl+Z while a selection is lifted puts it back where it was.
 - Moving a selection on the Background layer leaves transparency behind it, not white, the same as on any other layer.
-- Fill reads the active layer only and grows the filled area by 1 px, so the antialiased edges of outlines leave no light halo.
+- Fill reads the active layer only. It grows the filled area by 1 px into soft, antialiased edge pixels so no light halo is left, but never into a clearly different colour, so 1 px pencil outlines survive.
+- Pictures larger than 4096 px on a side open as a reduced copy (proportions kept) with a toast. That copy has no path, so Save asks for a new name and the full-size original is never overwritten.
+- Undo keeps at most 100 steps and about 700 MB of pixel copies. The oldest steps go first.
 - Pencil is always 1 px. Painting on a hidden layer is refused with a toast saying the layer is hidden.
 - Keys work while the Easel window is focused and you are not typing in a field: B P E L R O G T I V H, Space, + - 0 1, [ ] for brush size, Ctrl+Z/Y/S/Shift+S/O/C/X/V/A/D, Delete, Enter, Escape. A picture pasted from the system clipboard becomes a movable selection.
 
@@ -83,7 +93,6 @@ Proposed feature lines:
 - Wheel zoom: agent-browser's `mouse wheel` and `scroll` never reached the page in this harness. A dispatched WheelEvent on the canvas zooms (66 % to 89 %), and + / - / 0 / 1 were tested with real keys. Please try the real wheel by hand.
 - Pasting a picture from the system clipboard was not driven in the browser.
 - No automated test file was added for Easel or for the Commonplace `emphasis()` helper; it sits inside the component, and the checks above were run by hand and with scripts in `/projects/sandbox/ops/os-frontend-4/w5/`.
-- Pictures bigger than 4096 px on a side are cut to 4096 when opened.
 - No sample pictures are seeded for Easel. The seeded Pictures are SVG, which Easel does not open.
 
 ### Requests
