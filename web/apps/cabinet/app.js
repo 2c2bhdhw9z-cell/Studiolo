@@ -443,6 +443,7 @@ export default function Cabinet({ win, os, args }) {
     if (!e || !name || name === e.name) return;
     if (name.includes('/')) {
       toast('A name cannot contain “/”.', { kind: 'error' });
+      setRenaming({ key: r.key, value: r.value }); // keep what was typed so it can be fixed
       return;
     }
     const to = join(parentOf(e.path), name);
@@ -454,6 +455,7 @@ export default function Cabinet({ win, os, args }) {
       anchor.current = moved.path;
     } catch (err) {
       fail(err);
+      setRenaming({ key: r.key, value: r.value });
     }
   }
   function cancelRename() {
