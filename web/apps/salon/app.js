@@ -799,7 +799,7 @@ export default function Salon({ win, os, args }) {
   function roomItem(r) {
     const active = r.id === currentId;
     const unread = active && atBottom && win.focused ? 0 : r.unread || 0;
-    return html`<button key=${r.id} data-room=${r.id} class=${cx('salon-room', active && 'is-active', unread && 'is-unread')} aria-current=${active ? 'true' : undefined}
+    return html`<button key=${r.id} data-salon-room=${r.id} class=${cx('salon-room', active && 'is-active', unread && 'is-unread')} aria-current=${active ? 'true' : undefined}
         onClick=${() => { setQuery(''); openRoom(r.id); }}>
       <span class="salon-room-icon">${r.kind === 'dm' ? html`<${Person} user=${r.other} size=${30} online=${online.has(r.other?.id)} />` : html`<span class="salon-hash" aria-hidden="true">#</span>`}</span>
       <span class="salon-room-body">
