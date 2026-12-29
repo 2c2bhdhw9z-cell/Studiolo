@@ -14,6 +14,8 @@ function SignIn({ onSignedIn, notice }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(notice || '');
   const [busy, setBusy] = useState(false);
+  // Nobody is known yet, so the sign-in page is in Day (LOOK.md); the desktop applies the person's theme.
+  useEffect(() => applyTheme({ theme: 'day' }), []);
 
   async function submit(e) {
     e.preventDefault();
