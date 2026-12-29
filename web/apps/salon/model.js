@@ -111,16 +111,20 @@ export function parseMessage(text) {
   while (i < lines.length) {
     const line = lines[i];
     if (/^\s*```/.test(line)) {
-      const body = [];
       const rest = line.replace(/^\s*```/, '');
       i += 1;
-      let closed = false;
       if (rest.includes('```')) {
         blocks.push({ t: 'pre', v: rest.slice(0, rest.indexOf('```')).trim() });
         continue;
       }
+      const body = [];
+      // "```js" names a language; "```const a = 1;" is code on the opening line.
+      if (rest.trim() && !/^[\w+#.-]*$/.test(rest.trim())) body.push(rest);
+      let closed = false;
       while (i < lines.length) {
-        if (/^\s*```\s*$/.test(lines[i])) {
+        const close = /^(.*?)```\s*$/.exec(lines[i]);
+        if (close) {
+          if (close[1].trim()) body.push(close[1]);
           closed = true;
           i += 1;
           break;

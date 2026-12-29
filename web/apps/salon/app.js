@@ -622,10 +622,14 @@ export default function Salon({ win, os, args }) {
       refreshRooms();
     } catch (e) {
       fail(e);
-      if (currentRef.current === id && !textRef.current) {
-        setText(body);
-        setReply(rep);
-      } else if (!drafts.current.get(id)?.text) drafts.current.set(id, { text: body, reply: rep });
+      // Give the text back without losing anything typed since.
+      if (currentRef.current === id) {
+        setText(textRef.current ? `${body}\n${textRef.current}` : body);
+        if (!replyRef.current) setReply(rep);
+      } else {
+        const d = drafts.current.get(id);
+        drafts.current.set(id, { text: d?.text ? `${body}\n${d.text}` : body, reply: d?.reply || rep });
+      }
     }
   }
   function lastOwn() {

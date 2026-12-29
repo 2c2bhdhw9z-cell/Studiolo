@@ -59,6 +59,11 @@ test('blocks: fenced code, quotes and paragraphs', () => {
   assert.equal(b[1].v, 'const a = **1**;');
   assert.equal(parseMessage('a ```inline``` b')[0].t, 'p');
   assert.equal(parseMessage('```one line```')[0].v, 'one line');
+  // Code on the fence lines is kept; a bare word after ``` is a language name.
+  assert.deepEqual(parseMessage('```const a = 1;\nconst b = 2;```'), [{ t: 'pre', v: 'const a = 1;\nconst b = 2;' }]);
+  assert.deepEqual(parseMessage('```js\nlet x;\n```\nafter').map((b) => b.t), ['pre', 'p']);
+  assert.equal(parseMessage('```js\nlet x;\n```')[0].v, 'let x;');
+  assert.equal(parseMessage('```\nunclosed')[0].v, 'unclosed');
 });
 
 test('preview strips marks and shortens', () => {
