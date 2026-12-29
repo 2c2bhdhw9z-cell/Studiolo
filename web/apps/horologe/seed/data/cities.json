@@ -1,0 +1,6 @@
+[
+  { "id": "seed-florence", "cityId": "florence", "order": 1 },
+  { "id": "seed-new-york", "cityId": "new-york", "order": 2 },
+  { "id": "seed-tokyo", "cityId": "tokyo", "order": 3 },
+  { "id": "seed-kolkata", "cityId": "kolkata", "order": 4 }
+]
