@@ -20,6 +20,8 @@
 //   POST   /api/fs/meta    { path, starred?, tags? }  -> entry
 //   GET    /api/fs/starred                       -> { entries }
 //   GET    /api/fs/usage                         -> { used, quota, trash }
+//   POST   /api/fs/send    { path, to }          -> { to: { id, username, displayName }, name, size }
+//          copies one of my files into their /Downloads (free name, their quota) and notifies them
 // entry = { name, path, type: "file"|"dir", size, mtime, ctime, mime, starred, tags }
 // Every change publishes `fs.changed` { op, paths, origin } (op: write, mkdir, move, copy, trash,
 // restore, purge, empty, meta); `origin` echoes the X-Client-Id header.
@@ -98,4 +100,49 @@ export default function fsRoutes(router, s) {
   router.get('/api/fs/starred', (ctx) => files.starred(ctx.user.id));
 
   router.get('/api/fs/usage', (ctx) => files.usage(ctx.user.id));
+
+  // Send a copy of one of my files to someone else on this server: it lands in their /Downloads
+  // under a free name ("Plan (2).txt" when "Plan.txt" is taken), counts against their quota, and
+  // they get a notification "<my name> sent you <file>" that opens it in Cabinet.
+  router.post('/api/fs/send', async (ctx) => {
+    const { path: from, to } = await body(ctx);
+    if (typeof to !== 'string' || !to.trim()) throw new HttpError(400, 'Say who should get the file: their username.', 'bad_recipient');
+    const target = s.auth.findByUsername(to) || (/^u_[0-9a-f]{6,32}$/.test(to) ? s.auth.getUser(to) : null);
+    if (!target) throw new HttpError(404, `Nobody called "${to.trim().slice(0, 40)}" has an account here.`, 'no_user');
+    if (target.id === ctx.user.id) throw new HttpError(400, 'That is you. Use Copy to keep a second copy of your own file.', 'self');
+    const src = files.stat(ctx.user.id, from);
+    if (src.type !== 'file') throw new HttpError(400, `"${src.name}" is a folder. Only files can be sent.`, 'is_dir');
+    const data = files.readBuffer(ctx.user.id, src.path);
+
+    files.mkdir(target.id, '/Downloads', { parents: true });
+    const exists = (p) => {
+      try {
+        files.stat(target.id, p);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const dot = src.name.lastIndexOf('.');
+    const [stem, ext] = dot > 0 ? [src.name.slice(0, dot), src.name.slice(dot)] : [src.name, ''];
+    let dest = `/Downloads/${src.name}`;
+    for (let n = 2; exists(dest); n += 1) {
+      if (n > 999) throw new HttpError(409, `${target.displayName} already has too many files called "${src.name}".`, 'exists');
+      dest = `/Downloads/${stem} (${n})${ext}`;
+    }
+    let entry;
+    try {
+      entry = files.writeBuffer(target.id, dest, data, {});
+    } catch (err) {
+      if (err?.code === 'quota') throw new HttpError(413, `${target.displayName} has no room left for this file.`, 'quota');
+      throw err;
+    }
+    s.notify?.(target.id, {
+      title: `${ctx.user.displayName} sent you ${src.name}`,
+      body: `It is in your Downloads folder as ${entry.name}.`,
+      app: 'cabinet',
+      action: { app: 'cabinet', args: { path: entry.path } },
+    });
+    return { to: { id: target.id, username: target.username, displayName: target.displayName }, name: entry.name, size: entry.size };
+  });
 }
