@@ -35,9 +35,9 @@
 /* Main column and toolbar */
 .al-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 .al-bar { display: flex; align-items: center; gap: var(--st-space-2); padding: var(--st-space-2) var(--st-space-3); border-bottom: 1px solid var(--st-line); flex-wrap: wrap; }
-.al-bar__title { margin: 0 0 0 var(--st-space-2); font-family: var(--st-font-display); font-size: var(--st-text-xl); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.al-bar__title { margin: 0 0 0 var(--st-space-2); font-family: var(--st-font-display); font-size: var(--st-text-l); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .al-bar__spacer { flex: 1; }
-.al-search { width: 200px; }
+.al-search { width: 180px; }
 
 /* Event chips (month, all-day row) */
 .al-chip { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; height: 20px; margin: 0 0 2px; padding: 0 6px; border: 0; border-radius: var(--st-radius-s); background: transparent; color: var(--st-ink); font: inherit; font-size: var(--st-text-s); text-align: left; cursor: pointer; touch-action: none; }

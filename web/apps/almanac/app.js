@@ -423,7 +423,8 @@ export default function Almanac({ win, os, args }) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
       if (isTyping(document.activeElement) || stateRef.current.dialog) return;
       if (document.querySelector('.st-dialog-backdrop, .st-menu, .st-popover')) return;
-      if (!rootRef.current || (document.activeElement && document.activeElement !== document.body && !rootRef.current.contains(document.activeElement))) return;
+      const winEl = rootRef.current?.closest('.st-window') || rootRef.current;
+      if (!winEl || (document.activeElement && document.activeElement !== document.body && !winEl.contains(document.activeElement))) return;
       const k = e.key.toLowerCase();
       if (k === 't') setCursor(toKey(new Date()));
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || k === 'k') step(-1);
@@ -658,7 +659,7 @@ function MonthView({ cursor, events, calById, theme, h24, weekStart, tasksByDay,
     return m;
   }, [events, cursor, weekStart]);
   const [drag, setDrag] = useState(null);
-  const MAX = weeks.length > 5 ? 3 : 4;
+  const MAX = 3;
 
   function onChipDown(e, o) {
     if (e.button !== 0) return;
