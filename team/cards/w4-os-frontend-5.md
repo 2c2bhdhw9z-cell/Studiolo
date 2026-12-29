@@ -46,6 +46,9 @@ Fill in the Report section and commit: the Docket fixes, 12 to 15 proposed featu
 - Forward (F and the button): "Fwd: Welcome to your Studiolo" kept "Studiolo guide.md" and started with the signature (`l-18-forward-day.png`). Signature saved in settings (`l-17-signature.png`).
 - Search "roses" → 3 results (`l-13-search.png`); E archives, Archive → Move to Inbox restores; # → Trash → Move to Inbox; J/K open next/previous; Mark unread makes it bold again; select all + Mark read (`l-21-bulk.png`); unknown recipient message (`l-19-unknown.png`); Discard asks first and deletes (`l-20-discard.png`); a draft (To carla, subject, text) reopened with every word after a reload and is in Drafts (`l-16-reloaded.png`); Write then × left no empty draft.
 - Third account `dora`: only her own welcome letter in every folder, search "garden" → 0.
+- Download returns 200 with `Content-Disposition: attachment; filename="Studiolo guide.md"`; Escape in the search field clears it and the Inbox comes back; Up/Down and J/K (also while a row checkbox has focus) open the next and previous letter (`f-06-keys.png`); Ctrl+Enter with "bianca" still typed in To sent the letter to bianca (`f-05-ctrl-enter.png`).
+
+**Independent review** (semantic_reviewer, 04:48-04:51 UTC, saved nothing in the repo): one confirmed bug, fixed in 1be9398. A failed draft save (server away) followed by ×, Escape or closing the window closed anyway and lost the last edits; now the panel and the window stay open with a "not saved yet" toast and a "Save now" action. A possible bug it named (Ctrl+Enter while a name is still typed in To) is fixed too and was checked in the browser.
 
 ### Proposed feature lines
 ```
@@ -62,7 +65,7 @@ Fill in the Report section and commit: the Docket fixes, 12 to 15 proposed featu
 - Archive, Trash and restore: open a letter and click Archive (or press E); it leaves the Inbox and is in Archive, where "Move to Inbox" brings it back; Delete (or #) moves it to the Trash, where "Delete forever" and "Empty Trash" ask first.
 - Stars, labels and unread: click the star on a letter in the list, then open it and choose Labels, "New label…" and type "feast"; "feast" appears under Labels in the sidebar and lists only that letter, and "Mark unread" makes the letter bold again.
 - Select several letters: tick the boxes of two letters (or the box above the list for all of them) and click Archive, Delete, Mark read or Mark unread; the action applies to all of them.
-- Keyboard: with Letters focused and no field active, C writes, R replies, A replies to all, F forwards, E archives, # deletes, J and K open the next and previous letter, and / jumps to search.
+- Keyboard: with Letters focused and no field active, C writes, R replies, A replies to all, F forwards, E archives, # deletes, J and K (or Down and Up) open the next and previous letter, and / jumps to search.
 - Signature: click "Letters settings", choose "Signature…", type "Demo, from the Study" and click Save; new letters, replies and forwards start with that signature.
 - Private mail: create a third account and open Letters; it holds only its own welcome letter, and searching a word from the other accounts' letters finds nothing.
 ```
@@ -83,7 +86,8 @@ Corrected Docket line (drag now works; replaces "Move by drag"):
 
 ### Known gaps
 - No upload from the computer in compose (only your Studiolo files); no paging past 200 letters per folder; Shift+click extends from the last ticked letter only.
-- J/K open letters directly (there is no separate keyboard cursor in the list); Up/Down in the list are not bound.
+- J/K and Up/Down open letters directly (there is no separate keyboard cursor in the list).
+- A save that fails while the panel unmounts (switching folder or opening another letter mid-draft) is retried once but cannot keep the panel open; × and closing the window do keep it open.
 - Docket: while a date is half typed, a live update from another tab re-renders the field with the saved date.
 
 ### Requests
