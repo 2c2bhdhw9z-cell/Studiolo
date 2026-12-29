@@ -617,13 +617,42 @@ function Workbook({ os, win, path }) {
   }
 
   // ----- fill -----
+  // Two or more plain numbers in the fill direction continue as a series (1, 2 -> 3, 4, 5).
+  function seriesStep(sh, src, vertical) {
+    const n = vertical ? src.r2 - src.r1 + 1 : src.c2 - src.c1 + 1;
+    if (n < 2) return null;
+    const steps = [];
+    const lines = vertical ? src.c2 - src.c1 + 1 : src.r2 - src.r1 + 1;
+    for (let l = 0; l < lines; l++) {
+      const vals = [];
+      for (let k = 0; k < n; k++) {
+        const raw = sh.cells[vertical ? E.cellId(src.c1 + l, src.r1 + k) : E.cellId(src.c1 + k, src.r1 + l)]?.v;
+        const num = typeof raw === 'string' && !isFormula(raw) ? E.parseNumberStrict(raw) : null;
+        if (num === null) return null;
+        vals.push(num);
+      }
+      const step = (vals[n - 1] - vals[0]) / (n - 1);
+      if (vals.some((v, k) => Math.abs(v - (vals[0] + step * k)) > 1e-9 * Math.max(1, Math.abs(v)))) return null;
+      steps.push({ first: vals[0], step });
+    }
+    return steps;
+  }
   function fill(src, dest) {
     const h = src.r2 - src.r1 + 1;
     const w = src.c2 - src.c1 + 1;
+    const vertical = dest.r1 < src.r1 || dest.r2 > src.r2;
     commit((wbk) => {
       const sh = wbk.sheets[si];
+      const series = seriesStep(sh, src, vertical);
       forRange(dest, (c, row) => {
         if (row >= src.r1 && row <= src.r2 && c >= src.c1 && c <= src.c2) return;
+        if (series) {
+          const line = series[vertical ? c - src.c1 : row - src.r1];
+          const k = vertical ? row - src.r1 : c - src.c1;
+          const base = sh.cells[vertical ? E.cellId(c, src.r1) : E.cellId(src.c1, row)] || {};
+          sh.cells[E.cellId(c, row)] = { ...base, v: E.numText(line.first + line.step * k) };
+          return;
+        }
         const sr = src.r1 + ((((row - src.r1) % h) + h) % h);
         const sc = src.c1 + ((((c - src.c1) % w) + w) % w);
         const cell = sh.cells[E.cellId(sc, sr)];
@@ -963,6 +992,15 @@ function Workbook({ os, win, path }) {
         e.preventDefault();
         handlers[lk]();
       }
+      const dirs = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+      if (dirs[k]) {
+        e.preventDefault();
+        const [dc, dr] = dirs[k];
+        const from = e.shiftKey ? { c: sel.fc, r: sel.fr } : { c: sel.ac, r: sel.ar };
+        const to = jump(from.c, from.r, dc, dr);
+        move(to.c - from.c, to.r - from.r, e.shiftKey);
+        return;
+      }
       if (k === 'Home') {
         e.preventDefault();
         setSel({ ac: 0, ar: 0, fc: 0, fr: 0 });
@@ -1005,6 +1043,26 @@ function Workbook({ os, win, path }) {
       setSel((s) => ({ ...s, ac: 0, fc: 0, fr: s.ar }));
       scrollIntoView(0, sel.ar);
     }
+  }
+  // Ctrl+arrow: to the end of the block of filled cells, or to the next filled cell, or to the edge.
+  function jump(c, r, dc, dr) {
+    const filled = (x, y) => rawAt(x, y) !== '';
+    const inside = (x, y) => x >= 0 && y >= 0 && x < geom.nCols && y < geom.nRows;
+    let x = c;
+    let y = r;
+    if (filled(x, y) && inside(x + dc, y + dr) && filled(x + dc, y + dr)) {
+      while (inside(x + dc, y + dr) && filled(x + dc, y + dr)) {
+        x += dc;
+        y += dr;
+      }
+      return { c: x, r: y };
+    }
+    while (inside(x + dc, y + dr)) {
+      x += dc;
+      y += dr;
+      if (filled(x, y)) return { c: x, r: y };
+    }
+    return { c: x, r: y };
   }
   function onInput(e) {
     live.current.pointing = false;
