@@ -55,6 +55,7 @@ export function Desktop({ user, onLock, onSignOut }) {
       window.removeEventListener('pagehide', saveLayoutOnExit);
       stopNotes();
       resetDesk();
+      os.dispose?.();
     };
   }, []);
 

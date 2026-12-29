@@ -5,6 +5,7 @@ import { loadApps } from '/os/apps.js';
 import { Desktop } from '/os/shell/desktop.js';
 import { LockScreen } from '/os/shell/lock.js';
 import { saveLayout } from '/os/shell/store.js';
+import { resetSettings } from '/os/sdk.js';
 import { applyTheme } from '/os/shell/theme.js';
 
 function SignIn({ onSignedIn, notice }) {
@@ -56,6 +57,8 @@ function Root() {
       .catch((err) => setSt({ phase: 'signin', user: null, notice: err.message }));
     const offOut = events.on('signed-out', () => {
       events.disconnect();
+      resetSettings();
+      applyTheme({});
       setSt((s) => (s.phase === 'signin' ? s : { phase: 'signin', user: null, notice: 'You were signed out.' }));
     });
     const offLock = events.on('locked', () => setSt((s) => (s.user && s.phase === 'desktop' ? { ...s, phase: 'locked' } : s)));
@@ -95,6 +98,7 @@ function Root() {
     events.disconnect();
     const pending = saveLayout().catch(() => {});
     setSt({ phase: 'signin', user: null });
+    resetSettings();
     applyTheme({});
     pending.then(() => api.post('/api/auth/logout')).catch(() => {});
   }

@@ -53,6 +53,11 @@ export const settings = {
   },
 };
 
+/** Forget the cached settings (sign-out, lock) so nothing of one person stays in memory for the next. */
+export function resetSettings() {
+  applySettings({});
+}
+
 export async function loadSettings() {
   const res = await api.get('/api/settings');
   applySettings(res.settings || {});
@@ -115,8 +120,8 @@ desk.subscribe((s) => {
 // ---- os: one object shared by every app.
 export function createOS(user) {
   const me = { ...user };
-  events.on('profile.changed', (u) => u && Object.assign(me, u));
-  return {
+  const off = events.on('profile.changed', (u) => u && Object.assign(me, u));
+  const os = {
     user: me,
     api,
     events,
@@ -133,4 +138,6 @@ export function createOS(user) {
       return openWindow(app.id, { path });
     },
   };
+  Object.defineProperty(os, 'dispose', { value: off, enumerable: false });
+  return os;
 }
