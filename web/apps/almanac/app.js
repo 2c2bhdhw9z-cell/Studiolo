@@ -741,6 +741,8 @@ function TimeGrid({ days, events, calById, theme, h24, now, tasksByDay, showEven
     if (!el) return;
     const target = days.includes(today) ? Math.max(0, minutesOfDay(new Date()) - 120) : 8 * 60 - 30;
     el.scrollTop = (target / 60) * HOUR_H;
+    // The header and all-day rows leave room for the body's scrollbar so the columns line up.
+    el.parentElement?.style.setProperty('--al-scrollbar', `${el.offsetWidth - el.clientWidth}px`);
   }, [days.join()]);
 
   // Segments of timed occurrences per day column, laid out side by side.
