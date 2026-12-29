@@ -1116,7 +1116,7 @@ export default function Cabinet({ win, os, args }) {
         <span class="cab-name">
           <span class="cab-icon"><${KindIcon} entry=${e} /></span>
           <span class="cab-name__main">
-            <span class="cab-name__row">${nameCell(e)}${e.starred && html`<span class="cab-star" title="Starred" aria-label="Starred">★</span>`}<${TagDots} tags=${e.tags} /></span>
+            <span class="cab-name__row">${nameCell(e)}${e.starred && html`<span class="cab-star" title="Starred" role="img" aria-label="Starred"></span>`}<${TagDots} tags=${e.tags} /></span>
             ${searchOn && e.snippet && html`<span class="cab-snippet"><${Highlight} text=${e.snippet} q=${query} /></span>`}
           </span>
         </span>
@@ -1131,7 +1131,7 @@ export default function Cabinet({ win, os, args }) {
   function gridView() {
     return html`<div class="cab-grid">
       ${shown.map((e) => html`<div ...${itemProps(e)}>
-        <span class="cab-tile"><${Thumb} entry=${e} />${e.starred && html`<span class="cab-star cab-star--tile" aria-label="Starred">★</span>`}</span>
+        <span class="cab-tile"><${Thumb} entry=${e} />${e.starred && html`<span class="cab-star cab-star--tile" role="img" aria-label="Starred"></span>`}</span>
         <span class="cab-tile__name">${nameCell(e)}</span>
         <${TagDots} tags=${e.tags} />
       </div>`)}

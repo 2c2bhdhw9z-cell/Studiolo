@@ -150,7 +150,15 @@
 .cab-kind { width: 20px; height: 20px; }
 .cab-snippet { color: var(--st-ink-2); font-size: var(--st-text-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cab-snippet mark, .cab-name__text mark { background: var(--st-accent-soft); color: var(--st-ink); border-radius: 2px; }
-.cab-star { color: var(--st-warn); font-size: var(--st-text-s); flex: 0 0 auto; }
+.cab-star {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: var(--st-warn);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.cab.is-focused .cab-item.is-selected .cab-star { background: var(--st-accent-ink); }
 .cab-tags { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
 .cab-tagdot { width: 9px; height: 9px; border-radius: 50%; background: var(--st-accent); box-shadow: 0 0 0 1px var(--st-surface); }
 .cab-tagchip {
