@@ -34,21 +34,22 @@ kbd { font-family: var(--st-font-mono); font-size: var(--st-text-xs); padding: 1
 .st-shell { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr; grid-template-rows: 38px 1fr; font-size: calc(var(--st-text-m) * var(--st-text-scale, 1)); }
 
 /* Cornice */
-.st-cornice { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--st-space-3); padding: 0 var(--st-space-3) 0 var(--st-space-2); background: var(--st-cornice); color: var(--st-cornice-ink); border-bottom: 1px solid color-mix(in srgb, var(--st-cornice-ink) 18%, transparent); box-shadow: inset 0 -3px 0 -2px color-mix(in srgb, var(--st-accent) 55%, transparent); z-index: 5000; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); position: relative; }
+.st-cornice { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--st-space-3); padding: 0 var(--st-space-3) 0 var(--st-space-2); background: var(--st-cornice); color: var(--st-cornice-ink); box-shadow: 0 1px 0 var(--st-inlay-light), 0 2px 0 var(--st-inlay-dark), var(--st-shadow-2); z-index: 5000; font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); position: relative; }
 .st-mark { display: flex; align-items: center; gap: var(--st-space-2); background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: var(--st-space-1) var(--st-space-2); border-radius: var(--st-radius-s); }
 .st-mark:hover { background: color-mix(in srgb, var(--st-cornice-ink) 14%, transparent); }
-.st-mark-name { font-family: var(--st-font-display); font-size: calc(var(--st-text-m) * var(--st-text-scale, 1)); letter-spacing: .08em; }
+.st-mark-name { font-family: var(--st-font-display); font-variant-caps: all-small-caps; font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); letter-spacing: 0.14em; }
 .st-rooms { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--st-space-1); min-width: 0; }
-.st-room-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
-.st-room { font: inherit; display: flex; align-items: center; gap: var(--st-space-1); color: color-mix(in srgb, var(--st-cornice-ink) 78%, transparent); background: none; border: 1px solid transparent; border-radius: var(--st-radius-s); padding: 3px var(--st-space-3); cursor: pointer; white-space: nowrap; }
+.st-room-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 0; align-self: stretch; align-items: flex-end; }
+.st-room { font: inherit; font-size: calc(var(--st-text-m) * var(--st-text-scale, 1)); display: flex; align-items: center; gap: var(--st-space-1); height: 36px; color: color-mix(in srgb, var(--st-cornice-ink) 72%, transparent); background: none; border: 0; border-radius: 0; padding: 0 var(--st-space-3); cursor: pointer; white-space: nowrap; }
 .st-room:hover { color: var(--st-cornice-ink); background: color-mix(in srgb, var(--st-cornice-ink) 10%, transparent); }
-.st-room.is-active { color: var(--st-cornice-ink); border-color: color-mix(in srgb, var(--st-cornice-ink) 30%, transparent); background: color-mix(in srgb, var(--st-cornice-ink) 12%, transparent); box-shadow: inset 0 -2px 0 var(--st-accent); }
+.st-room.is-active { color: var(--st-cornice-ink); background: none; box-shadow: inset 0 -2px 0 var(--st-accent); }
 .st-room-count { font-size: var(--st-text-xs); min-width: 16px; padding: 0 4px; border-radius: 8px; background: color-mix(in srgb, var(--st-cornice-ink) 18%, transparent); text-align: center; }
 .st-room-input { font: inherit; width: 120px; padding: 2px var(--st-space-2); border-radius: var(--st-radius-s); border: 1px solid var(--st-accent); background: var(--st-surface-3); color: var(--st-ink); }
 .st-cornice-right { display: flex; align-items: center; gap: var(--st-space-2); }
-.st-search-trigger { font: inherit; display: flex; align-items: center; gap: var(--st-space-2); color: inherit; background: color-mix(in srgb, var(--st-cornice-ink) 9%, transparent); border: 1px solid color-mix(in srgb, var(--st-cornice-ink) 20%, transparent); border-radius: var(--st-radius-s); padding: 2px var(--st-space-2); cursor: pointer; }
+.st-search-trigger { font: inherit; display: flex; align-items: center; gap: var(--st-space-2); color: color-mix(in srgb, var(--st-cornice-ink) 65%, transparent); background: color-mix(in srgb, var(--st-cornice-ink) 10%, transparent); border: 1px solid color-mix(in srgb, var(--st-cornice-ink) 22%, transparent); border-radius: var(--st-radius-s); padding: 2px var(--st-space-2); cursor: pointer; }
 .st-search-trigger kbd { background: none; color: inherit; opacity: .75; border-color: color-mix(in srgb, var(--st-cornice-ink) 30%, transparent); }
-.st-search-trigger:hover { background: color-mix(in srgb, var(--st-cornice-ink) 16%, transparent); }
+.st-search-trigger:hover { background: color-mix(in srgb, var(--st-cornice-ink) 16%, transparent); color: var(--st-cornice-ink); }
+.st-cornice :focus-visible { outline-color: var(--st-cornice-ink); }
 .st-badge { position: absolute; top: -2px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--st-accent); color: var(--st-accent-ink); line-height: 16px; font-weight: 700; font-size: var(--st-text-xs); }
 .st-bell-wrap, .st-clock-wrap { position: relative; }
 .st-clock { font: inherit; font-variant-numeric: tabular-nums; background: none; border: 0; color: inherit; cursor: pointer; padding: 3px var(--st-space-2); border-radius: var(--st-radius-s); }
