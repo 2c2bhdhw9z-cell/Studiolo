@@ -424,7 +424,20 @@ export default function Commonplace({ win, os, args }) {
       return true;
     }
     const token = ++openToken.current;
-    if (old) await saveDoc(old);
+    if (old) {
+      await saveDoc(old);
+      if (old.text !== old.saved && doc.current === old) {
+        const why = old.error?.code === 'conflict' ? 'It was changed somewhere else.' : old.error?.message || 'The server did not answer.';
+        const leave = await confirm({
+          title: `“${titleOf(old.path)}” is not saved`,
+          message: `${why} If you open another note now, your latest changes to this one are lost.`,
+          confirmLabel: 'Discard my changes',
+          cancelLabel: 'Stay here',
+          danger: true,
+        });
+        if (!leave || token !== openToken.current) return false;
+      }
+    }
     let t;
     let st;
     try {
