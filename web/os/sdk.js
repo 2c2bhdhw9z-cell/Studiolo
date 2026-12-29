@@ -139,7 +139,18 @@ export function openFile(path, { app: appId } = {}) {
     return null;
   }
   // The same file is already open: bring that window forward (in its room) instead of a second copy.
-  const open = tracksArgs.has(app.id) ? desk.get().wins.find((w) => w.appId === app.id && w.args && w.args.path === path) : null;
+  // Trust a window opened on this path if its app keeps args current (win.setArgs), or if its title
+  // ("App — what", the contract's pattern) still names this file, so a window that moved on to another
+  // document is never mistaken for this one.
+  const name = String(path).split('/').pop();
+  const stem = name.replace(/\.[^.]+$/, '');
+  const showsIt = (w) => {
+    if (tracksArgs.has(w.appId)) return true;
+    const t = String(w.title || '');
+    const what = t.includes(' — ') ? t.slice(t.lastIndexOf(' — ') + 3) : t;
+    return what === name || what === stem;
+  };
+  const open = desk.get().wins.find((w) => w.appId === app.id && w.args && w.args.path === path && showsIt(w));
   if (open) {
     if (open.room !== desk.get().room) switchRoom(open.room);
     focusWindow(open.id);
