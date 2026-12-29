@@ -19,7 +19,7 @@ Do not fix app code. Reply with how many lines you tried, and the FAIL and REWOR
 
 **Done.** Results: `team/tests/w10-os-tester-2.md` (branch `os-tester-2/w10`). `main` at 99d0158, fresh `DATA_DIR`, `PORT=18115 ./start.sh`, Chrome 1440×900, real clicks and keys. Screenshots in `/projects/sandbox/ops/shots/os-tester-2-w10/`.
 
-- **Tried 85 of lines 1 to 181**, starting with the shell and command bar, Cabinet, file opening, search, Letters and Folio, then spot checks in Docket, Commonplace, Salon, Settings and Almanac. **1 FAIL, 2 REWORD, 82 PASS.** Every FAIL and REWORD is in one fenced block at the top of the results file, with its exact current text and a tested replacement.
+- **Tried 89 of lines 1 to 181**, starting with the shell and command bar, Cabinet, file opening, search, Letters and Folio, then spot checks in Docket, Commonplace, Salon, Settings and Almanac. **1 FAIL, 2 REWORD, 86 PASS.** Every FAIL and REWORD is in one fenced block at the top of the results file, with its exact current text and a tested replacement.
 - **FAIL, line 68 (Cabinet Preview):** double-clicking Lute.svg in Pictures now opens it in a separate Loggia window, not inside Cabinet, and Escape leaves Loggia open. Replacement given.
 - **REWORD, line 134 (App Cabinet):** the shelves are now Work, Create, Connect, Play and System.
 - **REWORD, line 159 (File dialogs):** Proscenio now opens on a start page with no Export button; the line must first open "The art of the studiolo". The rest works as written.

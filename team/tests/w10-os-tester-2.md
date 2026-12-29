@@ -3,7 +3,7 @@
 `main` at 99d0158, `PORT=18115 ./start.sh` with a fresh `DATA_DIR`, Chrome 1440×900 through agent-browser, signed in as demo / demo. Real clicks and keys. Numbers are the order of `- ` lines in FEATURES.md (1 = line 6, 181 = line 206). Screenshots: `/projects/sandbox/ops/shots/os-tester-2-w10/`.
 
 ## Summary
-85 of my 181 lines tried, chosen for the areas later work touched (shell and command bar, Cabinet, file opening, search, Letters, Folio), plus a few from each other section. **1 FAIL, 2 REWORD, 82 PASS.** Lines not listed below were not tried.
+89 of my 181 lines tried, chosen for the areas later work touched (shell and command bar, Cabinet, file opening, search, Letters, Folio), plus a few from each other section. **1 FAIL, 2 REWORD, 86 PASS.** Lines not listed below were not tried.
 
 ## Lines that FAIL or need REWORD (exact current text)
 
@@ -99,10 +99,13 @@ REWORD (140, line 159): - File dialogs: in Proscenio choose Export ▸ HTML file
 - 131 Move a pinned app: PASS (Docket, Move left: it swaps with Commonplace, and the order stays after a reload).
 - 135 Desk on the wall: PASS ("Drafts" made in Cabinet > Desk shows at the top left of the wall, also in Workshop).
 - 136 Desk from the keyboard: PASS (click Drafts, Down to Ideas.txt, Up to Drafts, Enter: "Cabinet — Drafts").
+- 110 Saved layout: PASS (partial: the room I made and the open windows came back in each new browser session I signed in to; I did not check one moved window's place).
+- 134 Running mark in any room: PASS (open Docket, Ctrl+Alt+2: the shelf button reads "Docket, 1 in other rooms"; a click goes back to Study with Docket in front).
 - 139 Window switcher: PASS (Alt+` brings the back window to the front; Alt+Shift+` restores the order).
 
 ### Settings (141 to 154)
 - 141 Theme: PASS (Ctrl+K "Settings" Enter opens Settings; Lamplight and Day switch `data-theme` at once).
+- 143 Wall: PASS (partial: the Spina tile is marked chosen; I did not reload).
 - 144 Text size: PASS (Large: root 18.4 px, room tabs 17.25 px; Normal: 16 px / 15 px).
 
 ### Folio (155 to 169)
@@ -124,6 +127,7 @@ REWORD (140, line 159): - File dialogs: in Proscenio choose Export ▸ HTML file
 - 84 Letters, Archive: PASS for E ("Archived. Undo"; Archive lists the letter). Move to Inbox and Trash not tried.
 - 89 Salon, Rooms and direct messages: PASS (General with its last message; Bianca Visconti's direct message with unread count 1).
 - 142 Settings, Accent: PASS in this tab (`--st-accent` becomes #a8361f). Second browser not tried.
+- 150 Settings, First day of the week: PASS (Sunday: the preview reads "Sun Mon Tue Wed Thu Fri Sat").
 - 152 Settings, Storage: PASS ("15 MB used of 1 GB", Free 1009 MB, In the Trash 0 B, Open Cabinet).
 - 153 Settings, About: PASS for version 0.1.0 and "Server running for 31 s"; I did not scroll to the credits.
 - 156 Folio, Never loses a word: PASS (three sentences, "Saved" after the first two, window closed at once after the third: all three are in the saved file).
