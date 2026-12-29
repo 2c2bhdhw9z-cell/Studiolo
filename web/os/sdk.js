@@ -159,6 +159,47 @@ export function openFile(path, { app: appId } = {}) {
   return openWindow(app.id, { path });
 }
 
+// ---- os.windows: every open window of this desktop, in every room (for Orrery).
+function listWindows() {
+  const s = desk.get();
+  const roomName = (id) => s.rooms.find((r) => r.id === id)?.name || id;
+  return s.wins.map((w) => ({
+    id: w.id,
+    appId: w.appId,
+    appName: findApp(w.appId)?.name || w.appId,
+    title: w.title || findApp(w.appId)?.name || 'Window',
+    room: w.room,
+    roomName: roomName(w.room),
+    minimized: !!w.min,
+    focused: s.focused === w.id,
+    dirty: !!w.dirty,
+  }));
+}
+export const windows = {
+  list: listWindows,
+  /** fn(list) on every change to the windows (open, close, focus, title, room); returns an unsubscribe function. */
+  on(fn) {
+    let last = JSON.stringify(listWindows());
+    return desk.subscribe(() => {
+      const next = listWindows();
+      const key = JSON.stringify(next);
+      if (key === last) return;
+      last = key;
+      fn(next);
+    });
+  },
+  /** Bring a window forward, switching to its room first. */
+  focus(id) {
+    const w = getWin(id);
+    if (!w) return false;
+    if (w.room !== desk.get().room) switchRoom(w.room);
+    focusWindow(id);
+    return true;
+  },
+  /** Close politely (onBeforeClose hooks, then "Close without saving?" for a dirty window). Resolves to true when it closed. */
+  close: (id) => requestClose(id),
+};
+
 // ---- os: one object shared by every app.
 export function createOS(user) {
   const me = { ...user };
@@ -173,6 +214,7 @@ export function createOS(user) {
     appsFor: (path) => appsFor(path).map(({ load, ...m }) => m),
     openFile,
     registerSearch,
+    windows,
   };
   Object.defineProperty(os, 'dispose', { value: off, enumerable: false });
   return os;
