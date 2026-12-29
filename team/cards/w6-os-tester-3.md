@@ -23,7 +23,7 @@ Fill in the Report section and commit. Reply with counts of PASS, REWORD and FAI
 
 Results: `team/tests/w6-os-tester-3.md`, with tables, the judge checks, bugs and a paste-ready block for `## Desktop` and `## Settings`. All tests ran on `main` at 466b46d with a fresh `DATA_DIR` at 1440x900, using real clicks, drags and keys. Screenshots are in `/projects/sandbox/ops/shots/os-tester-3/w6/` and the scripts in `/projects/sandbox/ops/os-tester-3/` (s1-s9). `agent-browser errors` was empty in every session.
 
-- **Lines: 47 PASS, 7 REWORD, 0 FAIL, 9 UNTESTED.** Desktop: 31 PASS and 6 REWORD (Windows, App Cabinet, Theme from the command bar, Add a task from the bar, Add a task to a list, Desk from the keyboard); the first card's "Shelf pins" is superseded. Settings: 13 PASS and 1 REWORD (Reduce motion). The designer's 3 Settings-based Look lines PASS but repeat Theme, Accent and Wall. The style guide line and the 8 UI kit gallery lines are untested (out of time).
+- **Lines: 52 PASS, 8 REWORD, 1 FAIL, 2 UNTESTED.** Desktop: 31 PASS and 6 REWORD (Windows, App Cabinet, Theme from the command bar, Add a task from the bar, Add a task to a list, Desk from the keyboard); the first card's "Shelf pins" is superseded. Settings: 13 PASS and 1 REWORD (Reduce motion). The designer's 4 Look lines PASS; 3 of them repeat Theme, Accent and Wall. UI kit gallery: 4 PASS, 1 REWORD (Component gallery), 1 FAIL (File dialogs: after New folder the focus is on the New folder button, so typing the name and pressing Enter opens another prompt), 2 untested (Replace check depends on it; my tool has no Shift+click).
 - **Judge checks: 6 PASS, 1 FAIL.** Lock + reload stays locked with no desktop in the DOM, a wrong password stays locked, and sign-out is instant. A second account in the same browser sees nothing of the first, and a second session gets the same rooms and windows. Accent and wall show at once in both sessions. FAIL: opening a picture or a text file from Ctrl+K or the wall.
 
 ### Bugs and requests (worst first)
@@ -32,3 +32,4 @@ Results: `team/tests/w6-os-tester-3.md`, with tables, the judge checks, bugs and
 3. **Ctrl+K "theme day" adds a task "theme day"** instead of switching the theme; only "theme: day" finds the command. Request to shell: ignore punctuation when matching commands.
 4. Reduce motion changes nothing on windows (no window animation exists); only the overlay fade goes.
 5. Ctrl+K "Documents" + Enter opens the Folio app before the Documents folder.
+6. UI kit save dialog: after New folder, focus goes to the New folder button instead of the name field. Request to the kit seat: focus the name field.

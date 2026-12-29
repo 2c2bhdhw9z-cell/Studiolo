@@ -1,13 +1,13 @@
 # w6-os-tester-3: Desktop and Settings lines, tested in a real browser
 
-- Tester: os-tester-3, 05:53 to 06:35 UTC, 2026-12-29. Build: `main` at 466b46d (branch `os-tester-3/w6`), `node server/index.js` with a fresh `DATA_DIR` for every run, agent-browser 0.27.0 at 1440x900, browser zone UTC. Fresh demo starts in theme Auto (Lamplight before 07:00), accent Lapis, wall Certosina.
+- Tester: os-tester-3, 05:53 to 06:30 UTC, 2026-12-29. Build: `main` at 466b46d (branch `os-tester-3/w6`), `node server/index.js` with a fresh `DATA_DIR` for every run, agent-browser 0.27.0 at 1440x900, browser zone UTC. Fresh demo starts in theme Auto (Lamplight before 07:00), accent Lapis, wall Certosina.
 - Accounts: demo / demo in two sessions (`ost3`, `ost3b`), plus "otto" and "nina" made with "Create an account" in the same browser.
 - Method: real clicks, double-clicks, right-clicks, pointer drags (`mouse move/down/up`) and keys (`press`, `keyboard type`). `eval` only read state (rects, `data-theme`, `data-accent`, `data-wall`, computed styles, GET requests).
 - Ports: 18116, and 18216 for the runs that ran at the same time (s3, s5). 18216 is not a seat port and was free.
 - Scripts and logs: `/projects/sandbox/ops/os-tester-3/s1.sh` to `s9.sh`, `lib.sh`, `s1.log` to `s6.log`. Screenshots: `/projects/sandbox/ops/shots/os-tester-3/w6/`. `agent-browser errors` was empty in every session of every run.
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line contains only what I reproduced. **FAIL** = could not be done as written. **UNTESTED** = not tried (out of time).
 
-**Totals: 47 PASS, 7 REWORD, 0 FAIL, 9 UNTESTED** (Desktop, first card: 14 / 3 / 0, one line superseded; Desktop, second card: 17 / 3 / 0; Settings: 13 / 1 / 0; Look: 3 / 0 / 0 / 1 untested; UI kit gallery: 8 untested). Judge checks: 6 PASS, 1 FAIL.
+**Totals: 52 PASS, 8 REWORD, 1 FAIL, 2 UNTESTED** (Desktop, first card: 14 / 3 / 0, one line superseded; Desktop, second card: 17 / 3 / 0; Settings: 13 / 1 / 0; Look: 4 / 0 / 0; UI kit gallery: 4 / 1 / 1 / 2 untested). Judge checks: 6 PASS, 1 FAIL.
 
 ## Desktop, first card (w1-os-frontend-1)
 
@@ -83,11 +83,22 @@
 | 1 | Lamplight theme | PASS | s8-02-lamplight, s8-03-lamplight-reload | Day, then Lamplight: night palette, and still lamplight after a reload (setting `theme: lamplight`). |
 | 2 | Pigment accents | PASS | s6-03-verdigris | The selected section, the chosen wall ring and the swatch ring turned verdigris green. |
 | 3 | Intarsia walls | PASS | s4-12-cubi-desk, s4-13-B-cubi | Tumbling-block cubes behind the windows, in both sessions. |
-| 4 | Style guide (/theme/guide.html) | UNTESTED | | Out of time. |
+| 4 | Style guide (/theme/guide.html) | PASS | g2-13-guide-lamplight-murex | Lamplight then Murex in the top bar gave `lamplight murex`: dark page, Murex chip lit, links in murex. The word "fail" appears 0 times on the page. |
 
 ## UI kit gallery (w1-os-frontend-2, w3-os-frontend-2)
 
-All 8 lines UNTESTED (out of time): Component gallery, Context menus with submenus, Prompt with inline validation, Stacked toasts, File dialogs, Replace check, Open several files, Popover.
+Signed in as demo, then /ui/gallery.html in the same browser (scripts `g1.sh` to `g3.sh`, log `g2.log`).
+
+| # | Line | Verdict | Evidence | Notes |
+|---|---|---|---|---|
+| 1 | Component gallery | REWORD | g2-01-lamplight-vermilion | Lamplight and the Vermilion swatch gave `lamplight vermilion`. Buttons, fields, checkboxes, switches and the slider turned vermilion on a dark page. I did not look at every menu and list, so the corrected line names only what I saw. |
+| 2 | Context menus with submenus | PASS | g2-02-submenu, g2-03-menu-result | Right-click, Down ×4, Right, Down, Enter: "Move the wall to Notes" under the box. |
+| 3 | Prompt with inline validation | PASS | g2-04-prompt-error | "ab" + Enter showed "Use at least 3 letters." Then "c" + Enter closed the dialog (`prompt -> "abc"`). |
+| 4 | Stacked toasts | PASS | g2-05-three-toasts, g2-06-one-left | Three notes at the bottom right. All 3 were still there after 6 s with the pointer on them; 6.5 s after leaving, only "Third of three." was left. |
+| 5 | File dialogs | FAIL | g3-02-in-letters, g3-03-after-first | Save as…, New folder, "Letters" + Enter made and entered the folder, but **focus lands on the New folder button**. Typing "first" goes nowhere, and Enter opens another New folder prompt, so no path is shown. Clicking the name field first would probably work; not tested. |
+| 6 | Replace check | UNTESTED | g2-09-replace | Depends on first.md from line 5, which I could not make as written. |
+| 7 | Open several files | UNTESTED | | agent-browser 0.27 has no Shift+click (no keydown/modifier command). |
+| 8 | Popover | PASS | g3-01-popover | The panel was at 1057,772 to 1417,840, above the button (top 846) and inside 1440x900. Escape closed it. |
 
 ## Judge-style checks
 
@@ -106,8 +117,9 @@ All 8 lines UNTESTED (out of time): Component gallery, Context menus with submen
 2. **A task added from the Ctrl+K bar does not appear in an open Docket window.** Seen in s3-16 and s5-docket-open-add; it appears once Docket is opened fresh. It looks like Docket drops the change as its own echo, because the shell and Docket share one clientId. (Seats: Docket / shell.)
 3. **Ctrl+K "theme day" silently adds a task "theme day"** instead of switching the theme; only "theme: day" or "day" find the command (s5-theme-day-bar). The command search should ignore the colon.
 4. Reduce motion has no visible effect on windows: they never animate. Only the overlays' 0.22 s fade goes.
-5. Ctrl+K "Documents": Enter opens the Folio app (subtitle "Documents") before the Documents folder.
-6. Out-of-date wording in the first card's lines: the shelf is at the bottom, the App Cabinet button is at its right end, and Welcome is not on the shelf unless open.
+5. **UI kit save dialog: after New folder, focus goes to the New folder button, not the name field**, so typing a name and pressing Enter opens another New folder prompt (g3-02, g3-03). Every app that uses `saveFileDialog` inherits this.
+6. Ctrl+K "Documents": Enter opens the Folio app (subtitle "Documents") before the Documents folder.
+7. Out-of-date wording in the first card's lines: the shelf is at the bottom, the App Cabinet button is at its right end, and Welcome is not on the shelf unless open.
 
 ## Final lines for FEATURES.md (all reproduced as written)
 
@@ -175,4 +187,14 @@ Also approved, but they repeat the Theme, Accent and Wall lines above; add them 
 - Intarsia walls: in Settings → Appearance choose the Cubi wall; the wall behind your windows becomes tumbling-block marquetry.
 ```
 
-Left out: the first card's "Shelf pins" (superseded by Unpin / Pin to the shelf), the style guide line and the 8 UI kit gallery lines (untested).
+Also approved: the style guide and gallery pages, if the architect wants them in FEATURES.md (for example under `## Look` and `## UI kit`):
+```
+- Style guide: open /theme/guide.html, click Lamplight and then Murex in the top bar; the page switches to the night palette with murex accents and the contrast table shows no "fails".
+- Component gallery: open `/ui/gallery.html`, choose Lamplight and the Vermilion swatch at the top; the page turns dark and its buttons, fields, checkboxes and switches turn vermilion.
+- Context menus with submenus: in the gallery, right-click the dashed box, press Down four times, then Right, Down and Enter; the line under the box says "Move the wall to Notes".
+- Prompt with inline validation: in the gallery click Prompt, type "ab" and press Enter; "Use at least 3 letters." appears under the field, and the dialog closes after you type one more letter and press Enter.
+- Stacked toasts: in the gallery click "Stack three"; three notes stack at the bottom right; while the pointer rests on the stack none of them closes, and 5 seconds after it leaves only the third (which stays until dismissed) is left.
+- Popover: press Popover at the edge (bottom-right): the panel opens above the button inside the screen; Escape closes it.
+```
+
+Left out: the first card's "Shelf pins" (superseded by Unpin / Pin to the shelf), "File dialogs" (FAIL), and "Replace check" and "Open several files" (untested).
