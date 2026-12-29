@@ -226,6 +226,14 @@ export const ICONS = {
   move: g('<path d="M12 3.5v17M3.5 12h17M9.5 6L12 3.5 14.5 6M9.5 18l2.5 2.5 2.5-2.5M6 9.5L3.5 12 6 14.5M18 9.5l2.5 2.5-2.5 2.5"/>'),
   sliders: g('<path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/>'),
   wave: g('<path d="M3 12c1.5-5.5 3-5.5 4.5 0s3 5.5 4.5 0 3-5.5 4.5 0 3 5.5 4.5 0"/>'),
+  'reply-all': g('<path d="M7.5 6.5l-5 5 5 5M12.5 6.5l-5 5 5 5M7.5 11.5h7a6 6 0 0 1 6 6v1"/>'),
+  smile: g(`<circle cx="12" cy="12" r="8.75"/>${dot(9, 10, 1.4)}${dot(15, 10, 1.4)}<path d="M8.25 14.25a4.75 4.75 0 0 0 7.5 0"/>`),
+  record: g('<circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="12" r="4.25" fill="#000" stroke="none"/>'),
+  playlist: g('<path d="M4 6.5h11M4 11.5h11M4 16.5h6.5M17.5 18V9.5L21 8.5"/><circle cx="15.75" cy="18" r="1.75"/>'),
+  monitor: g('<rect x="3" y="4.5" width="18" height="12" rx="1.75"/><path d="M9 20.5h6M12 16.5v4"/>'),
+  presentation: g('<rect x="3.5" y="4" width="17" height="11" rx="1.25"/><path d="M8.5 20l2-5M15.5 20l-2-5M7.5 11.5l3-3 2.5 2 3.5-3.5"/>'),
+  trophy: g('<path d="M7.5 4.5h9v4a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6.25H5.25a2.5 2.5 0 0 0 2.6 4.4M16.5 6.25h2.25a2.5 2.5 0 0 1-2.6 4.4M12 13v4M8.5 20.5h7M9.75 17h4.5"/>'),
+  quill: g('<path d="M20.5 3.5C13 4 8.5 8.5 7 16.25c5.75-.5 10.75-4 13.5-12.75z"/><path d="M4 20.5l8.5-8.5"/>'),
 };
 
 if (isMain(import.meta.url)) writeSet('ui', ICONS);

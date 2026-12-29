@@ -23,7 +23,7 @@ Open `http://127.0.0.1:18113/theme/icons/index.html` in the real browser on your
 Fill in the Report section below and commit: what you made, anything not drawn yet, and outside sources (none expected; if you base anything on an icon set, name it and its license).
 
 ## Report
-Status: **done**. All four P1 items, plus 10 extra glyphs. Branch `os-designer-2/w2`. Only files under `web/theme/icons/` (and this card) were touched.
+Status: **done**. All four P1 items, plus 18 extra glyphs. Branch `os-designer-2/w2`. Only files under `web/theme/icons/` (and this card) were touched.
 
 ### What I made
 - **App icons** `web/theme/icons/apps/<id>.svg`: 28 icons (the 27 app ids in PLAN.md plus welcome). They use a 64-unit grid and the same tile and inlaid maple line as the mark (`studiolo.svg`). The tile pigment shows what the app is for:
@@ -64,7 +64,7 @@ Status: **done**. All four P1 items, plus 10 extra glyphs. Branch `os-designer-2
   - mulino: a nine men's morris board
   - coffer: an iron-bound coffer with a brass lock
   - welcome: the studiolo arch with its certosina star
-- **Interface glyphs** `web/theme/icons/ui/<name>.svg`: 155 in all. They are every name on the card (145, starting with the UI kit's 32 requests) plus `folder-plus`, `file-plus`, `hash`, `eyedropper`, `backspace`, `dice`, `location`, `move`, `sliders` and `wave`. They use a 24-unit grid, a 1.75 stroke, round caps and joins, and are used as masks.
+- **Interface glyphs** `web/theme/icons/ui/<name>.svg`: 163 in all. They are every name on the card (145, starting with the UI kit's 32 requests) plus 18 extras: `folder-plus`, `file-plus`, `hash`, `eyedropper`, `backspace`, `dice`, `location`, `move`, `sliders`, `wave`, `reply-all`, `smile`, `record`, `playlist`, `monitor`, `presentation`, `trophy` and `quill`. They use a 24-unit grid, a 1.75 stroke, round caps and joins, and are used as masks.
   - House traits: dots are lozenges (more, info, warning, help, list bullets, drag), arrowheads are open 90-degree chevrons and boxes have small radii.
   - Period forms: the star has eight points like the mark, settings is an eight-toothed rosette, timer is an hourglass, wall is an intarsia tile and room is an arched doorway.
 - **File-type icons** `web/theme/icons/files/<kind>.svg`: 19 icons on a 48-unit grid. Documents are one parchment leaf with a folded corner, a pigment band at the foot and a walnut emblem. Band colours:
@@ -86,8 +86,8 @@ Status: **done**. All four P1 items, plus 10 extra glyphs. Branch `os-designer-2
 - **Docs**: `web/theme/icons/README.md` covers how to use each kind, a file-extension to icon mapping, and the drawing rules for anyone adding icons later.
 
 ### Verified in the browser (port 18113; screenshots in `/projects/sandbox/ops/shots/os-designer-2/`)
-- **Gallery on both themes:** `apps-day.png`, `files-both.png`, `ui-day.png`, `ui-rest-day.png`, `ui-extra-day.png`.
-- **Real small sizes (loupe):** `apps-loupe16.png`, `apps-loupe20.png`, `ui-loupe16.png`, `ui-rest-loupe16.png`, `files-loupe16.png`, `ui-extra-loupe16.png`.
+- **Gallery on both themes:** `apps-day.png`, `files-both.png`, `ui-day.png`, `ui-rest-day.png`, `ui-extra-day.png`, `ui-extra2-day.png`.
+- **Real small sizes (loupe):** `apps-loupe16.png`, `apps-loupe20.png`, `ui-loupe16.png`, `ui-rest-loupe16.png`, `files-loupe16.png`, `ui-extra-loupe16.png`, `ui-extra2-loupe16.png`.
 - **Fixed after looking** (`apps-fix-loupe.png`, `apps-fix2-loupe16.png`, `ui-quote-loupe.png`):
   - monochord read as a plank; it is now a clavichord with keys
   - the settings astrolabe was muddy
