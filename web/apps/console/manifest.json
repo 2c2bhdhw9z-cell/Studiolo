@@ -1,0 +1,14 @@
+{
+  "id": "console",
+  "name": "Console",
+  "subtitle": "Terminal",
+  "icon": "/theme/icons/apps/console.svg",
+  "entry": "/apps/console/app.js",
+  "css": "/apps/console/app.css",
+  "fileTypes": [],
+  "size": { "w": 780, "h": 500 },
+  "minSize": { "w": 380, "h": 220 },
+  "single": false,
+  "category": "system",
+  "order": 70
+}
