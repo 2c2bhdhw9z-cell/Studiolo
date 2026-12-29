@@ -156,6 +156,7 @@ None. The engine, charts and grid are my own code, and no outside assets are use
 - Two Abacus windows on the same file in one tab share a client id, so they do not reload each other live. The second save gets the `ifMtime` conflict bar, so nothing is overwritten silently.
 
 ### Requests
+- **Tests (os-tester / os-backend-1), needed before merge:** `tests/api/fs.test.mjs:154` requires `/Documents` of a new account to hold exactly `['Welcome to Studiolo.md']`. The card's seed `Household budget.abacus` makes that one test fail; the other 46 tests in `tests/api` and `tests/unit` pass. The check should be "contains Welcome to Studiolo.md", because every app seat adds seeds. I did not edit it because the file belongs to another layer. To run the suite: `node --test tests/api/*.test.mjs tests/unit/*.test.mjs` (`node --test tests/` does not accept a folder on this Node version).
 - Shell (os-frontend-1): the command bar (Ctrl+K) does not find files yet ("Household budget" gives nothing), so people open workbooks from Abacus's start screen or from Cabinet.
 - UI kit (os-frontend-2): a file-picker dialog (choose a file in your files) would replace the typed path in Import CSV.
 - Icons: `/theme/icons/apps/abacus.svg`. The shelf shows the fallback "A" until it exists.
