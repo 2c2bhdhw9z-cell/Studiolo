@@ -1,0 +1,88 @@
+/* Studiolo design tokens. Owned by the design seats; values here are the starting point.
+   Themes: <html data-theme="day|lamplight" data-accent="lapis|vermilion|verdigris|ochre|malachite|murex"> */
+:root {
+  --st-font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --st-font-display: Georgia, "Times New Roman", serif;
+  --st-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --st-space-1: 4px;
+  --st-space-2: 8px;
+  --st-space-3: 12px;
+  --st-space-4: 16px;
+  --st-space-5: 24px;
+  --st-space-6: 32px;
+
+  --st-text-xs: 11px;
+  --st-text-s: 12.5px;
+  --st-text-m: 14px;
+  --st-text-l: 17px;
+  --st-text-xl: 24px;
+
+  --st-radius-s: 5px;
+  --st-radius-m: 9px;
+  --st-radius-l: 14px;
+}
+
+:root,
+[data-theme="day"] {
+  --st-wall: #cdb48f;
+  --st-surface: #faf5ec;
+  --st-surface-2: #f0e7d8;
+  --st-surface-3: #fffdf8;
+  --st-ink: #2b231c;
+  --st-ink-2: #5b4d40;
+  --st-ink-3: #8c7d6d;
+  --st-line: #e0d3bf;
+  --st-line-strong: #c4b197;
+  --st-danger: #a8321c;
+  --st-warn: #a86a12;
+  --st-ok: #3c7a3e;
+  --st-info: #2f5d8a;
+  --st-cornice: rgba(40, 30, 22, 0.88);
+  --st-cornice-ink: #f3e7d3;
+  --st-titlebar: #efe4d2;
+  --st-titlebar-ink: #3a2f25;
+  --st-shadow-1: 0 1px 2px rgba(40, 28, 16, 0.12);
+  --st-shadow-2: 0 6px 18px rgba(40, 28, 16, 0.18);
+  --st-shadow-3: 0 18px 50px rgba(30, 20, 10, 0.32);
+  color-scheme: light;
+}
+
+[data-theme="lamplight"] {
+  --st-wall: #2a1f17;
+  --st-surface: #2b231d;
+  --st-surface-2: #231c17;
+  --st-surface-3: #362c24;
+  --st-ink: #f1e6d4;
+  --st-ink-2: #cbbba4;
+  --st-ink-3: #9b8b76;
+  --st-line: #3f342a;
+  --st-line-strong: #56483b;
+  --st-danger: #e0745c;
+  --st-warn: #e0a64a;
+  --st-ok: #7fbf7a;
+  --st-info: #7fa9d6;
+  --st-cornice: rgba(18, 13, 9, 0.9);
+  --st-cornice-ink: #f1e6d4;
+  --st-titlebar: #332a22;
+  --st-titlebar-ink: #ecdcc4;
+  --st-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --st-shadow-2: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --st-shadow-3: 0 18px 50px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* Pigment accents. --st-accent-ink is the text colour on an accent background. */
+:root,
+[data-accent="lapis"] { --st-accent: #2f5d9a; --st-accent-ink: #ffffff; }
+[data-accent="vermilion"] { --st-accent: #b8402a; --st-accent-ink: #ffffff; }
+[data-accent="verdigris"] { --st-accent: #2f7d74; --st-accent-ink: #ffffff; }
+[data-accent="ochre"] { --st-accent: #a8741e; --st-accent-ink: #ffffff; }
+[data-accent="malachite"] { --st-accent: #2e7a46; --st-accent-ink: #ffffff; }
+[data-accent="murex"] { --st-accent: #7b3a6e; --st-accent-ink: #ffffff; }
+
+:root {
+  --st-accent-soft: color-mix(in srgb, var(--st-accent) 14%, transparent);
+  --st-focus: color-mix(in srgb, var(--st-accent) 70%, white);
+  --st-selection: color-mix(in srgb, var(--st-accent) 28%, transparent);
+}

@@ -2,7 +2,7 @@
 // The shell layer (os-frontend shell seat) grows this into the full desktop.
 import { html, render, useEffect, useState, useCallback, useRef } from '/os/lib.js';
 import { api, events } from '/os/api.js';
-import { APPS, findApp } from '/os/apps.js';
+import { APPS, findApp, loadApps } from '/os/apps.js';
 
 function SignIn({ onSignedIn }) {
   const [mode, setMode] = useState('signin');
@@ -132,7 +132,7 @@ function Root() {
   const [state, setState] = useState({ phase: 'loading', user: null });
 
   useEffect(() => {
-    api.get('/api/auth/me').then(({ user }) => setState({ phase: user ? 'desktop' : 'signin', user })).catch(() => setState({ phase: 'signin', user: null }));
+    Promise.all([api.get('/api/auth/me'), loadApps()]).then(([{ user }]) => setState({ phase: user ? 'desktop' : 'signin', user })).catch(() => setState({ phase: 'signin', user: null }));
     return events.on('signed-out', () => setState({ phase: 'signin', user: null }));
   }, []);
 
