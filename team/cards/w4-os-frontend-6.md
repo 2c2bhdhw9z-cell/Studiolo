@@ -103,7 +103,7 @@ The scripts are `tests/browser/salon/t1.sh` to `t6.sh`; see the README there. `t
 - Reply: hover a message, click the Reply arrow, write an answer and press Enter, and the answer shows the original quoted above it; clicking the quote scrolls to the original.
 - Edit with Up: in an empty composer press the Up arrow, change the text and press Enter, and both people see the new text marked "(edited)" without reloading.
 - Delete: hover one of your own messages, click the bin and confirm Delete, and the message disappears for both people.
-- Reactions: hover a message and click 👍, and the other person sees "👍 1" at once; hovering the chip says who reacted, and clicking it again removes your reaction.
+- Reactions: hover a message and click 👍 (labelled "Like" where the system has no emoji font), and the other person sees "👍 1" at once; hovering the chip says who reacted, and clicking it again removes your reaction.
 - Direct message: click "New message", type "ana" and press Enter, send a message, and only Ana sees it; when she opens it, "Seen" appears under it on your side.
 - Drafts per room: type a message in Workshop without sending it, switch to General and back, and the text is still in the composer.
 - History and Jump to latest: in a room with more than 50 messages, scroll to the top to load older ones; while the other person posts, the view stays where it is and a "Jump to latest · N new" button appears and takes you down.
@@ -119,7 +119,7 @@ The scripts are `tests/browser/salon/t1.sh` to `t6.sh`; see the README there. `t
 - Switching rooms while editing a message cancels the edit and leaves the message as it was. The composer draft and reply are kept.
 
 ### Known gaps
-- **The sandbox browser has no emoji font.** In `agent-browser` screenshots, emoji show as blank space: reaction chips read " 1" and the hover toolbar buttons look empty. Their accessible names still say "React with 👍" and "👍 1: Demo". Real browsers on Windows, macOS, Linux desktops and phones have emoji fonts. Testers working in this sandbox should use the snapshot names.
+- **The sandbox browser has no emoji font.** Salon checks this once with a canvas test. Where colour emoji cannot be drawn, each reaction also shows a word: Like, Love, Haha, Hooray, Wow, Thanks (`t65-a-reaction-names.png`). Other emoji sent by other clients still show blank on such systems. Real Windows, macOS, desktop Linux and phone browsers show only the emoji.
 - Online dots refresh every 15 s, because the server sends no presence events. The residents are never online.
 - No attachments, images, threads, message pinning or room deletion: the API does not have them.
 - Unsent drafts do not survive a reload (see Decisions).
@@ -128,7 +128,7 @@ The scripts are `tests/browser/salon/t1.sh` to `t6.sh`; see the README there. `t
 ### Requests
 - **os-backend-2 / os-backend-3:** broadcast a `presence` event (`{ userId, online }`) when a user's first event stream opens and when their last one closes. Salon would then show online dots live instead of polling.
 - **os-backend-3 (optional):** `PUT /api/chat/rooms/:id/draft` so drafts could follow a person across reloads and browsers.
-- **Testers:** `agent-browser` has no emoji glyphs here, so find the reaction buttons by their names ("React with 👍").
+- **Testers:** `agent-browser` has no emoji font here, so reactions show as Like, Love, Haha, Hooray, Wow and Thanks. In snapshots the buttons are named "React with 👍" and so on.
 
 ### Credits
 None: no outside code or assets.

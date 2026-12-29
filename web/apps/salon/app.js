@@ -13,6 +13,32 @@ const enc = encodeURIComponent;
 const R = (id) => `/api/chat/rooms/${enc(id)}`;
 const TYPING_EVERY_MS = 3000;
 const fail = (e) => toast(e?.message || 'Something went wrong.', { kind: 'error' });
+const REACTION_NAMES = ['Like', 'Love', 'Haha', 'Hooray', 'Wow', 'Thanks'];
+const reactionName = (e) => REACTION_NAMES[REACTIONS.indexOf(e)] || '';
+
+// Some systems (a bare Linux, a test sandbox) have no colour emoji font; then reactions also show a word.
+let emojiOk = null;
+function canDrawEmoji() {
+  if (emojiOk != null) return emojiOk;
+  emojiOk = true;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 24;
+    c.height = 24;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.font = '18px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.textBaseline = 'top';
+    ctx.fillText('😂', 0, 0);
+    const d = ctx.getImageData(0, 0, 24, 24).data;
+    emojiOk = false;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] > 0 && (Math.abs(d[i] - d[i + 1]) > 30 || Math.abs(d[i + 1] - d[i + 2]) > 30)) { emojiOk = true; break; }
+    }
+  } catch {
+    emojiOk = true;
+  }
+  return emojiOk;
+}
 
 function debounce(fn, ms) {
   let t;
@@ -210,6 +236,7 @@ export default function Salon({ win, os, args }) {
   const [dialog, setDialog] = useState(null);
   const [mention, setMention] = useState(null);
   const [h24, setH24] = useState(os.settings.get('clock24') !== false);
+  const noEmoji = useMemo(() => !canDrawEmoji(), []);
 
   const listRef = useRef();
   const composerRef = useRef();
@@ -853,13 +880,13 @@ export default function Salon({ win, os, args }) {
           ${reactions.map(([emoji, ids]) => html`<${Tooltip} key=${emoji} text=${`${whoList(ids, nameOf, me.id)} reacted with ${emoji}`}>
             <button class=${cx('salon-react', ids.includes(me.id) && 'is-mine')} aria-pressed=${ids.includes(me.id) ? 'true' : 'false'}
               aria-label=${`${emoji} ${ids.length}: ${whoList(ids, nameOf, me.id)}`} onClick=${() => react(m, emoji)}>
-              <span class="salon-react-emoji">${emoji}</span><span class="salon-react-n">${ids.length}</span>
+              <span class="salon-react-emoji">${emoji}</span>${noEmoji && reactionName(emoji) ? html`<span class="salon-emoji-name">${reactionName(emoji)}</span>` : null}<span class="salon-react-n">${ids.length}</span>
             </button>
           <//>`)}
         </div>` : null}
       </div>
       ${isEditing ? null : html`<div class="salon-tools" role="toolbar" aria-label="Message actions">
-        ${REACTIONS.map((e) => html`<button key=${e} class="salon-tool-emoji" title=${`React with ${e}`} aria-label=${`React with ${e}`} onClick=${() => react(m, e)}>${e}</button>`)}
+        ${REACTIONS.map((e) => html`<button key=${e} class="salon-tool-emoji" title=${`React with ${e}`} aria-label=${`React with ${e}`} onClick=${() => react(m, e)}>${e}${noEmoji ? html`<span class="salon-emoji-name">${reactionName(e)}</span>` : null}</button>`)}
         <span class="salon-tools-sep"></span>
         <${IconButton} icon="reply" label="Reply" size="s" onClick=${() => startReply(m)} />
         ${mine ? html`<${IconButton} icon="pencil" label="Edit" size="s" onClick=${() => startEdit(m)} />
