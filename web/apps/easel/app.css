@@ -264,3 +264,4 @@
 .easel-form__row { display: flex; gap: var(--st-space-3); }
 .easel-form__row > * { flex: 1 1 0; }
 .easel-form__hint { margin: 0; color: var(--st-ink-3); font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); }
+.easel-layer.is-on .st-iconbtn:hover { background: color-mix(in srgb, var(--st-accent-ink) 16%, transparent); color: var(--st-accent-ink); }

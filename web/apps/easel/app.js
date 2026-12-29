@@ -771,7 +771,7 @@ export default function Easel({ win, os, args }) {
     if (d.select) {
       const q = { x: Math.max(0, Math.min(s.w, Math.round(p.x))), y: Math.max(0, Math.min(s.h, Math.round(p.y))) };
       let r2 = normRect(d.start.x, d.start.y, q.x, q.y);
-      if (e.shiftKey) {
+      if (e.shiftKey || s.shift) {
         const side = Math.min(Math.max(r2.w, r2.h), s.w, s.h);
         r2 = normRect(d.start.x, d.start.y, d.start.x + Math.sign(q.x - d.start.x || 1) * side, d.start.y + Math.sign(q.y - d.start.y || 1) * side);
       }
@@ -800,7 +800,7 @@ export default function Easel({ win, os, args }) {
         }
       } else {
         d.last = p;
-        shapeDraw(d, p, e.shiftKey);
+        shapeDraw(d, p, e.shiftKey || s.shift);
       }
       schedule();
       bump();
@@ -824,7 +824,7 @@ export default function Easel({ win, os, args }) {
           c.stroke();
         }
       } else if (d.tool !== 'pencil' && e && e.type === 'pointerup') {
-        shapeDraw(d, docPoint(e), e.shiftKey);
+        shapeDraw(d, docPoint(e), e.shiftKey || s.shift);
       }
       commitStroke(d);
     } else if (d.select) {
@@ -1137,6 +1137,7 @@ export default function Easel({ win, os, args }) {
   useEffect(() => {
     render();
     fit();
+    if (win.focused) stageRef.current?.focus({ preventScroll: true });
     const el = stageRef.current;
     const ro = new ResizeObserver(() => {
       if (s.autoFit) fit();
@@ -1163,9 +1164,20 @@ export default function Easel({ win, os, args }) {
       if (document.querySelector('[aria-modal="true"], [role="menu"]')) return false;
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return false;
-      return t === document.body || rootRef.current?.contains(t);
+      const frame = rootRef.current?.closest('.st-window') || rootRef.current;
+      return t === document.body || !!frame?.contains(t);
+    }
+    function shiftChanged(on) {
+      if (s.shift === on) return;
+      s.shift = on;
+      const d = s.drag;
+      if (d?.stroke && d.last && ['line', 'rect', 'ellipse'].includes(d.tool)) {
+        shapeDraw(d, d.last, on);
+        schedule();
+      }
     }
     function onKey(e) {
+      if (e.key === 'Shift') shiftChanged(true);
       if (!mine(e)) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
@@ -1205,6 +1217,7 @@ export default function Easel({ win, os, args }) {
       if (t && !e.shiftKey) { done(); setTool(t.id); }
     }
     function onKeyUp(e) {
+      if (e.key === 'Shift') shiftChanged(false);
       if (e.key === ' ' && s.space) {
         s.space = false;
         bump();
@@ -1225,7 +1238,7 @@ export default function Easel({ win, os, args }) {
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('paste', onPaste);
-    const onBlur = () => { if (s.space) { s.space = false; bump(); } };
+    const onBlur = () => { s.shift = false; if (s.space) { s.space = false; bump(); } };
     window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('blur', onBlur);
