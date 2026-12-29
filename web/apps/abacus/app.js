@@ -400,7 +400,8 @@ function Workbook({ os, win, path }) {
       const a = document.activeElement;
       const root = scrollRef.current?.closest('.abacus');
       // Never pull focus out of a dialog, menu or another window.
-      if (a && a !== document.body && root && !root.contains(a)) return;
+      const frame = root?.closest('.st-window');
+      if (a && a !== document.body && root && !root.contains(a) && a !== frame) return;
       inputRef.current?.focus({ preventScroll: true });
     }), 0);
   }
