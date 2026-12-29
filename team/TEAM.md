@@ -75,3 +75,13 @@ At the end of your card, fill in the **Report** section of your card file (in yo
 - Known problems and requests for other layers.
 
 Then reply to the architect in at most 120 words: branch name, done or not, the one most important thing to know.
+
+## Building an app (app-screen seats)
+- Your folder is `web/apps/<id>/`: `manifest.json`, `app.js`, `app.css`, more modules as you like. Read `web/os/README.md` (the app contract), `web/ui/README.md` (the kit: use it for every button, menu, dialog and toast), `web/theme/LOOK.md` and `server/routes/fs.js` (the files API, header comment) or `server/routes/data.js` (the data API).
+- The icon path in your manifest is `/theme/icons/apps/<id>.svg`; the icon seat draws it. Until it exists the shell shows a fallback.
+- Document apps open the file in `args.path` (the shell passes it when a file is opened from Cabinet or the command bar) and set the window title to the file name. **Autosave**: save every change to the server within about a second (debounced), show a quiet "Saved" / "Saving…" state, and never lose text: every save writes the whole current document, later edits are never dropped, and saving while another save is in flight queues one more save. Use `ifMtime` to detect a change made somewhere else and say so instead of overwriting.
+- "New" asks for a name with the kit's `prompt()` and saves into the app's default folder; never overwrite an existing file without asking.
+- Live updates (`fs.changed`, `data.changed`) refresh lists, but never re-render an input the person is typing in and never move their cursor. Skip your own echoes (`origin === clientId` from `/os/api.js`).
+- Sample content for new accounts goes in your own folder: `web/apps/<id>/seed/files/<Folder>/<file>` is copied into every new account's files; `web/apps/<id>/seed/data/<collection>.json` (an array of items) goes into `/api/data/<id>/<collection>`. Strings like `"@today+1d 09:30"` or `"@now+2h"` become real times. Make samples good enough that a person exploring the demo account sees the app at its best.
+- Deep beats wide: an app is done when a person can do real work in it, every control works, and it survives a reload.
+- Write 8 to 15 proposed feature lines for your app, each a real feature with exact steps.
