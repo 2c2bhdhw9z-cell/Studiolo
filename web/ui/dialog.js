@@ -15,7 +15,7 @@ document.addEventListener(
   'focusin',
   (e) => {
     const top = open[open.length - 1];
-    if (top && !top.contains(e.target) && !e.target.closest?.('.st-menu-layer, .st-toasts')) (focusables(top)[0] || top).focus({ preventScroll: true });
+    if (top && !top.contains(e.target) && !e.target.closest?.('.st-menu-layer, .st-toasts, .st-popover-layer')) (focusables(top)[0] || top).focus({ preventScroll: true });
   },
   true
 );

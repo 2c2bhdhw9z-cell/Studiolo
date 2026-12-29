@@ -150,13 +150,18 @@ function Account({ os }) {
   const [sessions, setSessions] = useState(null);
   const [sessErr, setSessErr] = useState(null);
   const nameRef = useRef();
+  const savedName = useRef(os.user.displayName || '');
 
+  // A change from elsewhere (another tab, or our own emblem save) updates the field only while it holds no unsaved typing.
   useEffect(
     () =>
       os.events.on('profile.changed', (u) => {
         if (!u) return;
         setUser((cur) => ({ ...cur, ...u }));
-        if (document.activeElement !== nameRef.current) setName(u.displayName || '');
+        const before = savedName.current;
+        const next = u.displayName || '';
+        savedName.current = next;
+        setName((cur) => (cur === before ? next : cur));
       }),
     []
   );
@@ -181,6 +186,7 @@ function Account({ os }) {
     try {
       const res = await os.api.patch('/api/auth/me', { displayName: v });
       setUser((cur) => ({ ...cur, ...res.user }));
+      savedName.current = res.user.displayName;
       setName(res.user.displayName);
       setNameErr(null);
       toast('Your name is saved.', { kind: 'success' });

@@ -59,10 +59,14 @@ function PopoverPanel({ anchor, onClose, placement, label, class: cls, children 
     const first = panel.querySelector('[data-autofocus]') || panel.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
     (first || panel).focus({ preventScroll: true });
     const reposition = () => a && a.isConnected && placePopover(panel, a, placement);
+    const inDialog = !!a?.closest?.('.st-dialog-layer');
+    // Clicks and focus inside menus (or a dialog opened from a popover that is not itself in a dialog) keep it open.
+    const keeps = (t) => panel.contains(t) || (a && a.contains(t)) || !!t.closest?.('.st-menu-layer, .st-toasts') || (!inDialog && !!t.closest?.('.st-dialog-layer'));
     const onDown = (e) => {
-      if (panel.contains(e.target) || (a && a.contains(e.target))) return;
-      if (e.target.closest?.('.st-dialog-layer, .st-menu-layer') && !panel.closest('.st-dialog-layer')) return;
-      closeRef.current?.('outside');
+      if (!keeps(e.target)) closeRef.current?.('outside');
+    };
+    const onFocus = (e) => {
+      if (e.target instanceof Element && !keeps(e.target)) closeRef.current?.('blur');
     };
     const onKey = (e) => {
       if (e.key === 'Escape' && (panel.contains(document.activeElement) || document.activeElement === a || document.activeElement === document.body)) {
@@ -77,7 +81,11 @@ function PopoverPanel({ anchor, onClose, placement, label, class: cls, children 
     window.addEventListener('scroll', reposition, true);
     document.addEventListener('mousedown', onDown, true);
     document.addEventListener('keydown', onKey, true);
+    document.addEventListener('focusin', onFocus, true);
     return () => {
+      // Closed while focus was inside (an item that closes it, open=false): give focus back instead of dropping it on <body>.
+      if (panel.contains(document.activeElement)) (a && a.isConnected ? a : prev)?.focus?.({ preventScroll: true });
+      document.removeEventListener('focusin', onFocus, true);
       window.removeEventListener('resize', reposition);
       window.removeEventListener('scroll', reposition, true);
       document.removeEventListener('mousedown', onDown, true);
