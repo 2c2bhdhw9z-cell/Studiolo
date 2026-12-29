@@ -688,12 +688,14 @@ export default function Easel({ win, os, args }) {
     const stage = stageRef.current;
     if (!stage || s.loading) return;
     if (e.target === textRef.current) return;
-    stage.focus({ preventScroll: true });
-    const p = docPoint(e);
+    // A click away from the text being typed places it, and does nothing else.
     if (s.text) {
       commitText();
+      stage.focus({ preventScroll: true });
       return;
     }
+    stage.focus({ preventScroll: true });
+    const p = docPoint(e);
     if (e.button === 1 || (e.button === 0 && (s.space || s.tool === 'hand'))) {
       e.preventDefault();
       stage.setPointerCapture(e.pointerId);
