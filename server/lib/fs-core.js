@@ -217,7 +217,7 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
 
   function list(userId, input = '/') {
     const loc = existing(userId, input, 'folder');
-    if (!loc.st.isDirectory()) throw new HttpError(400, `${loc.vpath} is a file, not a folder.`, 'not_dir');
+    if (!loc.st.isDirectory()) throw new HttpError(400, `"${loc.vpath}" is a file, not a folder.`, 'not_dir');
     const meta = metaDoc(userId).data.byPath;
     const entries = [];
     for (const d of fs.readdirSync(loc.abs, { withFileTypes: true })) {
@@ -260,7 +260,7 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
   /** Streams a file to `res`, with Range support for audio and video seeking. */
   function read(userId, input, req, res, { download = false, imageOnly = false } = {}) {
     const loc = existing(userId, input, 'file');
-    if (loc.st.isDirectory()) throw new HttpError(400, `${loc.vpath} is a folder, not a file.`, 'is_dir');
+    if (loc.st.isDirectory()) throw new HttpError(400, `"${loc.vpath}" is a folder, not a file.`, 'is_dir');
     const { st, abs, name } = loc;
     const mime = mimeFor(name);
     if (imageOnly && !isImage(mime)) throw new HttpError(415, 'Only pictures have thumbnails.', 'not_image');
@@ -329,7 +329,7 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
   /** Reads a whole file as a Buffer (for other server modules). */
   function readBuffer(userId, input) {
     const loc = existing(userId, input, 'file');
-    if (loc.st.isDirectory()) throw new HttpError(400, `${loc.vpath} is a folder, not a file.`, 'is_dir');
+    if (loc.st.isDirectory()) throw new HttpError(400, `"${loc.vpath}" is a folder, not a file.`, 'is_dir');
     return fs.readFileSync(loc.abs);
   }
 
@@ -652,7 +652,7 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
     if (!query) throw new HttpError(400, 'Type something to search for.', 'empty_query');
     if (query.length > 200) throw new HttpError(400, 'That search is too long.', 'bad_query');
     const base = existing(userId, input, 'folder');
-    if (!base.st.isDirectory()) throw new HttpError(400, `${base.vpath} is a file, not a folder.`, 'not_dir');
+    if (!base.st.isDirectory()) throw new HttpError(400, `"${base.vpath}" is a file, not a folder.`, 'not_dir');
     const re = new RegExp(escapeRegExp(query.normalize('NFC')), 'iu');
     const meta = metaDoc(userId).data.byPath;
     const byName = [];
