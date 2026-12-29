@@ -40,14 +40,14 @@
 .al-search { width: 180px; }
 
 /* Event chips (month, all-day row) */
-.al-chip { display: flex; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; min-width: 0; height: 20px; margin: 0 0 2px; padding: 0 6px; border: 0; border-radius: var(--st-radius-s); background: transparent; color: var(--st-ink); font: inherit; font-size: var(--st-text-s); text-align: left; cursor: pointer; touch-action: none; }
+.al-chip { display: flex; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; min-width: 0; height: 20px; min-height: 0; margin: 0 0 2px; padding: 0 6px; border: 0; border-radius: var(--st-radius-s); background: transparent; color: var(--st-ink); font: inherit; font-size: var(--st-text-s); text-align: left; cursor: pointer; touch-action: none; }
 .al-chip--fill { background: color-mix(in srgb, var(--st-accent) 20%, var(--st-surface)); box-shadow: inset 3px 0 0 var(--st-accent); }
 .al-chip--dot::before { content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--st-accent); }
 .al-chip:hover { background: color-mix(in srgb, var(--st-accent) 28%, var(--st-surface)); }
 .al-chip.is-dragging { opacity: 0.45; }
 .al-chip__time { flex: 0 0 auto; color: var(--st-ink-2); font-variant-numeric: tabular-nums; }
 .al-chip__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.al-task { display: flex; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; min-width: 0; height: 20px; margin: 0 0 2px; padding: 0 6px; border: 1px dashed var(--st-line-strong); border-radius: var(--st-radius-s); background: var(--st-surface); color: var(--st-ink-2); font: inherit; font-size: var(--st-text-xs); text-align: left; cursor: pointer; }
+.al-task { display: flex; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; min-width: 0; height: 20px; min-height: 0; margin: 0 0 2px; padding: 0 6px; border: 1px dashed var(--st-line-strong); border-radius: var(--st-radius-s); background: var(--st-surface); color: var(--st-ink-2); font: inherit; font-size: var(--st-text-xs); text-align: left; cursor: pointer; }
 .al-task:hover { color: var(--st-ink); background: var(--st-surface-3); }
 .al-task__box { flex: 0 0 auto; width: 9px; height: 9px; border: 1.5px solid var(--st-ink-2); border-radius: 2px; }
 
