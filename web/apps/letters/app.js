@@ -321,8 +321,8 @@ export default function Letters({ os, win, args }) {
       const go = (fn) => { e.preventDefault(); fn(); };
       if (k === 'c' || k === 'C') go(() => startCompose('new'));
       else if (k === '/') go(() => searchRef.current && searchRef.current.focus());
-      else if (k === 'j' || k === 'J') go(() => step(1));
-      else if (k === 'k' || k === 'K') go(() => step(-1));
+      else if (k === 'j' || k === 'J' || (k === 'ArrowDown' && !e.target.closest?.('.lt-reading'))) go(() => step(1));
+      else if (k === 'k' || k === 'K' || (k === 'ArrowUp' && !e.target.closest?.('.lt-reading'))) go(() => step(-1));
       else if (!cur) return;
       else if (k === 'r' || k === 'R') go(() => startCompose('reply', cur));
       else if (k === 'a' || k === 'A') go(() => startCompose('replyAll', cur));
