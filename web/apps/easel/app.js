@@ -10,6 +10,7 @@ import {
 
 const TYPES = ['.png', '.jpg', '.jpeg', '.webp'];
 const HISTORY_MAX = 100;
+const HISTORY_BYTES = 700 * 1024 * 1024; // pixel copies kept for undo
 const MAX_SIDE = 4096;
 
 const PIGMENTS = [
@@ -161,7 +162,12 @@ function floodMask(img, w, h, sx, sy, tol) {
     if (y < minY) minY = y;
     if (y > maxY) maxY = y;
   }
-  // Grow by one pixel.
+  // Grow by one pixel into antialiased edges, but not into pixels of a clearly different colour.
+  const edge = Math.max(tol * 2, 128);
+  const soft = (p) => {
+    const i = p * 4;
+    return Math.max(Math.abs(d[i] - r0), Math.abs(d[i + 1] - g0), Math.abs(d[i + 2] - b0), Math.abs(d[i + 3] - a0)) <= edge;
+  };
   const x0 = Math.max(0, minX - 1);
   const y0 = Math.max(0, minY - 1);
   const x1 = Math.min(w - 1, maxX + 1);
@@ -170,7 +176,8 @@ function floodMask(img, w, h, sx, sy, tol) {
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const p = y * w + x;
-      if (mask[p] || (x > 0 && mask[p - 1]) || (x < w - 1 && mask[p + 1]) || (y > 0 && mask[p - w]) || (y < h - 1 && mask[p + w])) grown[p] = 1;
+      if (mask[p]) grown[p] = 1;
+      else if (((x > 0 && mask[p - 1]) || (x < w - 1 && mask[p + 1]) || (y > 0 && mask[p - w]) || (y < h - 1 && mask[p + w])) && soft(p)) grown[p] = 1;
     }
   }
   return { mask: grown, rect: { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } };
@@ -304,8 +311,9 @@ export default function Easel({ win, os, args }) {
       if (s.savedPos > s.histPos) s.savedPos = -1;
       entry.at = Date.now();
       s.hist.push(entry);
-      if (s.hist.length > HISTORY_MAX) {
-        s.hist.shift();
+      let bytes = s.hist.reduce((n, x) => n + (x.bytes || 0), 0);
+      while (s.hist.length > 1 && (s.hist.length > HISTORY_MAX || bytes > HISTORY_BYTES)) {
+        bytes -= s.hist.shift().bytes || 0;
         s.savedPos -= 1;
       }
       s.histPos = s.hist.length;
@@ -317,6 +325,7 @@ export default function Easel({ win, os, args }) {
     const after = ctxOf(L.canvas).getImageData(rect.x, rect.y, rect.w, rect.h);
     pushHistory({
       label,
+      bytes: before.data.length + after.data.length,
       undo: () => ctxOf(L.canvas).putImageData(before, rect.x, rect.y),
       redo: () => ctxOf(L.canvas).putImageData(after, rect.x, rect.y),
     });
@@ -346,7 +355,8 @@ export default function Easel({ win, os, args }) {
     const sizeBefore = `${s.w}x${s.h}`;
     if (fn() === false) return;
     const after = snapshot();
-    pushHistory({ label, key, undo: () => restore(before), redo: () => restore(after) });
+    const bytes = before.layers.reduce((n, x, i) => n + (x.canvas !== after.layers[i]?.canvas ? x.canvas.width * x.canvas.height * 8 : 0), 0);
+    pushHistory({ label, key, bytes, undo: () => restore(before), redo: () => restore(after) });
     if (`${s.w}x${s.h}` !== sizeBefore) {
       resizeWork();
       fit();
@@ -782,6 +792,11 @@ export default function Easel({ win, os, args }) {
       return;
     }
     if (d.move) {
+      if (!s.float) {
+        s.drag = null;
+        bump();
+        return;
+      }
       const dx = Math.round(p.x - d.start.x);
       const dy = Math.round(p.y - d.start.y);
       s.float.x = d.fx + dx;
@@ -869,11 +884,19 @@ export default function Easel({ win, os, args }) {
     try {
       const st = await api.get(`/api/fs/stat?path=${encodeURIComponent(path)}`);
       const img = await loadImage(`/api/fs/read?path=${encodeURIComponent(path)}&v=${st.mtime}`);
-      const w = Math.min(MAX_SIDE, img.naturalWidth);
-      const h = Math.min(MAX_SIDE, img.naturalHeight);
+      const k = Math.min(1, MAX_SIDE / img.naturalWidth, MAX_SIDE / img.naturalHeight);
+      const w = Math.max(1, Math.round(img.naturalWidth * k));
+      const h = Math.max(1, Math.round(img.naturalHeight * k));
       const L = newLayer(w, h, 'Background');
-      ctxOf(L.canvas).drawImage(img, 0, 0);
+      ctxOf(L.canvas).drawImage(img, 0, 0, w, h);
       s.loading = false;
+      if (k < 1) {
+        // A reduced copy must never replace the full-size original: Save asks for a new name.
+        resetDoc(w, h, [L], null, null);
+        win.setArgs({});
+        toast(`${baseName(path)} is ${img.naturalWidth} × ${img.naturalHeight} px, so Easel opened a copy reduced to ${w} × ${h}. Save asks for a new name.`, { timeout: 0 });
+        return;
+      }
       resetDoc(w, h, [L], path, st.mtime);
       if (args.path !== path) win.setArgs({ path });
     } catch (err) {
@@ -1191,7 +1214,10 @@ export default function Easel({ win, os, args }) {
         else if (k === 'o') { done(); openDialog(); }
         else if (k === 'c') { done(); copySel(); }
         else if (k === 'x') { done(); if (copySel()) deleteSel('Cut'); }
-        else if (k === 'v') { if (s.clip) { done(); paste(s.clip.canvas, s.clip); } }
+        else if (k === 'v') {
+          clearTimeout(s.pasteTimer);
+          s.pasteTimer = setTimeout(() => { if (s.clip) paste(s.clip.canvas, s.clip); }, 80);
+        }
         else if (k === 'a') { done(); settle(); s.sel = { x: 0, y: 0, w: s.w, h: s.h }; setTool('select'); bump(); }
         else if (k === 'd') { done(); settle(); s.sel = null; bump(); }
         else if (k === '0') { done(); fit(); }
@@ -1229,11 +1255,13 @@ export default function Easel({ win, os, args }) {
       if (!mine(e)) return;
       const file = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith('image/'));
       if (!file) return;
+      clearTimeout(s.pasteTimer);
       e.preventDefault();
       const url = URL.createObjectURL(file);
       loadImage(url).then((img) => {
-        const c = makeCanvas(Math.min(MAX_SIDE, img.naturalWidth), Math.min(MAX_SIDE, img.naturalHeight));
-        ctxOf(c).drawImage(img, 0, 0);
+        const k = Math.min(1, MAX_SIDE / img.naturalWidth, MAX_SIDE / img.naturalHeight);
+        const c = makeCanvas(img.naturalWidth * k, img.naturalHeight * k);
+        ctxOf(c).drawImage(img, 0, 0, c.width, c.height);
         paste(c, null);
       }).catch(() => toast('That picture could not be pasted.', { kind: 'error' })).finally(() => URL.revokeObjectURL(url));
     }
