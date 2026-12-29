@@ -27,7 +27,7 @@
 .diario-save.is-error { color: var(--st-danger); }
 .diario-link { border: 0; background: none; padding: 0; color: var(--st-accent); text-decoration: underline; cursor: pointer; font: inherit; height: auto; min-height: 0; }
 .diario-notice { display: flex; align-items: center; gap: var(--st-space-2); flex-wrap: wrap; padding: var(--st-space-2) var(--st-space-3); border-radius: var(--st-radius-s); background: color-mix(in srgb, var(--st-warn) 14%, var(--st-surface)); border: 1px solid var(--st-warn); }
-.diario-notice span { flex: 1; min-width: 200px; }
+.diario-notice__text { flex: 1; min-width: 200px; }
 .diario-side { border-left: 1px solid var(--st-line); background: var(--st-surface-2); padding: var(--st-space-3) var(--st-space-4); overflow: auto; min-height: 0; }
 .diario-h { margin: var(--st-space-2) 0 var(--st-space-2); font: 500 var(--st-text-m) / 1.2 var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); color: var(--st-ink-2); }
 .diario-muted { color: var(--st-ink-3); }

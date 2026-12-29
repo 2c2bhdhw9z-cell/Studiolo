@@ -299,9 +299,9 @@ export default function Diario({ win, os, args }) {
 
         ${notice ? html`<div class="diario-notice" role="alert">
           ${notice.kind === 'conflict'
-            ? html`<span>This page was changed in another window. Your words are still here and not saved.</span>
+            ? html`<span class="diario-notice__text">This page was changed in another window. Your words are still here and not saved.</span>
               <${Button} size="s" onClick=${() => resolve(true)}>Keep mine<//><${Button} size="s" variant="quiet" onClick=${() => resolve(false)}>Load the other version<//>`
-            : html`<span>This page was changed in another window.</span>
+            : html`<span class="diario-notice__text">This page was changed in another window.</span>
               <${Button} size="s" onClick=${() => resolve(false)}>Load it<//><${Button} size="s" variant="quiet" onClick=${() => setNotice(null)}>Keep writing here<//>`}
         </div>` : null}
 
