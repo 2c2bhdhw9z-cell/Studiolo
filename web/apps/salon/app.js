@@ -222,7 +222,7 @@ export default function Salon({ win, os, args }) {
   const atBottomRef = useRef(true);
   const olderRef = useRef(false);
   const myReadRef = useRef(0);
-  const typingSent = useRef(0);
+  const typingSent = useRef(null);
   const openToken = useRef(0);
   const loading = useRef(null);
   const hlTimer = useRef();
@@ -575,8 +575,9 @@ export default function Salon({ win, os, args }) {
     const id = currentRef.current;
     if (!id || !v.trim()) return;
     const n = Date.now();
-    if (n - typingSent.current < TYPING_EVERY_MS) return;
-    typingSent.current = n;
+    const last = typingSent.current;
+    if (last && last.roomId === id && n - last.at < TYPING_EVERY_MS) return;
+    typingSent.current = { roomId: id, at: n };
     os.api.post(`${R(id)}/typing`).catch(() => {});
   }
   function onInput(e) {
@@ -610,7 +611,7 @@ export default function Salon({ win, os, args }) {
     setReply(null);
     setMention(null);
     drafts.current.delete(id);
-    typingSent.current = 0;
+    typingSent.current = null;
     try {
       const m = await os.api.post(`${R(id)}/messages`, { text: body, replyTo: rep?.id || null });
       const c = convRef.current;
@@ -634,6 +635,8 @@ export default function Salon({ win, os, args }) {
     return null;
   }
   function onKeyDown(e) {
+    // Keys that confirm an input method's composition (Japanese, Chinese...) belong to it.
+    if (e.isComposing || e.keyCode === 229) return;
     if (mention && mentionList.length) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
