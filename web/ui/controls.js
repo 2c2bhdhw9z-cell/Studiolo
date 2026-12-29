@@ -491,3 +491,50 @@ export function Tooltip({ text, children, delay = 450 }) {
     onKeyDown=${(e) => e.key === 'Escape' && hideTip()}
   >${children}</span>`;
 }
+
+// value: array of strings. Enter or comma adds the typed tag, Backspace in the empty box removes the last one.
+export function TagInput({ label, hint, error, value = [], onChange, placeholder = 'Add a tag', class: cls, id }) {
+  const auto = useId();
+  const fid = id || `st${auto}`;
+  const [text, setText] = useState('');
+  const box = useRef();
+  const add = (raw) => {
+    const tag = raw.trim().replace(/,+$/, '').trim();
+    setText('');
+    if (tag && !value.some((v) => v.toLowerCase() === tag.toLowerCase())) onChange?.([...value, tag]);
+  };
+  const remove = (i) => onChange?.(value.filter((_, k) => k !== i));
+  return html`<${Field} id=${fid} label=${label} hint=${hint} error=${error} class=${cls}>
+    <div ref=${box} class="st-input st-tags" onMouseDown=${(e) => {
+      if (e.target === e.currentTarget) {
+        e.preventDefault();
+        e.currentTarget.querySelector('input')?.focus();
+      }
+    }}>
+      ${value.map(
+        (tag, i) => html`<span key=${tag} class="st-tag">${tag}<button type="button" class="st-tag__remove" aria-label=${`Remove ${tag}`} title=${`Remove ${tag}`} onClick=${() => {
+            remove(i);
+            box.current?.querySelector('input')?.focus();
+          }}><${Glyph} name="close" /></button></span>`
+      )}
+      <input
+        ...${fieldProps(fid, error, hint)}
+        class="st-tags__input"
+        value=${text}
+        placeholder=${value.length ? '' : placeholder}
+        onInput=${(e) => {
+          const v = e.currentTarget.value;
+          if (v.includes(',')) v.split(',').slice(0, -1).forEach((part) => add(part));
+          setText(v.includes(',') ? v.split(',').pop() : v);
+        }}
+        onKeyDown=${(e) => {
+          if (e.key === 'Enter' && text.trim()) {
+            e.preventDefault();
+            add(text);
+          } else if (e.key === 'Backspace' && !text && value.length) remove(value.length - 1);
+        }}
+        onBlur=${() => text.trim() && add(text)}
+      />
+    </div>
+  <//>`;
+}

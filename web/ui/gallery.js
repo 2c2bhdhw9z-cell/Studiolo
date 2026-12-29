@@ -4,7 +4,7 @@ import {
   Button, IconButton, Icon, TextField, TextArea, SearchField, Select, Checkbox, Switch, Slider, Segmented,
   DateField, TimeField, ColorSwatches, Tabs, Toolbar, ToolbarSeparator, ToolbarSpacer, SplitPane, Sidebar,
   SidebarHeading, SidebarItem, ListView, EmptyState, Spinner, ProgressBar, Badge, Avatar, Kbd, MenuButton,
-  showContextMenu, Dialog, confirm, prompt, alert, toast, formatBytes, formatDate, formatTime, formatRelative, NumberField, Tooltip,
+  showContextMenu, Dialog, confirm, prompt, alert, toast, formatBytes, formatDate, formatTime, formatRelative, NumberField, Tooltip, TagInput,
 } from './index.js';
 
 export const ICONS = [
@@ -69,6 +69,7 @@ function Gallery() {
   const [stars, setStars] = useState(true);
   const [pressed, setPressed] = useState(false);
   const [count, setCount] = useState(3);
+  const [tags, setTags] = useState(['urgent', 'Ana']);
 
   const applyTheme = (t) => {
     setTheme(t);
@@ -127,9 +128,10 @@ function Gallery() {
           <${DateField} label="Date" value=${date} onChange=${setDate} />
           <${TimeField} label="Time" value=${time} onChange=${setTime} />
           <${NumberField} label="Copies" value=${count} onChange=${setCount} min=${1} max=${10} />
+          <${TagInput} label="Tags" value=${tags} onChange=${setTags} />
         </div>
         <div style="margin-top: var(--st-space-3)"><${TextArea} label="Notes" value=${notes} onChange=${setNotes} placeholder="Write something" rows=${3} /></div>
-        <div class="g-out">name=${JSON.stringify(name)} search=${JSON.stringify(q)} room=${room} date=${date} time=${time} copies=${String(count)}</div>
+        <div class="g-out">name=${JSON.stringify(name)} search=${JSON.stringify(q)} room=${room} date=${date} time=${time} copies=${String(count)} tags=${JSON.stringify(tags)}</div>
       </section>
 
       <section class="g-card">

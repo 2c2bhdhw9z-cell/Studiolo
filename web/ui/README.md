@@ -107,6 +107,7 @@ Also exported: `PIGMENTS`, `pigmentFor(name)`, `initials(name)`, `cx(...classes)
 
 ```js
 html`<${NumberField} label="Copies" value=${n} onChange=${setN} min=${1} max=${10} step=${1} />`  // − and + steppers, ArrowUp/ArrowDown; value is a number or null
+html`<${TagInput} label="Tags" value=${tags} onChange=${setTags} />`   // Enter or comma adds, Backspace in the empty box removes the last, × removes one
 html`<${Tooltip} text="Delete"><${IconButton} icon="trash" label="Delete" /><//>`            // after a short hover, or on keyboard focus; Escape hides it
 ```
 While an icon file is missing, `Icon` renders nothing and `IconButton` shows the first letter of its label, so no button is ever blank.
