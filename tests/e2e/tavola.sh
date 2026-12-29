@@ -238,6 +238,16 @@ js "[...document.querySelectorAll('.tv-svg text')].map(t=>t.textContent).join(' 
 $AB press n >/dev/null; clickat 1000 640; sleep 0.4; $AB keyboard type "Mine too" >/dev/null; $AB press Escape >/dev/null; sleep 1.8
 [ "$(saved "d.items.filter(i=>i.type==='note').map(i=>i.text).sort().join('|')")" = "From another tab|Mine too|Never lose this" ] && ok "after the outside change this window still saves (no conflict)" || bad "notes now: $(saved "d.items.filter(i=>i.type==='note').map(i=>i.text).sort().join('|')")"
 
+# A change from elsewhere while typing: the banner asks, Keep mine saves this window's board.
+$AB press n >/dev/null; clickat 600 640; sleep 0.4; $AB keyboard type "Draft" >/dev/null
+js "fetch('/api/fs/read?path='+encodeURIComponent('$FILE')).then(r=>r.json()).then(d=>{d.items.push({id:'zz2',type:'note',x:-300,y:300,w:180,h:180,text:'Theirs',style:{fill:'murex'}});return fetch('/api/fs/write?path='+encodeURIComponent('$FILE')+'&overwrite=1',{method:'PUT',headers:{'X-Requested-With':'studiolo','X-Client-Id':'another-tab'},body:JSON.stringify(d)}).then(r=>r.status)})" >/dev/null; sleep 1.5
+js "document.querySelector('.tv-banner')?.innerText||''" | grep -q "changed somewhere else" && ok "conflict banner while typing" || bad "no conflict banner"
+$AB press Escape >/dev/null; sleep 0.3
+clickref 'button "Keep mine'; sleep 1.8
+NOTES=$(saved "d.items.filter(i=>i.type==='note').map(i=>i.text).sort().join('|')")
+case "$NOTES" in *Draft*) case "$NOTES" in *Theirs*) bad "Keep mine kept theirs: $NOTES" ;; *) ok "Keep mine saved this board (Draft kept, Theirs replaced)" ;; esac ;; *) bad "after Keep mine: $NOTES" ;; esac
+shot 10-kept-mine
+
 # Both themes.
 js "fetch('/api/settings',{method:'PATCH',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({theme:'day'})}).then(r=>r.status)" >/dev/null; sleep 1.2
 [ "$(js "document.documentElement.dataset.theme")" = "day" ] && ok "Day theme" || bad "theme: $(js "document.documentElement.dataset.theme")"
