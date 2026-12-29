@@ -29,7 +29,7 @@ In a real browser on your port (see TEAM.md): sign in, open Welcome, drag, resiz
 Fill in the Report section below and commit. Include the app contract as built, proposed feature lines under `## Desktop` (one per real feature, written so a stranger can try it), and requests for the design and UI-kit seats.
 
 ## Report
-(filled in by os-frontend-1, 02:37 UTC)
+(filled in by os-frontend-1; last full browser regression of all 7 scripts at 02:43 UTC on commit 32053c1, every run with `agent-browser errors` empty)
 
 ### What I built (all 12 P1 items)
 - `web/os/main.js`: sign-in (keeps "Create an account", inline errors), lock card, desktop; sign-out disconnects the event stream first and shows sign-in at once; a tab rechecks `/api/auth/me` when it regains focus, so a lock, unlock or sign-out in another tab shows up there too.
