@@ -1,0 +1,14 @@
+{
+  "id": "letters",
+  "name": "Letters",
+  "subtitle": "Mail",
+  "icon": "/theme/icons/apps/letters.svg",
+  "entry": "/apps/letters/app.js",
+  "css": "/apps/letters/app.css",
+  "fileTypes": [],
+  "size": { "w": 1120, "h": 660 },
+  "minSize": { "w": 640, "h": 380 },
+  "single": true,
+  "category": "connect",
+  "order": 50
+}
