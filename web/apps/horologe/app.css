@@ -77,7 +77,7 @@
 .hz-form-actions { display: flex; justify-content: flex-end; gap: var(--st-space-2); margin-top: var(--st-space-3); }
 .hz-alarm-list { list-style: none; margin: 0; padding: 0; }
 .hz-alarm { display: flex; align-items: center; gap: var(--st-space-3); padding: var(--st-space-2) 0; border-bottom: 1px solid var(--st-line); }
-.hz-alarm-main { flex: 1; display: flex; align-items: center; gap: var(--st-space-4); background: none; border: 0; padding: var(--st-space-1) var(--st-space-2); border-radius: var(--st-radius-m); color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.hz-alarm-main { flex: 1; display: flex; justify-content: flex-start; align-items: center; gap: var(--st-space-4); background: none; border: 0; padding: var(--st-space-1) var(--st-space-2); border-radius: var(--st-radius-m); color: inherit; text-align: left; cursor: pointer; font: inherit; }
 .hz-alarm-main:hover { background: var(--st-surface-2); }
 .hz-alarm-time { font-size: calc(var(--st-text-xl) * 1.4); min-width: 4.2em; }
 .hz-alarm-meta { display: flex; flex-direction: column; }

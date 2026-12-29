@@ -67,7 +67,10 @@ export default function AlarmsPane({ os, win, active, show }) {
         for (const a of list) {
           if (!a.on || repeatKind(a.days) !== 'none') continue;
           const r = rems.find((x) => x.ref && x.ref.id === a.id);
-          if (r && r.status === 'fired') await os.api.patch(`${API}/${a.id}`, { on: false });
+          if (r && r.status === 'fired') {
+            const it = await os.api.patch(`${API}/${a.id}`, { on: false });
+            setItems((v) => (v || []).map((x) => (x.id === it.id ? it : x)));
+          }
         }
       } catch {}
     })();

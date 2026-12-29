@@ -31,7 +31,7 @@ const STANDARD = [
 const scientific = (inv) => [
   ['(', '('], [')', ')'], ['Inv', 'inv', 'Inverse functions', 'is-toggle'], ['angle', 'angle', 'Degrees or radians', 'is-toggle'],
   inv ? ['sin⁻¹', 'asin(', 'Arc sine'] : ['sin', 'sin(', 'Sine'], inv ? ['cos⁻¹', 'acos(', 'Arc cosine'] : ['cos', 'cos(', 'Cosine'], inv ? ['tan⁻¹', 'atan(', 'Arc tangent'] : ['tan', 'tan(', 'Tangent'], ['π', 'π', 'Pi'],
-  ['x²', '^2', 'Square'], ['xʸ', '^', 'Power'], ['√', '√', 'Square root'], ['∛', 'cbrt(', 'Cube root'],
+  ['x²', '^2', 'Square'], ['xʸ', '^', 'Power'], ['sqrt', 'sqrt(', 'Square root'], ['cbrt', 'cbrt(', 'Cube root'],
   ['log', 'log(', 'Logarithm base 10'], ['ln', 'ln(', 'Natural logarithm'], ['eˣ', 'e^', 'e to the power'], ['10ˣ', '10^', 'Ten to the power'],
   ['n!', '!', 'Factorial'], ['e', 'e', 'Euler’s number'], ['1/x', 'recip', 'Reciprocal'], ['Ans', 'ans', 'Last answer'],
 ];
@@ -140,7 +140,7 @@ export default function Reckoner({ win, os }) {
       case 'clear': setExpr(''); setFresh(false); return undefined;
       case 'back': {
         if (f) { setExpr(''); setFresh(false); return undefined; }
-        const m = /(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|cbrt\(|ln\(|ans)$/.exec(e);
+        const m = /(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|sqrt\(|cbrt\(|ln\(|ans)$/.exec(e);
         setExpr(m ? e.slice(0, -m[0].length) : e.slice(0, -1));
         return undefined;
       }
