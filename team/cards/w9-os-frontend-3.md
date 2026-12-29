@@ -23,19 +23,19 @@ Fill in the Report section and commit: each fix with how you verified it in the 
 
 All five card fixes are done, plus two small bugs from the lists. Each fix is its own commit. Every fix was tried with real clicks and keys in agent-browser on a fresh server (port 18108, demo / demo), and the page error list was empty each time. Screenshots are in `/projects/sandbox/ops/shots/os-frontend-3/`. `tests/e2e/lectern.sh` PASS (run after both Lectern fixes), `tests/e2e/cantoria.sh` ALL PASS, `sh tests/e2e/smoke.sh 18108` SMOKE PASS. Folio, Cabinet and Almanac have no e2e script, so they were checked only in the browser.
 
-### 1. Lectern: authors on the shelf (`0b972a0`, `b31ccb6`)
-- **Cause:** the seeded books have no `*by Author*` line. Under the title they have an all-italic note that starts with the name, e.g. `*Niccolò Machiavelli, written 1513, ...*`. `book.js` now reads the author from that line too: an all-italic paragraph right under the `#` title whose text before the first comma is 1 to 5 name words. `*by …*`, `Author: …` and front matter `author:` still work as before. A sentence like "It was a dark night, and cold." is not taken as a name.
+### 1. Lectern: authors on the shelf (`0b972a0`, `b31ccb6`, and the review fix below)
+- **Cause:** the seeded books have no `*by Author*` line. Under the title they have an all-italic note that starts with the name, e.g. `*Niccolò Machiavelli, written 1513, ...*`. `book.js` now reads the author from that line too: an all-italic paragraph right under the `#` title whose text before the first comma is 1 to 5 name words. `*by …*`, `Author: …` and front matter `author:` still work as before. A sentence like "It was a dark night, and cold." is not taken as a name. After an independent review, the line must also be an imprint, that is, contain written, published, translated, told, edited, composed or compiled. So `*Or, The Modern Prometheus*` and `*Florence, 1532*` are not taken as authors (checked with node), and all six seeded books still are.
 - **Old progress records:** the shelf used to trust progress records saved with `author: ""`. It now looks at the book again when the saved author is empty, so books already opened in existing accounts get their authors too. The seed files are unchanged.
 - **Verified:** on a fresh account all six covers show their authors on the cover and under it (Dante Alighieri, Giorgio Vasari, William Shakespeare, Benvenuto Cellini, Niccolò Machiavelli, Aesop): `lectern-shelf.png`. The reading header shows "The Prince · Niccolò Machiavelli": `lectern-scroll-space.png`.
 - **FEATURES line 263 should read:** `- Shelf: Open Lectern from the App Cabinet; each Markdown or text book in /Library shows as a coloured cover with its title and author; under it are the title, the author (or the file name if the book names none), a progress bar and how much is read, and the last-read book comes first.`
 
-### 2. Folio: font and size with only a cursor (`c6f82d8`, `aa3f6e1`)
+### 2. Folio: font and size with only a cursor (`c6f82d8`, `aa3f6e1`, and the review fix below)
 - **Behaviour now:** with a cursor and no selection, Font and Size work the way word processors do:
   - Inside or touching a word, they style that word.
   - Not next to any word (for example after the final full stop), they style the whole paragraph.
   - In an empty paragraph they keep the browser's own behaviour: the style applies to what you type next.
 - **Typing:** the cursor goes back to the same place inside the styled text, so typing continues in that style.
-- **Scope:** only the paragraph's own text is touched, so a nested list under a list item is left alone.
+- **Scope:** only the paragraph's own text is touched, so a nested list under a list item is left alone. After the review, a line break (Shift+Enter, `<br>`) also ends a word. With the cursor at the end of "foo" in `foo<br>bar baz`, Mono gave `<font face="fo-mono">foo</font><br>bar baz`, and typing "d" went on in Mono (checked in the browser).
 - **Verified** in "On the art of the studiolo":
   - With the cursor inside "fifteenth", Mono and then Larger, then typing "QQ", gave `<font face="fo-mono" size="5">fiQQfteenth</font>`. The menus showed "Mono" and "Larger", and the document saved. Screenshot: `folio-cursor-mono.png`.
   - With the cursor after the quote's final full stop, Sans styled the whole quote.
