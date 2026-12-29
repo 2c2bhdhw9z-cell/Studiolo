@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Console</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#4a3220"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="10.5" y="14" width="43" height="36" rx="3" fill="#f4e7cb"/>
+<rect x="15.5" y="19" width="33" height="26" rx="1.5" fill="#1f1812"/>
+<path d="M21 25.5l6 6-6 6" stroke="#fdf8ec" stroke-width="3"/>
+<path d="M30.5 38h10" stroke="#e0b25a" stroke-width="3"/>
+</g>
+</svg>

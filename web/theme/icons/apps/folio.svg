@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Folio</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#2a4d8c"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 11h23l9 9v32H16z" fill="#fdf8ec"/>
+<path d="M39 11v9h9" fill="#c99d62"/>
+<rect x="20.5" y="17.5" width="10" height="10" rx="1" fill="#a8361f" stroke-width="2"/>
+<path d="M34.5 21h3M34.5 26h9M20.5 33h23M20.5 39h23M20.5 45h15" stroke="#c99d62" stroke-width="3"/>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Loggia</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#a8361f"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14.5 50V29a17.5 17.5 0 0 1 35 0v21z" fill="#f4e7cb"/>
+<path d="M20 47V29.5a12 12 0 0 1 24 0V47z" fill="#8aa8dc" stroke-width="2"/>
+<circle cx="37" cy="27" r="3.75" fill="#e0b25a" stroke-width="2"/>
+<path d="M20 47v-6.5l7.5-7 6 5.5 10.5-8.5V47z" fill="#7dbd8c" stroke-width="2"/>
+<rect x="11.5" y="48.5" width="41" height="4.5" rx="1.5" fill="#c99d62"/>
+</g>
+</svg>

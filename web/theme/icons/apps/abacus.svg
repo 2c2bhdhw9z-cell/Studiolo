@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Abacus</title>
+<rect x="1.5" y="1.5" width="61" height="61" rx="11" fill="#2a4d8c"/>
+<rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#e2c99c" stroke-width="1.6" stroke-opacity="0.55"/>
+<g stroke="#2b1c11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="11" y="13" width="42" height="38" rx="2.5" fill="#f4e7cb"/>
+<rect x="16" y="18" width="32" height="28" fill="#5e4129"/>
+<path d="M16 25h32M16 32h32M16 39h32" stroke="#c99d62" stroke-width="2"/>
+<g stroke-width="1.75">
+<rect x="17.5" y="21.5" width="5" height="7" rx="2.5" fill="#e0b25a"/><rect x="23" y="21.5" width="5" height="7" rx="2.5" fill="#e0b25a"/><rect x="41.5" y="21.5" width="5" height="7" rx="2.5" fill="#e0b25a"/>
+<rect x="17.5" y="28.5" width="5" height="7" rx="2.5" fill="#fdf8ec"/><rect x="36" y="28.5" width="5" height="7" rx="2.5" fill="#fdf8ec"/><rect x="41.5" y="28.5" width="5" height="7" rx="2.5" fill="#fdf8ec"/>
+<rect x="17.5" y="35.5" width="5" height="7" rx="2.5" fill="#e0b25a"/><rect x="23" y="35.5" width="5" height="7" rx="2.5" fill="#e0b25a"/><rect x="28.5" y="35.5" width="5" height="7" rx="2.5" fill="#e0b25a"/>
+</g>
+</g>
+</svg>
