@@ -121,6 +121,10 @@ export default function Almanac({ win, os, args }) {
         setCalendars(cals);
         setEvents(Object.fromEntries((e.items || []).map((x) => [x.id, x])));
         setLoaded(true);
+        // Series whose reminder is a one-shot for the next occurrence get it moved on when Almanac opens.
+        for (const x of e.items || []) {
+          if (x.reminder !== null && x.reminder !== undefined && x.repeat && x.repeat !== 'none' && (x.until || x.repeat === 'weekdays')) syncReminder(x);
+        }
       } catch (err) {
         if (alive) setLoadError(err.message || 'Could not load the calendar.');
       }
@@ -508,7 +512,7 @@ export default function Almanac({ win, os, args }) {
                 : html`<${YearView} ...${common} cursor=${cursor} />`}
     </section>
     ${dialog && html`<${EventDialog} key=${dialog.id || 'new'} mode=${dialog.mode} initial=${dialog.initial} calendars=${sortedCals}
-      onSubmit=${submitDialog} onCancel=${() => setDialog(null)}
+      onSubmit=${submitDialog} onCancel=${() => setDialog(null)} onDirty=${(v) => win.setDirty(v)}
       onDelete=${dialog.mode === 'edit' ? () => { const ev = events[dialog.id]; setDialog(null); if (ev) deleteEvent(ev); } : null} />`}
   </div>`;
 
@@ -525,12 +529,15 @@ export default function Almanac({ win, os, args }) {
 }
 
 // ---------- the event dialog ----------
-function EventDialog({ mode, initial, calendars, onSubmit, onCancel, onDelete }) {
+function EventDialog({ mode, initial, calendars, onSubmit, onCancel, onDelete, onDirty }) {
   const [d, setD] = useState(initial);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const formId = useMemo(() => `al-form-${Math.random().toString(36).slice(2, 8)}`, []);
   const dirty = JSON.stringify(d) !== JSON.stringify(initial);
+  // While the dialog holds changes, closing the window asks first.
+  useEffect(() => { onDirty?.(dirty); }, [dirty]);
+  useEffect(() => () => onDirty?.(false), []);
   const set = (k) => (v) => setD((x) => ({ ...x, [k]: v }));
 
   function setStartDate(v) {
