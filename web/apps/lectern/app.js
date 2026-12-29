@@ -116,7 +116,7 @@ function Shelf({ os, onOpen }) {
         // Progress saved before an author was found has author "": peek the book again.
         let meta = p && p.title && p.author ? { title: p.title, author: p.author } : peeks.get(`${e.path}|${e.mtime}`);
         if (!meta) {
-          meta = await readText(e.path, 6000).then((t) => peekBook(t, e.path)).catch(() => ({ title: nameOf(e.path), author: '' }));
+          meta = await readText(e.path, 6000).then((t) => peekBook(t, e.path)).catch(() => ({ title: (p && p.title) || nameOf(e.path), author: '' }));
           peeks.set(`${e.path}|${e.mtime}`, meta);
         }
         return { path: e.path, title: meta.title, author: meta.author, percent: p ? p.percent || 0 : 0, readAt: p ? p.readAt || 0 : 0, inLibrary: e.path.startsWith('/Library/'), progressId: p ? p.id : null };
