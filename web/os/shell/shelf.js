@@ -114,7 +114,7 @@ export function Shelf({ s, pinnedSetting, onCabinet }) {
     shown = pinned.filter((x) => x !== drag.id);
     shown.splice(drag.to, 0, drag.id);
   }
-  return html`<nav class="st-shelf" aria-label="Shelf">
+  return html`<nav class="st-shelf" aria-label="Shelf" onDragStart=${(e) => e.preventDefault()}>
     <ul class="st-shelf-apps" ref=${listRef}>
       ${shown.map((id) => item(id, true))}
       ${extra.length ? html`<li class="st-shelf-sep" role="separator"></li>` : null}
