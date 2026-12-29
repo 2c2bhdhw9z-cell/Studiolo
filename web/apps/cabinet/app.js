@@ -1062,8 +1062,8 @@ export default function Cabinet({ win, os, args }) {
       folder && { label: 'Upload…', onClick: () => uploadInput.current?.click() },
       folder && { label: 'Paste', shortcut: 'Ctrl+V', disabled: !clip.paths.length, onClick: () => paste() },
       folder && '-',
-      { label: 'Sort by', items: sortMenu() },
-      { label: 'View', items: [
+      !searchOn && { label: 'Sort by', items: sortMenu() },
+      !searchOn && { label: 'View', items: [
         { label: 'List', checked: view === 'list', onClick: () => changeView('list') },
         { label: 'Grid', checked: view === 'grid', onClick: () => changeView('grid') },
       ] },
@@ -1157,16 +1157,17 @@ export default function Cabinet({ win, os, args }) {
 
   const showLocation = !inFolder || searchOn;
   function listView() {
-    const colClick = (k) => () => changeSort(sortKey === k ? `${k}:${sortDir === 'asc' ? 'desc' : 'asc'}` : `${k}:asc`);
-    const arrow = (k) => (sortKey === k ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+    // Search results keep their own order (name matches first), so their column heads are plain labels.
+    const colClick = (k) => (searchOn ? undefined : () => changeSort(sortKey === k ? `${k}:${sortDir === 'asc' ? 'desc' : 'asc'}` : `${k}:asc`));
+    const arrow = (k) => (!searchOn && sortKey === k ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
     return html`<div class=${cx('cab-list', isTrash && 'cab-list--trash', showLocation && !isTrash && 'cab-list--loc')}>
       <div class="cab-colhead" role="presentation">
-        <button type="button" onClick=${colClick('name')}>Name${arrow('name')}</button>
+        <button type="button" disabled=${searchOn} onClick=${colClick('name')}>Name${arrow('name')}</button>
         ${isTrash
-          ? html`<span>Original location</span><button type="button" onClick=${colClick('mtime')}>Deleted${arrow('mtime')}</button>`
-          : html`${showLocation && html`<span>Location</span>`}<button type="button" onClick=${colClick('mtime')}>Modified${arrow('mtime')}</button>`}
-        <button type="button" class="cab-num" onClick=${colClick('size')}>Size${arrow('size')}</button>
-        ${!isTrash && html`<button type="button" onClick=${colClick('kind')}>Kind${arrow('kind')}</button>`}
+          ? html`<span>Original location</span><button type="button" disabled=${searchOn} onClick=${colClick('mtime')}>Deleted${arrow('mtime')}</button>`
+          : html`${showLocation && html`<span>Location</span>`}<button type="button" disabled=${searchOn} onClick=${colClick('mtime')}>Modified${arrow('mtime')}</button>`}
+        <button type="button" class="cab-num" disabled=${searchOn} onClick=${colClick('size')}>Size${arrow('size')}</button>
+        ${!isTrash && html`<button type="button" disabled=${searchOn} onClick=${colClick('kind')}>Kind${arrow('kind')}</button>`}
       </div>
       ${shown.map((e) => html`<div ...${itemProps(e)}>
         <span class="cab-name">
@@ -1229,8 +1230,8 @@ export default function Cabinet({ win, os, args }) {
         ${inFolder && html`<${Button} size="s" onClick=${newFolder} title="New folder (Ctrl+Shift+N)">New folder<//>`}
         ${inFolder && html`<${Button} size="s" onClick=${() => uploadInput.current?.click()}>Upload<//>`}
         ${isTrash && html`<${Button} size="s" variant="danger" disabled=${!trashCount} onClick=${emptyTrash}>Empty Trash<//>`}
-        <${Segmented} size="s" label="View" value=${view} onChange=${changeView} options=${[{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }]} />
-        <${MenuButton} label="Sort" size="s" variant="quiet" align="end" items=${sortMenu}>Sort<//>
+        ${!isTrash && !searchOn && html`<${Segmented} size="s" label="View" value=${view} onChange=${changeView} options=${[{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }]} />`}
+        ${!searchOn && html`<${MenuButton} label="Sort" size="s" variant="quiet" align="end" items=${sortMenu}>Sort<//>`}
         <${Button} size="s" variant="quiet" aria-pressed=${pane ? 'true' : 'false'} class=${cx('cab-panebtn', pane && 'is-on')} title="Show or hide the preview pane" onClick=${togglePane}>Preview<//>
         ${inFolder && html`<${SearchField} class="cab-search" value=${query} onChange=${setQuery} placeholder=${`Search ${loc.path === '/' ? 'Home' : baseName(loc.path)}`} label="Search this folder"
           onKeyDown=${(ev) => {

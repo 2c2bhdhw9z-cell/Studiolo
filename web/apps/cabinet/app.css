@@ -129,6 +129,7 @@
 .cab-nav__g--back { transform: rotate(180deg); }
 .cab-nav__g--up { transform: rotate(-90deg); }
 .cab-colhead button:hover { color: var(--st-ink); }
+.cab-colhead button:disabled { cursor: default; color: inherit; opacity: 1; }
 .cab-list .cab-item { min-height: 30px; border-radius: 0; }
 .cab-num { text-align: right; justify-self: end; font-variant-numeric: tabular-nums; }
 .cab-colhead .cab-num { text-align: right; }
