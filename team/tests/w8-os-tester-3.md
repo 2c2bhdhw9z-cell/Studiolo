@@ -8,7 +8,7 @@
 - Runs `L2.sh` (after line 6) and `K1.sh` broke on my own script mistakes; `L2b.sh` and `K1b.sh` redid those parts on fresh servers. Only the redone results are used below.
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line contains only what I reproduced. **FAIL** = could not be done as written.
 
-**Totals: 24 PASS, 6 REWORD, 0 FAIL** (Loggia 13 / 2 / 0, Lectern 11 / 4 / 0). Judge checks: 12 PASS, 0 FAIL (6 per app).
+**Totals: 25 PASS, 5 REWORD, 0 FAIL** (Loggia 13 / 2 / 0, Lectern 12 / 3 / 0). Judge checks: 12 PASS, 0 FAIL (6 per app).
 
 ## Loggia (w6-os-frontend-1)
 
@@ -40,11 +40,11 @@
 | 4 | Contents | PASS | K04-contents-jump | The Contents button, then a click on "Chapter II. Concerning Hereditary Principalities", gave the footer "Chapter II… Page 25 of 238". That item was marked current. |
 | 5 | Text settings | PASS | K05-aa-panel, K06-text-bigger, K07-after-reload | Slider drags set 28 px, line spacing 2 and about 86 letters. The text reflowed (Page 27 of 238 became Page 41 of 367) and the same passage stayed at the top. After a reload it was still 28 px, 56 px lines and 1040 px wide, on the same passage. |
 | 6 | Reading themes | PASS | K08-theme-Sepia, K08-theme-Night, K08-theme-Paper | Sepia, Night and Paper each changed the page colour (Night: dark page, light ink). The system theme stayed "day" and the cornice did not change. |
-| 7 | Scrolling view | REWORD | K09-scroll, Q04-scroll | Scroll gives one scrolling column, and Page Down moved it one screen (44 → 587 px, the view is 607 px). **Space did not move it** (587 → 587). The corrected line leaves Space out. |
+| 7 | Scrolling view | REWORD | Q04-scroll, Q05-scroll-space, Q06-scroll-space-after-click | Scroll gives one scrolling column, and Page Down moved it one screen (44 → 587 px, the view is 607 px). **Space right after choosing Scroll does not scroll:** focus is still on the popover (Q04) or on the Aa button, which Space presses (Q05: it reopened the popover and then switched back to Pages). After a click in the text, Space moved one screen each time (587 → 1130 → 1673, Q06). The corrected line adds the click. |
 | 8 | Reading place | PASS | K11-shelf-progress, K12-reopened, K13-second-session, N16-shelf-times | After closing with ×, opening Lectern and the same book returned to the same place: block 7, and in the K2 run "Page 5 of 238". A second browser session of demo opened at the same place. The shelf showed "1% read · just now". |
 | 9 | Time left | PASS | K1b.log | The footer read "Chapter III… 10% 13 min left in chapter · 3 h 15 min left in book". |
 | 10 | Highlights | PASS | N05-selbar, N06-hl-after-reload, N07-markbar | A mouse drag over words brought up the six colour dots and Note. Vermilion stayed after a reload. Clicking the highlight offered the colours, Note and Remove; ochre recoloured it and Remove deleted it. |
-| 11 | Notes on highlights | REWORD | N08-note-slow, N10-notes-panel, N11-tooltip | Select, Note, type, then Ctrl+Enter: the Notes panel lists "Highlight · Office … / is first mission was in 1499 t / slow note text!", and the highlight's tooltip (title) is the note. The panel button is labelled "Notes and bookmarks". I did not confirm it looks like a highlighter, so the corrected line names it by its label. |
+| 11 | Notes on highlights | PASS | N08-note-slow, N10-notes-panel, N11-tooltip | Select, Note, type, then Ctrl+Enter: the Notes panel (the highlighter icon, labelled "Notes and bookmarks") lists "Highlight · Office … / is first mission was in 1499 t / slow note text!". The highlight has a dotted underline, and its tooltip (title) is the note. |
 | 12 | Bookmarks | PASS | N12-ribbon, N13-bookmark-jump | The bookmark button put a ribbon on Page 5. I turned to Page 8, then clicked the bookmark in the Notes panel, and it went back to Page 5. |
 | 13 | Export highlights | PASS | N14-export-toast, N15-commonplace | The toast read "Exported 1 highlight to /Notes/The Prince (highlights).md. Open". Open showed "Commonplace — The Prince (highlights)" with "## Office — Æt. 25-43—1494-1512", the quote and the note. |
 | 14 | Find in book | REWORD | K10-find | Ctrl+F put the cursor in the box. "Savonarola" in The Prince has 3 matches. Typing already jumped to the next match after my place ("3 of 3"), then Enter gave "1 of 3", Enter "2 of 3" and Shift+Enter "1 of 3", and the page jumped each time (tinted matches, one current). "2 of 3" depends on the word, so the corrected line gives one. |
@@ -69,7 +69,7 @@
 
 ## Bugs found (worst first)
 1. **Lectern shelf shows no authors for the six seeded books.** The cover has only the title, and the line under it is the file name, e.g. "Dante Alighieri - Inferno.md" (K01). The seed books do not use the `*by Author*` line that Lectern reads (progress stores `author: ""`). The corrected line says title and file name.
-2. Lectern Scroll view: Space does not scroll (587 → 587 px), although Page Down does (Q04).
+2. Lectern Scroll view: Space right after choosing Scroll goes to the focused popover or Aa button, not the book, and can switch the view back to Pages (Q05). It scrolls only after a click in the text (Q06).
 3. Lectern find: typing already jumps to the next match after the reading place ("3 of 3"), so the first Enter wraps to "1 of 3" (K10).
 4. Loggia: Open in Easel is disabled for SVG and GIF, which are 4 of the 13 seeded pictures. The line now says "for a JPG".
 5. Harness limit, not tried: the mouse wheel never reached Loggia's stage, so wheel zoom is left out. Please try it by hand.
@@ -101,15 +101,15 @@
 - Contents: In an open book click the Contents button (list icon) and click a chapter; the page jumps to that chapter and it is marked in the list.
 - Text settings: Click "Aa" and drag Font size, Line spacing or Line length; the text reflows, stays at the same passage, and the setting is still there after a reload.
 - Reading themes: Click "Aa" and choose Paper, Sepia or Night; the page changes colour while the rest of Studiolo keeps its own theme.
-- Scrolling view: Click "Aa" and choose Scroll; the book becomes one scrolling column and Page Down moves one screen.
+- Scrolling view: Click "Aa" and choose Scroll; the book becomes one scrolling column, and after a click in the text Page Down or Space moves one screen.
 - Reading place: Turn a few pages, close the Lectern window, open Lectern and the same book again (or sign in from another browser); it opens on the same page and the shelf shows the percent read.
 - Time left: While reading, the footer shows the percent read and the minutes left in the chapter and in the book.
 - Highlights: Select a few words in a book with the mouse and click one of the colour dots; they stay highlighted in that colour after a reload, and clicking the highlight lets you change its colour or remove it.
-- Notes on highlights: Select text, click "Note", type a note and press Ctrl+Enter; the note appears under the highlight in the Notes panel ("Notes and bookmarks" button) and as a tooltip on the highlight.
+- Notes on highlights: Select text, click "Note", type a note and press Ctrl+Enter; the note appears under the highlight in the Notes panel (highlighter button) and as a tooltip on the highlight.
 - Bookmarks: Click the bookmark button in the reader's toolbar; a red ribbon marks the page, the bookmark is listed in the Notes panel, and clicking it there jumps back to the page.
 - Export highlights: In the Notes panel click "Export to Notes", then "Open" in the message; Commonplace opens "<book title> (highlights)" with every highlight and note grouped by chapter.
 - Find in book: In a book press Ctrl+F and type a word (in The Prince, "Savonarola" has 3 matches); the bar counts the matches ("1 of 3", "2 of 3"), Enter goes to the next one and Shift+Enter to the previous, and the page jumps to each match.
 - Plain-text books: Add a .txt book with lines like "CHAPTER I." to the library and open it; the text has paragraphs and Contents lists each chapter.
 ```
 
-Left out: nothing is left out. All 30 lines are in the block, 6 of them corrected. Parts I removed from corrected lines because I could not reproduce them: wheel zoom and double-click "at that point" (Loggia), Open in Easel for SVG/GIF (it is disabled), authors on the seeded book covers, Space in Scroll view, and the fixed "2 of 3" count for any word.
+Left out: nothing is left out. All 30 lines are in the block, 5 of them corrected. Parts I removed from corrected lines because I could not reproduce them: wheel zoom and double-click "at that point" (Loggia), Open in Easel for SVG/GIF (it is disabled), authors on the seeded book covers, Space in Scroll view before a click in the text, and the fixed "2 of 3" count for any word.

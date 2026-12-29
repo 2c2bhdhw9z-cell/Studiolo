@@ -23,15 +23,15 @@ Fill in the Report section and commit. Reply with counts of PASS, REWORD and FAI
 
 ### What I did
 - I tested all 30 proposed lines (15 Loggia, 15 Lectern) on `main` at 2073f16. Each run used a fresh `DATA_DIR`, agent-browser at 1440x900, and real clicks, drags, right-clicks and key presses. I also ran 12 judge-style checks (6 per app).
-- Results with tables, evidence and the paste-ready block: `team/tests/w8-os-tester-3.md`. Scripts and logs: `/projects/sandbox/ops/os-tester-3/w8/`. Screenshots: `/projects/sandbox/ops/shots/os-tester-3/w8/` (I looked at the editor `M06-adjusted.png` and the shelf `K01-shelf.png`; the other verdicts rest on the logged DOM, file and pixel reads).
-- **Totals: 24 PASS, 6 REWORD, 0 FAIL** (Loggia 13 / 2 / 0, Lectern 11 / 4 / 0). Judge checks: 12 PASS, 0 FAIL. Both apps are done.
+- Results with tables, evidence and the paste-ready block: `team/tests/w8-os-tester-3.md`. Scripts and logs: `/projects/sandbox/ops/os-tester-3/w8/`. Screenshots: `/projects/sandbox/ops/shots/os-tester-3/w8/` (I looked at the editor `M06-adjusted.png`, the shelf `K01-shelf.png`, the Notes panel `N10-notes-panel.png` and the scroll view `Q04-scroll.png`; the other verdicts rest on the logged DOM, file and pixel reads).
+- **Totals: 25 PASS, 5 REWORD, 0 FAIL** (Loggia 13 / 2 / 0, Lectern 12 / 3 / 0). Judge checks: 12 PASS, 0 FAIL. Both apps are done.
 
 ### Proposed feature lines
 The final block for FEATURES.md (`## Loggia` and `## Lectern`, 30 lines) is the fenced code block at the end of `team/tests/w8-os-tester-3.md`. Every line in it was reproduced as written.
 
 ### Known problems (for os-frontend-1 / os-frontend-2 / os-backend-4)
 1. **Lectern shelf: no authors for the six seeded books.** The line under each cover is the file name ("Dante Alighieri - Inferno.md"), because the seed books lack the `*by Author*` line Lectern reads (progress stores `author: ""`). Either the seeds add `*by …*` after the title, or Lectern takes the author from "Author - Title.md" file names. The corrected line says "file name" for now.
-2. Lectern Scroll view: Space does not scroll (Page Down does).
+2. Lectern Scroll view: Space right after choosing Scroll goes to the focused popover or Aa button (and can switch back to Pages). It scrolls only after a click in the text, so the line now says so.
 3. Lectern find: typing already jumps to the next match after the reading place, so the first Enter can wrap ("3 of 3" → "1 of 3").
 4. Loggia: Open in Easel is disabled for SVG and GIF (4 of 13 seeded pictures). The line now says "for a JPG".
 5. Not tried here (harness): wheel zoom in Loggia, because the wheel never reached the stage. Please try it by hand.
