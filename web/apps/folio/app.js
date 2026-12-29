@@ -142,6 +142,7 @@ export default function Folio({ win, os, args }) {
   const [fmt, setFmt] = useState({});
   const [stats, setStats] = useState({ words: 0, chars: 0, pages: 1 });
   const [outline, setOutline] = useState([]);
+  const [comments, setComments] = useState([]);
   const [showOutline, setShowOutline] = useState(true);
   const [panel, setPanel] = useState(null); // 'history'
   const [versions, setVersions] = useState(null);
@@ -921,6 +922,51 @@ export default function Folio({ win, os, args }) {
     afterEdit();
   }
 
+  // ---------- comments ----------
+  async function addComment() {
+    const s = getSelection();
+    const r = s.rangeCount && inEditor(s.anchorNode) && !s.isCollapsed ? s.getRangeAt(0).cloneRange() : null;
+    if (!r) return toast('Select the words you want to comment on first.');
+    const blockOf = (n) => (n.nodeType === 1 ? n : n.parentElement).closest(BLOCKS);
+    if (blockOf(r.startContainer) !== blockOf(r.endContainer)) return toast('Select words within one paragraph to comment on them.');
+    const text = await prompt({ title: 'Add a comment', label: 'Comment', value: '', confirmLabel: 'Add comment', validate: (v) => (v.trim() ? null : 'Write the comment first.') });
+    if (text == null) return refocus(r);
+    const span = document.createElement('span');
+    span.className = 'fo-comment';
+    span.dataset.comment = text.trim().slice(0, 2000);
+    span.dataset.who = os.user?.displayName || os.user?.username || '';
+    span.dataset.at = String(Date.now());
+    span.title = `${span.dataset.who ? span.dataset.who + ': ' : ''}${span.dataset.comment}`;
+    span.append(r.extractContents());
+    r.insertNode(span);
+    afterEdit();
+    refreshInfo();
+    setPanel('comments');
+    // A zero-width space after the comment keeps the next typed words outside it (clean() drops it on save).
+    const gap = document.createTextNode('\u200B');
+    span.after(gap);
+    const after = document.createRange();
+    after.setStart(gap, 1);
+    after.collapse(true);
+    refocus(after);
+  }
+  function resolveComment(c) {
+    if (!c.el.isConnected) return refreshInfo();
+    c.el.replaceWith(...c.el.childNodes);
+    afterEdit();
+    refreshInfo();
+  }
+  function gotoComment(c) {
+    if (!c.el.isConnected) return refreshInfo();
+    c.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const r = document.createRange();
+    r.selectNodeContents(c.el);
+    ed.focus({ preventScroll: true });
+    const s = getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+  }
+
   // ---------- outline, counts ----------
   const infoTimer = useRef();
   function scheduleInfo() {
@@ -930,6 +976,7 @@ export default function Folio({ win, os, args }) {
   function refreshInfo() {
     const heads = [...ed.querySelectorAll('h1,h2,h3,h4')].map((el, i) => ({ el, i, level: Number(el.tagName[1]), text: el.textContent.trim() })).filter((h) => h.text);
     setOutline(heads);
+    setComments([...ed.querySelectorAll('span.fo-comment')].map((el, i) => ({ el, i, text: el.dataset.comment || '', quote: el.textContent.trim().slice(0, 90), who: el.dataset.who || '', at: Number(el.dataset.at) || 0 })));
     const text = htmlToText(ed.innerHTML);
     const words = countWords(text);
     const chars = (ed.innerText || '').replace(/\n/g, '').length;
@@ -1228,6 +1275,7 @@ export default function Folio({ win, os, args }) {
     else if (k === 'e' && shift) cmd('justifyCenter');
     else if (k === 'r' && shift) cmd('justifyRight');
     else if (k === 'j' && shift) cmd('justifyFull');
+    else if (e.altKey && k === 'm' && !shift) addComment();
     else if (e.altKey && /^Digit[1-4]$/.test(e.code) && shift) setBlock(['h1', 'h2', 'h3', 'h4'][Number(e.code[5]) - 1]);
     else done = false;
     if (done) {
@@ -1391,6 +1439,8 @@ export default function Folio({ win, os, args }) {
       <span class="fo-spacer"></span>
       ${tb('search', 'Find and replace (Ctrl+F)', () => (find.open ? closeFind() : openFind(false)), find.open)}
       ${tb('sidebar', showOutline ? 'Hide outline' : 'Show outline', () => setShowOutline(!showOutline), showOutline)}
+      ${tb('chat', 'Comment on the selection (Ctrl+Alt+M)', addComment)}
+      ${tb('sticky', comments.length ? `Comments (${comments.length})` : 'Comments', () => setPanel(panel === 'comments' ? null : 'comments'), panel === 'comments')}
       ${tb('history', 'Version history', () => (panel === 'history' ? setPanel(null) : openHistory()), panel === 'history')}
     </div>
 
@@ -1437,6 +1487,25 @@ export default function Folio({ win, os, args }) {
           </div>`}
         </div>
       </div>
+      ${panel === 'comments' &&
+      html`<aside class="fo-history fo-comments" aria-label="Comments">
+        <div class="fo-history-head">
+          <h3 class="fo-panel-head">Comments</h3>
+          <${IconButton} icon="close" label="Close comments" onClick=${() => setPanel(null)} />
+        </div>
+        ${comments.length
+          ? html`<ul class="fo-versions">${comments.map(
+              (c) => html`<li key=${c.i} class="fo-comment-card">
+                <button type="button" onClick=${() => gotoComment(c)}>
+                  <span class="fo-c-quote">“${c.quote}”</span>
+                  <span class="fo-c-text">${c.text}</span>
+                  <span class="fo-v-meta">${c.who}${c.at ? ' · ' + formatRelative(c.at) : ''}</span>
+                </button>
+                <${Button} size="s" variant="quiet" onClick=${() => resolveComment(c)}>Resolve<//>
+              </li>`
+            )}</ul>`
+          : html`<p class="fo-hint">Select some words and press Ctrl+Alt+M (or the speech-bubble button) to comment on them.</p>`}
+      </aside>`}
       ${panel === 'history' &&
       html`<aside class="fo-history" aria-label="Version history">
         <div class="fo-history-head">

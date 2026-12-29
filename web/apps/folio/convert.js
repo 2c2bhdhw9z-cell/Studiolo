@@ -14,7 +14,7 @@ const FORBID = ['style', 'script', 'form', 'input', 'button', 'textarea', 'selec
 
 // Everything that goes into or out of a document passes through here.
 export function clean(html) {
-  return DOMPurify.sanitize(String(html || ''), { FORBID_TAGS: FORBID, FORBID_ATTR: ['id', 'name', 'contenteditable', 'tabindex'] });
+  return DOMPurify.sanitize(String(html || '').replace(/\u200B/g, ''), { FORBID_TAGS: FORBID, FORBID_ATTR: ['id', 'name', 'contenteditable', 'tabindex'] });
 }
 
 // Pasted or imported HTML keeps its structure but none of its looks.

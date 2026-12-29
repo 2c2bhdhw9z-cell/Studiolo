@@ -403,3 +403,15 @@
 .fo-recent-meta { color: var(--st-ink-3); font-size: var(--st-text-s); }
 
 .fo-print-frame { position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0; visibility: hidden; }
+
+/* ---------- comments ---------- */
+.fo-doc span.fo-comment {
+  background: color-mix(in srgb, var(--st-warn) 20%, transparent);
+  border-bottom: 2px solid var(--st-warn);
+  cursor: help;
+}
+.fo-comment-card { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding-bottom: var(--st-space-2); border-bottom: 1px solid var(--st-line); }
+.fo-comment-card > button { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 2px; padding: var(--st-space-1) var(--st-space-2); }
+.fo-comment-card > .st-button, .fo-comment-card > button + * { align-self: flex-end; }
+.fo-c-quote { color: var(--st-ink-2); font-family: var(--st-font-display); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fo-c-text { color: var(--st-ink); white-space: pre-wrap; }
