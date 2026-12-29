@@ -1,0 +1,14 @@
+{
+  "id": "vademecum",
+  "name": "Vademecum",
+  "subtitle": "Handbook",
+  "icon": "/theme/icons/apps/vademecum.svg",
+  "entry": "/apps/vademecum/app.js",
+  "css": "/apps/vademecum/app.css",
+  "fileTypes": [],
+  "size": { "w": 960, "h": 640 },
+  "minSize": { "w": 560, "h": 380 },
+  "single": true,
+  "category": "system",
+  "order": 820
+}
