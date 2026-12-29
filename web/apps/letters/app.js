@@ -297,7 +297,13 @@ export default function Letters({ os, win, args }) {
   }
 
   // ---- Arguments from the shell: a draft kept open across a reload, a notification's letter.
-  useEffect(() => { if (args && args.compose) setCompose({ id: args.compose, fresh: false }); }, []);
+  // Re-read args.compose when another app asks Letters (already open) to write a letter;
+  // skip our own win.setArgs({ compose }) echo so a fresh compose is not reset.
+  useEffect(() => {
+    if (!args || !args.compose) return;
+    if (st.current.compose && st.current.compose.id === args.compose) return;
+    setCompose({ id: args.compose, fresh: false });
+  }, [args && args.compose]);
   useEffect(() => {
     const id = args && args.messageId;
     if (!id) return;

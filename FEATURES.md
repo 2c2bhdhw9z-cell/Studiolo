@@ -173,3 +173,71 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Storage: open Settings > Storage to see space used of the quota, free space and the Trash size; Open Cabinet opens Cabinet.
 - About: open Settings > About to see the version, a ticking uptime and the credits.
 - Sections by keyboard: in Settings press Tab into the section list and use the arrow keys to move between sections.
+
+## Folio
+- Sample document: open Folio from the shelf and click "On the art of the studiolo" under Recent documents; it opens on a paper page with a title, headings, a quote, a list, a picture of a star, a table and a check list, and the outline on the left lists its headings.
+- Never loses a word: in that document click at the end of a paragraph, type a sentence, wait for "Saved" in the status bar, type a second sentence, wait for "Saved", type a third and close the window at once; reopen the document from Ctrl+K and all three sentences are there.
+- New from a template: open Folio from the shelf and click Letter under "Start a document" (in an open document, File → New document → Letter), keep or change the name and press Enter; a letter with your name, today's date, greeting and signature opens, and Cabinet shows it in Documents.
+- Character formatting: select a word and press Ctrl+B, Ctrl+I, Ctrl+U and Ctrl+Shift+X, then pick Colour → Vermilion and Highlight → Ochre from the toolbar; the word is bold, italic, underlined, struck through, red and highlighted, and stays so after a reload.
+- Paragraph styles and fonts: put the cursor in a paragraph and choose Heading 1 from the style menu (it shows "Body"); the heading appears in the outline, and clicking it in the outline jumps there; select a few words and pick Mono from the font menu and Larger from the size menu to change their font and size.
+- Lists: on an empty line press Ctrl+Shift+8 and type two items, press Tab on the second to nest it; Ctrl+Shift+7 makes a numbered list, Ctrl+Shift+9 a check list whose box you tick with a click.
+- Links: select two words, press Ctrl+Shift+K, type "metmuseum.org" and press Enter; the words become a link to https://metmuseum.org, and with the cursor inside it Ctrl+Shift+K again offers Open link, Remove link and Save.
+- Pictures: click the Picture button (the file dialog opens in Pictures) and double-click Lute.svg; click the picture and choose 25 %, then drag its corner handle to make it larger.
+- Tables: click Insert table, type 2 for Rows, Tab, 4 for Columns and press Enter, type in a cell and press Tab to move on; with the cursor in the table, the Table menu inserts a row below or a column right and deletes a row or column.
+- Find and replace: in the sample document press Ctrl+F and type "studiolo"; the bar shows "1 of 8" and highlights every match, Match case makes it 6, type "study" in Replace with and click Replace all; Ctrl+Z brings back the last one.
+- Versions: press Ctrl+S, name the version "First draft" and press Enter, change the title, then open Version history (clock icon), click "First draft" to preview it and click "Restore this version"; the old title is back and "Before restoring “First draft”" is listed too.
+- Export: choose File → Download as HTML, Download as Markdown and Download as plain text; each downloads a file, and the HTML file opens in a browser with its picture and colours.
+- Import: choose File → Import a text, Markdown or HTML file…, open Notes and double-click "Welcome to Commonplace.md", press Enter on the name; a new Folio document opens with its headings and lists.
+- Page setup and counts: click "A4 · normal margins" in the status bar and pick Letter, then Wide margins; the page changes shape, and the status bar shows words, characters, reading time and pages (Insert → Page break adds a page).
+- Comments: select a few words, press Ctrl+Alt+M, type "Check this date" and press Enter; the words are marked, the Comments panel lists the comment with your name, clicking it selects the words, and Resolve removes the mark.
+
+## Almanac
+- Calendar views: open Almanac and click Month, Week, Day, Agenda and Year at the top right (or press M, W, D, A, Y while Almanac is focused); Agenda lists the next 60 days day by day, and the chosen view is still there after a reload.
+- Move through time: click the arrows beside Today (or press K and J, or the arrow keys) to go back and forward, press T or click Today to return, and click a day in the small month on the left to jump to it.
+- Current time line: in Week or Day view a red line with a dot marks the current time in today's column.
+- Click or drag to create: in Day view click an empty slot at 21:30 today and the New event dialog offers 21:30–22:30; in Week view press on 15:00 in an empty column, drag down to the 16:30 row and release to get 15:00–17:00.
+- Sensible default times: in Month view hover today and click its "+" (or press N); the start offered is the next full hour after now, never a time already past, while "+" on another day offers 09:00–10:00.
+- Escape keeps your typing: in the New event dialog type a title and press Escape; Almanac asks "Discard this event?", and "Keep editing" (or Escape) returns to the dialog with the title still there.
+- Event details with Undo: click "Lunch with Lucia" today; a popover shows its time, place and calendar with Edit and Delete, and Delete removes it with a toast whose Undo brings it back.
+- Move and resize by drag: in Week view drag "Prepare gesso panels" down an hour to move it and drag its bottom edge down to make it longer; in Month view drag it onto the next day; after a reload the new times are kept.
+- Repeating events: "Life drawing class" repeats every week and "Morning walk" every weekday, and both show on each occurrence in Week, Day and Agenda (a busy day in Month view folds some under "N more"); Edit on one occurrence and a new title renames every occurrence.
+- Reminders with Almanac closed: press N, set the start time to two minutes from now and Reminder to "At the start", click "Add event" and close Almanac; at that minute a notification with the event's title and time arrives.
+- Calendars: untick Personal to hide its events, click "…" next to Studio to rename it or pick another colour under Colour, click "+" next to Calendars to add one, and "Delete calendar…" asks before removing it and its events.
+- Docket tasks on their days: tasks with a due date show as small dashed items on their day (turn "Show tasks" off to hide them), and clicking one opens Docket on that task.
+- Search: type "oratorio" in Search events; the events whose title, place or notes contain it are listed with their next date, and clicking one opens that day.
+- Export and import .ics: click "…" next to Studio and choose "Export .ics" to download it; click "Import .ics…", open Documents and double-click Concerts.ics to get a new "Concerts" calendar with its three January 2027 events.
+- Live and private: open Almanac in two tabs and add an event in one; it appears in the other without a reload and without disturbing a dialog being typed in, and a new account sees only its own sample calendars and events.
+
+## Console
+- Console opens ready to type: sign in as demo / demo, click Console (Terminal) in the Welcome window, and see `demo@studiolo:~$` with the cursor in the line; type `help` and press Enter to see every command.
+- List and move around: in Console type `ls -l` and press Enter to see your folders with their dates and times (files also show their sizes), then `cd Documents` and `pwd` to see `/Documents`; the prompt and the title show `~/Documents`, and `cd ..`, `cd ~` and `cd -` go up, home and back.
+- Pipes: in Console type `cd Documents`, then `cat "Welcome to Studiolo.md" | grep -i studiolo | wc -l` and see 4.
+- Redirection: in Console type `echo hello > note.txt`, `echo again >> note.txt` and `cat note.txt` to see both lines; note.txt is also in Cabinet.
+- Globs: in Console type `cd Documents` and `ls *.txt` to see only the .txt files; `ls "*.txt"` looks for a file really called *.txt and says nothing matches.
+- Tab completion: in Console type `cd Documents`, then `cat Wel` and press Tab to get the full file name; type `c` and press Tab twice to list every command that starts with c.
+- History kept on the server: type a few commands in Console, reload the page, click into Console and press Up to get your last command back; press Ctrl+R and type part of an older command to find it; `history` lists them numbered and another account never sees them.
+- rm moves to the Trash: in Console type `echo x > old.txt` and `rm old.txt` to see "Moved “old.txt” to the Trash.", then open Cabinet's Trash to find old.txt; `rm Notes` refuses and says to use `rm -r`.
+- Open things from Console: type `open Documents/"Welcome to Studiolo.md"` to open it in Commonplace, `open Pictures` to open Cabinet there, `folio` to open Folio, or click a file name in `ls` output to open it.
+- Text tools: in Console type `cd Documents`, then `grep -n -i studiolo "Welcome to Studiolo.md"` (matches highlighted), `head -n 3 "Reading list.txt"`, `sort -r "Reading list.txt"` and `wc -w "Reading list.txt"`.
+- find and tree: in Console type `find . -name "*.md"` to list every Markdown file in your home, and `tree ~` to draw all folders with a count of folders and files.
+- mkdir, cp and mv: in Console type `mkdir -p Projects/2027`, `cp -r Notes Projects/2027`, `mv Projects/2027/Notes Projects/2027/Old` and `tree Projects` to see the result.
+- calc and cal: in Console type `calc (2 + 3) * 4 ^ 2` to get 80 and `calc 1/0` to get a plain error in red; `cal` shows this month with today marked and `cal 3 2027` shows March 2027.
+- System facts: in Console type `who` to see who is online, `uptime` for how long the server has run, `df` for how much of your 1 GB you use, and `whoami` for your user name.
+- Theme, notifications and keys: in Console type `theme day` or `theme lamplight` to switch the theme and `notify "Tea is ready"` to get a notification in the bell; Ctrl+C abandons a typed line and Ctrl+L clears the screen.
+
+## Easel
+- Paint: open Easel from the App Cabinet (Create), press B and drag across the white canvas, and a smooth blue brush stroke follows the mouse; press P and drag for a hard 1-pixel pencil line.
+- Brush size and opacity: with the brush (B), drag the Brush size slider to 60 px and Opacity to 40 %, paint over an earlier stroke, and the new stroke is wide and see-through with no darker blobs where it overlaps itself.
+- Eraser: press E and drag across a stroke, and the stroke is cut through to the transparent checkerboard.
+- Shapes: press R and drag for a rectangle outline; press O, choose Filled at the top and hold Shift while dragging, and you get a filled circle; press L and hold Shift for a line in 45° steps.
+- Fill bucket: draw a closed rectangle (R), press G, click Vermilion and click inside it, and only the inside turns vermilion.
+- Text: press T, click the canvas, type "Hello Easel" and press Escape, and the words stay painted on the picture in the current colour, font and size; the bar at the top offers Garamond, Alegreya Sans or Plex Mono, a Text size slider and Bold.
+- Eyedropper: press I and click a painted area, and the current colour (the big square at the top right) becomes that colour.
+- Colours: click any of the six pigments or ten earth colours; colours you paint with appear under Recent and are still there after a reload.
+- Selection: press V and drag around a shape, then drag inside the dashed box to move it and press Enter to put it down; Ctrl+C then Ctrl+V gives a copy you can drag elsewhere; Delete clears the selected area; Ctrl+A selects everything.
+- Layers: click + under Layers, paint on "Layer 2", click its eye to hide it and the strokes vanish, click again to show them; double-click a layer to rename it, use the arrows to move it up or down, the slider to set its opacity, the copy button next to + to duplicate it, More > Merge down to merge it into the layer below, and the bin to delete it.
+- Undo and redo: make ten changes (strokes, shapes, a new layer) and press Ctrl+Z ten times to go back step by step, then Ctrl+Y to bring every step back; the bottom right shows "n of m steps".
+- Image menu: Image > Rotate 90° right turns a 1200 × 800 picture into 800 × 1200 and Flip horizontal mirrors it; Image > Resize… with Keep proportions on and 600 typed as the width makes a 1200 × 800 picture 600 × 400.
+- Zoom and pan: press + and - to zoom, 0 to fit the picture in the window, 1 for 100 %; press H and drag to move around; the zoom menu in the toolbar lists 25 % to 800 %.
+- Save and reopen: press Ctrl+S, type "Market square" and press Enter, and the title becomes "Easel — Market square.png" with the dot gone; in Cabinet > Pictures right-click Market square.png and choose Open with > Easel, and Easel shows the same picture.
+- Open and export: File > Open… starts in Pictures, and double-clicking a .jpg there opens it in Easel; File > Export PNG (download) downloads the flattened picture as a PNG; closing a window with unsaved changes asks first.
