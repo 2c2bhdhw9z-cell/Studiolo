@@ -3,7 +3,8 @@
 # Assumes a Studiolo server on 127.0.0.1:<port> with the demo account (demo / demo).
 # Paints with real mouse drags and keys (brush, rectangle, fill, text + Escape, a second layer),
 # checks that 6 undos and 6 redos give back the same pixels, saves to /Pictures/Easel test.png,
-# closes the window, reopens the file from Cabinet with a double-click, and compares the pixels
+# closes the window, reopens the file from Cabinet with right-click > Open with > Easel (a double-click
+# now opens pictures in Loggia), and compares the pixels
 # with the saved file. Exits non-zero on any failure or page error.
 set -u
 [ -w "${HOME:-/nonexistent}" ] || { [ -d /projects/sandbox/.home ] && export HOME=/projects/sandbox/.home; }
@@ -53,7 +54,10 @@ r=$(refof 'button "Close"'); $AB click "@$r" >/dev/null; sleep 1.5
 r=$(refof 'button "Cabinet"'); $AB click "@$r" >/dev/null; sleep 2
 p=$($AB snapshot -i 2>/dev/null | grep -m1 'Pictures' | grep -o 'ref=e[0-9]*' | cut -d= -f2); [ -n "$p" ] && $AB click "@$p" >/dev/null; sleep 1.5
 js "(()=>{const el=[...document.querySelectorAll('.st-window *')].find(x=>x.children.length===0&&x.textContent.trim()==='Easel test.png');if(!el)return 'none';(el.closest('.cab-item')||el).id='easel-test-row';return 'ok'})()" >/dev/null
-$AB dblclick "#easel-test-row" >/dev/null 2>&1; sleep 2.5
+set -- $(js "(()=>{const r=document.getElementById('easel-test-row');if(!r)return '0 0';const b=r.getBoundingClientRect();return Math.round(b.x+b.width/2)+' '+Math.round(b.y+b.height/2)})()")
+$AB mouse move $1 $2 >/dev/null; $AB mouse down right >/dev/null; $AB mouse up right >/dev/null; sleep 0.6
+r=$(refof 'menuitem "Open with'); [ -n "$r" ] && $AB click "@$r" >/dev/null; sleep 0.6
+r=$(refof 'menuitem "Easel'); if [ -n "$r" ]; then $AB click "@$r" >/dev/null; else bad "no Open with > Easel on the saved picture"; fi; sleep 2.5
 [ "$(js "$SUM")" = "$A" ] || bad "the reopened picture differs from the one saved"
 errs=$($AB errors 2>&1 | grep -v -E '^\s*$|No (page )?errors')
 [ -z "$errs" ] || { bad "page errors:"; echo "$errs"; }

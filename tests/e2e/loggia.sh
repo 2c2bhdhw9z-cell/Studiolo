@@ -64,7 +64,8 @@ clickref 'button "Newest first'; sleep 0.4; clickref 'menuitemcheckbox "By name'
 FIRST=$(js "document.querySelector('.lg-grid .lg-tile').dataset.path")
 clickref 'radio "Folders"'; sleep 0.4
 FIRST=$(js "[...document.querySelectorAll('.lg-group')].pop().querySelector('.lg-tile').dataset.path")
-[ "$FIRST" = "/Pictures/Astrolabe.svg" ] && ok "sorted by name" || bad "first in Pictures by name: $FIRST"
+# The sample "Albrecht Dürer - St Jerome in his Study.jpg" sorts before Astrolabe.svg (prefix match avoids the ü).
+case "$FIRST" in "/Pictures/Albrecht D"*"St Jerome in his Study.jpg") ok "sorted by name" ;; *) bad "first in Pictures by name: $FIRST" ;; esac
 clickref 'button "By name'; sleep 0.4; clickref 'menuitemcheckbox "Newest first'; sleep 0.4
 
 # Select two pictures and add them to a new album.
