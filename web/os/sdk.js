@@ -1,0 +1,143 @@
+// The app contract (PLAN.md section 3). Documented with an example in /os/README.md.
+//   export default function App({ win, os, args }) { ... }
+import { api, events } from '/os/api.js';
+import { appForFile, findApp } from '/os/apps.js';
+import { beforeClose, desk, getWin, openWindow, patchWin, requestClose, showToast } from '/os/shell/store.js';
+
+// ---- os.settings: cached copy of /api/settings, kept live by `settings.changed`.
+let current = {};
+const subs = new Set();
+const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+function applySettings(next) {
+  const prev = current;
+  current = { ...next };
+  for (const sub of [...subs]) {
+    try {
+      if (sub.key == null) sub.fn(current, prev);
+      else if (!same(prev[sub.key], current[sub.key])) sub.fn(current[sub.key], prev[sub.key]);
+    } catch (err) {
+      console.error('[settings] a listener failed', err);
+    }
+  }
+}
+
+export const settings = {
+  /** settings.get('theme') -> value; settings.get() -> copy of every setting. */
+  get(key) {
+    return key === undefined ? { ...current } : current[key];
+  },
+  /** settings.set('theme', 'day') or settings.set({ theme: 'day', accent: 'ochre' }). Resolves to all settings. */
+  async set(key, value) {
+    const changes = key && typeof key === 'object' ? key : { [key]: value };
+    const prev = current;
+    applySettings({ ...current, ...changes });
+    try {
+      const res = await api.patch('/api/settings', changes);
+      applySettings(res.settings);
+      return res.settings;
+    } catch (err) {
+      applySettings(prev);
+      throw err;
+    }
+  },
+  /** settings.on('theme', (value, old) => ...) or settings.on((all, old) => ...). Returns an unsubscribe function. */
+  on(key, fn) {
+    if (typeof key === 'function') {
+      fn = key;
+      key = null;
+    }
+    const sub = { key, fn };
+    subs.add(sub);
+    return () => subs.delete(sub);
+  },
+};
+
+/** Forget the cached settings (sign-out, lock) so nothing of one person stays in memory for the next. */
+export function resetSettings() {
+  applySettings({});
+}
+
+export async function loadSettings() {
+  const res = await api.get('/api/settings');
+  applySettings(res.settings || {});
+  return res.settings;
+}
+
+events.on('settings.changed', (d) => {
+  if (d && d.settings) applySettings(d.settings);
+});
+
+// ---- os.notify: POST /api/notifications. Without that API, show a local toast instead.
+export async function notify({ title, body = '', app = null, action = null, silent = false } = {}) {
+  const t = String(title || '').trim();
+  if (!t) throw new Error('A notification needs a title.');
+  try {
+    return await api.post('/api/notifications', { title: t, body, app, action, silent });
+  } catch (err) {
+    if (err.status === 404 || err.status === 405) {
+      if (!silent) showToast({ title: t, body, app, action });
+      return null;
+    }
+    throw err;
+  }
+}
+
+// ---- win: one stable handle per window.
+const handles = new Map();
+export function winHandle(id) {
+  let h = handles.get(id);
+  if (h) return h;
+  h = {
+    id,
+    setTitle(t) {
+      const w = getWin(id);
+      if (!w) return;
+      const title = String(t ?? '').trim().slice(0, 120) || findApp(w.appId)?.name || 'Window';
+      if (w.title !== title) patchWin(id, { title });
+    },
+    setDirty(d) {
+      const w = getWin(id);
+      if (w && !!w.dirty !== !!d) patchWin(id, { dirty: !!d });
+    },
+    close: () => requestClose(id),
+    onBeforeClose(fn) {
+      if (!beforeClose.has(id)) beforeClose.set(id, new Set());
+      beforeClose.get(id).add(fn);
+      return () => beforeClose.get(id)?.delete(fn);
+    },
+    get focused() {
+      return desk.get().focused === id;
+    },
+  };
+  handles.set(id, h);
+  return h;
+}
+desk.subscribe((s) => {
+  if (handles.size > s.wins.length) for (const id of handles.keys()) if (!s.wins.some((w) => w.id === id)) handles.delete(id);
+});
+
+// ---- os: one object shared by every app.
+export function createOS(user) {
+  const me = { ...user };
+  const off = events.on('profile.changed', (u) => u && Object.assign(me, u));
+  const os = {
+    user: me,
+    api,
+    events,
+    settings,
+    notify,
+    openApp: (id, args = {}) => openWindow(id, args),
+    openFile(path) {
+      const app = appForFile(path);
+      if (!app) {
+        const ext = (/\.[^./]+$/.exec(String(path)) || [''])[0];
+        showToast({ title: 'No app opens this file', body: ext ? `Nothing in this studiolo opens ${ext} files yet.` : 'Nothing in this studiolo opens this kind of file yet.' });
+        return null;
+      }
+      return openWindow(app.id, { path });
+    },
+  };
+  Object.defineProperty(os, 'dispose', { value: off, enumerable: false });
+  return os;
+}
