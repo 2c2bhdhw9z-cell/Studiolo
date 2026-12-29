@@ -168,9 +168,23 @@ export default function Console({ win, os, args }) {
     }
   });
 
-  // Focus the line when the window comes to the front (unless text is being selected).
+  // Focus the line when the window comes to the front (unless text is being selected). The shell
+  // focuses the window frame itself after it mounts, so pass that focus on to the line.
+  const rootRef = useRef(null);
+  const focusLine = () => {
+    if (!String(window.getSelection?.() || '')) inputRef.current?.focus({ preventScroll: true });
+  };
   useEffect(() => {
-    if (win.focused && !String(window.getSelection?.() || '')) inputRef.current?.focus({ preventScroll: true });
+    const frame = rootRef.current?.closest('.st-window');
+    const onFrameFocus = (e) => { if (e.target === frame) focusLine(); };
+    frame?.addEventListener('focus', onFrameFocus);
+    const t = setTimeout(focusLine, 0);
+    return () => { frame?.removeEventListener('focus', onFrameFocus); clearTimeout(t); };
+  }, []);
+  useEffect(() => {
+    if (!win.focused) return undefined;
+    const t = setTimeout(focusLine, 0);
+    return () => clearTimeout(t);
   }, [win.focused]);
 
   async function saveHistory(lines) {
@@ -310,7 +324,7 @@ export default function Console({ win, os, args }) {
     inputRef.current?.focus({ preventScroll: true });
   }
 
-  return html`<div class="cn-root" onMouseUp=${onScreenMouseUp}>
+  return html`<div class="cn-root" ref=${rootRef} onMouseUp=${onScreenMouseUp}>
     <div class="cn-screen" ref=${screenRef} role="log" aria-label="Console output" aria-live="polite">
       ${blocks.map((b) => b.kind === 'cmd'
         ? html`<div class="cn-cmd" key=${b.id}><span class="cn-prompt">${b.prompt}</span> <span class="cn-typed">${b.text}</span></div>`
