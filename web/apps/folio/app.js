@@ -221,6 +221,7 @@ export default function Folio({ win, os, args }) {
       await null;
       try {
         do {
+          if (doc.current !== d) break; // the editor shows another document now
           d.again = false;
           const snap = snapshot();
           if (snap.key === d.savedKey && !d.force) break;
@@ -236,7 +237,7 @@ export default function Folio({ win, os, args }) {
             d.editSince = null;
             addVersion(d.path, snap.html, { name: 'Automatic version', kind: 'auto' }).catch(() => {});
           }
-        } while (d.again || (doc.current === d && snapshot().key !== d.savedKey));
+        } while (doc.current === d && (d.again || snapshot().key !== d.savedKey));
         if (doc.current === d) show(isDirty() ? 'saving' : 'saved');
       } catch (err) {
         d.error = err;
@@ -299,13 +300,20 @@ export default function Folio({ win, os, args }) {
         if (!ok) return;
       }
     }
+    const prev = doc.current;
     setLoading(true);
     setLoadError('');
+    // No typing into the old document while the new one loads: it would be swapped away.
+    ed.contentEditable = 'false';
     try {
       const st = await api.get('/api/fs/stat?path=' + enc(p));
       const res = await api.request('GET', '/api/fs/read?path=' + enc(p), undefined, { raw: true });
       const parsed = parseDoc(await res.text());
-      if (doc.current) clearTimeout(doc.current.timer);
+      if (prev && doc.current === prev) {
+        await saveNow();
+        if (prev.running) await prev.running;
+        clearTimeout(prev.timer);
+      }
       pageRef.current = parsed.page;
       setPageState(parsed.page);
       ed.innerHTML = clean(parsed.html) || '<p><br></p>';
@@ -333,6 +341,7 @@ export default function Folio({ win, os, args }) {
       if (!quiet) setLoadError(err.status === 404 ? `“${baseName(p)}” is not there any more. It may have been moved or deleted.` : err.message);
       if (!doc.current) setPath(null);
     } finally {
+      ed.contentEditable = 'true';
       setLoading(false);
     }
   }
@@ -376,6 +385,11 @@ export default function Folio({ win, os, args }) {
     const d = doc.current;
     if (!d) return;
     try {
+      if (isDirty()) {
+        // Never drop the text on the page: keep it as a version first.
+        await addVersion(d.path, snapshot().html, { name: 'Your text before showing the other version', kind: 'backup' });
+        toast('Your unsaved text is kept in Version history.');
+      }
       const st = await api.get('/api/fs/stat?path=' + enc(d.path));
       const res = await api.request('GET', '/api/fs/read?path=' + enc(d.path), undefined, { raw: true });
       const parsed = parseDoc(await res.text());
