@@ -63,3 +63,41 @@ export function Preview({ entry, apps = [], os, onClose }) {
     <div class="cab-preview__body">${content}</div>
   </div>`;
 }
+
+const PANE_TEXT = 8 * 1024;
+
+/** The preview pane (toggle in the toolbar): the selected file's picture, sound, video or first lines, and its details. */
+export function PreviewPane({ entry, count = 0, fallback, details }) {
+  const kind = entry && !entry.trashId ? previewKind(entry) : null;
+  const src = entry ? `/api/fs/read?path=${enc(entry.path)}&v=${entry.mtime || 0}` : '';
+  const [text, setText] = useState(null);
+  useEffect(() => {
+    setText(null);
+    if (kind !== 'text') return undefined;
+    let alive = true;
+    api.get(src, { raw: true, headers: { Range: `bytes=0-${PANE_TEXT - 1}` } })
+      .then((res) => res.text())
+      .then((t) => alive && setText(t))
+      .catch(() => alive && setText(''));
+    return () => {
+      alive = false;
+    };
+  }, [entry?.path, entry?.mtime, kind]);
+
+  if (!entry) {
+    return html`<aside class="cab-pane" aria-label="Preview pane">
+      <p class="cab-pane__empty">${count > 1 ? `${count} items selected.` : 'Select a file to see it here.'}</p>
+    </aside>`;
+  }
+  let view;
+  if (kind === 'image') view = html`<img class="cab-pane__img" src=${src} alt=${entry.name} />`;
+  else if (kind === 'audio') view = html`<audio class="cab-pane__media" controls preload="metadata" src=${src}></audio>`;
+  else if (kind === 'video') view = html`<video class="cab-pane__media" controls preload="metadata" src=${src}></video>`;
+  else if (kind === 'text') view = text === null ? html`<${Spinner} size="s" label="Loading" />` : html`<pre class="cab-pane__text">${text || ' '}</pre>`;
+  else view = html`<div class="cab-pane__icon">${fallback}</div>`;
+  return html`<aside class="cab-pane" aria-label="Preview pane">
+    <div class=${`cab-pane__view${kind === 'text' ? ' cab-pane__view--text' : ''}`}>${view}</div>
+    <div class="cab-pane__name" title=${entry.name}>${entry.name}</div>
+    ${details}
+  </aside>`;
+}

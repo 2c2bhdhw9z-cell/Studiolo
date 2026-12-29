@@ -11,7 +11,7 @@ import {
   enc, parentOf, join, baseName, splitName, isInside, PLACES, TAGS, pigmentOfTag, kindOf, kindLabel, previewKind,
   freeName, uploadFile, downloadEntry, sortEntries,
 } from './util.js';
-import { Preview } from './preview.js';
+import { Preview, PreviewPane } from './preview.js';
 
 // One clipboard for every Cabinet window in this tab, so Ctrl+C in one window and Ctrl+V in another works.
 const clip = { mode: null, paths: [], subs: new Set() };
@@ -131,6 +131,7 @@ export default function Cabinet({ win, os, args }) {
   const [searching, setSearching] = useState(false);
   const [view, setView] = useState(() => os.settings.get('app.cabinet.view') || 'list');
   const [sort, setSort] = useState(() => os.settings.get('app.cabinet.sort') || 'name:asc');
+  const [pane, setPane] = useState(() => os.settings.get('app.cabinet.pane') === true);
   const [trashCount, setTrashCount] = useState(0);
   const [usage, setUsage] = useState(null);
   const [uploads, setUploads] = useState([]);
@@ -157,6 +158,7 @@ export default function Cabinet({ win, os, args }) {
 
   useEffect(() => os.settings.on('app.cabinet.view', (v) => v && setView(v)), []);
   useEffect(() => os.settings.on('app.cabinet.sort', (v) => v && setSort(v)), []);
+  useEffect(() => os.settings.on('app.cabinet.pane', (v) => setPane(v === true)), []);
   useEffect(() => {
     const fn = () => clipTick((n) => n + 1);
     clip.subs.add(fn);
@@ -932,6 +934,11 @@ export default function Cabinet({ win, os, args }) {
     setSort(v);
     os.settings.set('app.cabinet.sort', v).catch(fail);
   }
+  function togglePane() {
+    const v = !pane;
+    setPane(v);
+    os.settings.set('app.cabinet.pane', v).catch(fail);
+  }
   function changeView(v) {
     setView(v);
     os.settings.set('app.cabinet.view', v).catch(fail);
@@ -1175,6 +1182,7 @@ export default function Cabinet({ win, os, args }) {
         ${isTrash && html`<${Button} size="s" variant="danger" disabled=${!trashCount} onClick=${emptyTrash}>Empty Trash<//>`}
         <${Segmented} size="s" label="View" value=${view} onChange=${changeView} options=${[{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }]} />
         <${MenuButton} label="Sort" size="s" variant="quiet" align="end" items=${sortMenu}>Sort<//>
+        <${Button} size="s" variant="quiet" aria-pressed=${pane ? 'true' : 'false'} class=${cx('cab-panebtn', pane && 'is-on')} title="Show or hide the preview pane" onClick=${togglePane}>Preview<//>
         ${inFolder && html`<${SearchField} class="cab-search" value=${query} onChange=${setQuery} placeholder=${`Search ${loc.path === '/' ? 'Home' : baseName(loc.path)}`} label="Search this folder"
           onKeyDown=${(ev) => {
             if (ev.key === 'Enter' && shownRef.current.length) {
@@ -1194,7 +1202,7 @@ export default function Cabinet({ win, os, args }) {
       ev.target.value = '';
       upload(files);
     }} />
-    <div class="cab-body">
+    <div class=${cx('cab-body', pane && 'cab-body--pane')}>
       <${Sidebar} label="Places" class="cab-side">
         <${SidebarHeading}>Places<//>
         ${PLACES.map((p) => html`<${SidebarItem}
@@ -1240,6 +1248,15 @@ export default function Cabinet({ win, os, args }) {
         </div>`}
         ${dropWindow && html`<div class="cab-dropnote" aria-hidden="true">Drop to put it in ${loc.path === '/' ? 'Home' : baseName(loc.path)}</div>`}
       </div>
+      ${pane && html`<${PreviewPane} entry=${selList.length === 1 ? selList[0] : null} count=${selList.length}
+        fallback=${selList.length === 1 ? html`<${KindIcon} entry=${selList[0]} big />` : null}
+        details=${selList.length === 1 ? html`<dl class="cab-props cab-props--pane">
+          <dt>Kind</dt><dd>${kindLabel(selList[0])}</dd>
+          <dt>Size</dt><dd>${selList[0].type === 'dir' ? '—' : formatBytes(selList[0].size || 0)}</dd>
+          <dt>${selList[0].trashId ? 'Deleted' : 'Modified'}</dt><dd>${when(selList[0].trashId ? selList[0].deletedAt : selList[0].mtime)}</dd>
+          <dt>${selList[0].trashId ? 'Was in' : 'Where'}</dt><dd>${parentOf(selList[0].path) === '/' ? 'Home' : parentOf(selList[0].path)}</dd>
+          ${selList[0].tags?.length ? html`<dt>Tags</dt><dd>${selList[0].tags.join(', ')}</dd>` : null}
+        </dl>` : null} />`}
     </div>
     <div class="cab-status" role="status">
       <span>${searching ? 'Searching…' : searchOn ? `${shown.length} ${shown.length === 1 ? 'result' : 'results'}` : `${shown.length} ${shown.length === 1 ? 'item' : 'items'}`}</span>
