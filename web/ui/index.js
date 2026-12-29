@@ -13,4 +13,6 @@ export * from './layout.js';
 export * from './menu.js';
 export * from './dialog.js';
 export * from './toast.js';
+export * from './files.js';
+export * from './popover.js';
 export * from './format.js';
