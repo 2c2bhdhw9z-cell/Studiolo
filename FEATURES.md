@@ -241,3 +241,139 @@ Every line below has been tried by hand in a real browser. Lines are added only 
 - Zoom and pan: press + and - to zoom, 0 to fit the picture in the window, 1 for 100 %; press H and drag to move around; the zoom menu in the toolbar lists 25 % to 800 %.
 - Save and reopen: press Ctrl+S, type "Market square" and press Enter, and the title becomes "Easel — Market square.png" with the dot gone; in Cabinet > Pictures right-click Market square.png and choose Open with > Easel, and Easel shows the same picture.
 - Open and export: File > Open… starts in Pictures, and double-clicking a .jpg there opens it in Easel; File > Export PNG (download) downloads the flattened picture as a PNG; closing a window with unsaved changes asks first.
+
+## Loggia
+- Photo library: open Loggia from the App Cabinet and every JPG, PNG, WebP, GIF and SVG in your files appears in a justified grid grouped by folder, with name and size when you hover a thumbnail.
+- Group and sort: in Loggia click "Dates" to group by month and pick "By name" in the "Newest first" menu; the choice is still there after a reload.
+- Filter: in Loggia type "lute" in "Filter pictures" and only Lute.svg stays; press Escape to clear it.
+- Albums: hover a thumbnail and click its round check, click a second thumbnail, choose Add to album, then New album…, type "Trip" and press Enter; "Trip" appears under Albums with 2 pictures and is still there after a reload.
+- Album rename and delete: right-click "Trip" under Albums and choose Rename… (type a new name, Enter) or Delete album and confirm; the pictures stay in the Library.
+- Albums follow renames: with Loggia open, rename a picture that is in an album in Cabinet, then open the album; the picture is still there under its new name.
+- Viewer: click a thumbnail to open it across the window (title "Loggia — <name>"), step with the Left and Right arrows or the side buttons, reload the page to find the same picture open, and press Escape to go back to the grid.
+- Zoom and pan: in the viewer press + and - to zoom, double-click to zoom in, drag to pan, and press 0 to fit the picture again.
+- Picture info: in the viewer press I (or the Info button) to see the name, folder, dimensions in pixels, file size and modified date.
+- Slideshow: click Slideshow in the Loggia toolbar; pictures change every 5 s with a fade, Space or the pause button pauses, "3 s" makes it faster, and Escape ends it.
+- Crop and adjust a copy: in the viewer press E, choose Ratio "Square 1:1", drag a corner handle, move Brightness, click "Sepia" and then "Save a copy"; a square sepia "<name> (edited).jpg" appears next to the original, which is unchanged.
+- Rotate and replace: in the editor press R (the size under the name swaps, e.g. 1200 × 800 to 800 × 1200), click "Replace original…" and confirm with Replace; the picture file itself is now turned.
+- Favourites and trash: in the viewer press F (or the star) and the picture appears under Favourites; right-click a thumbnail, choose Move to Trash, and Undo in the toast brings it back.
+- Show in Cabinet and Easel: in the viewer open More and choose Show in Cabinet (Cabinet opens the folder with the picture selected) or, for a JPG, Open in Easel (Easel opens the same picture).
+- Pictures open in Loggia: in Cabinet open Pictures and double-click Lute.svg; it opens in Loggia's viewer.
+
+## Lectern
+- Shelf: Open Lectern from the App Cabinet; each Markdown or text book in /Library shows as a coloured cover with its title; under it are the title, the file name, a progress bar and how much is read, and the last-read book comes first.
+- Add to library: In Lectern's shelf click "Add to library", choose a .md or .txt file (for example in /Notes) and press Open; the file is copied into /Library and appears on the shelf.
+- Turning pages: Open a book from the shelf and press Right arrow, Page Down or Space to turn a page and Left arrow or Page Up to go back; the footer shows "Page n of m".
+- Contents: In an open book click the Contents button (list icon) and click a chapter; the page jumps to that chapter and it is marked in the list.
+- Text settings: Click "Aa" and drag Font size, Line spacing or Line length; the text reflows, stays at the same passage, and the setting is still there after a reload.
+- Reading themes: Click "Aa" and choose Paper, Sepia or Night; the page changes colour while the rest of Studiolo keeps its own theme.
+- Scrolling view: Click "Aa" and choose Scroll; the book becomes one scrolling column, and after a click in the text Page Down or Space moves one screen.
+- Reading place: Turn a few pages, close the Lectern window, open Lectern and the same book again (or sign in from another browser); it opens on the same page and the shelf shows the percent read.
+- Time left: While reading, the footer shows the percent read and the minutes left in the chapter and in the book.
+- Highlights: Select a few words in a book with the mouse and click one of the colour dots; they stay highlighted in that colour after a reload, and clicking the highlight lets you change its colour or remove it.
+- Notes on highlights: Select text, click "Note", type a note and press Ctrl+Enter; the note appears under the highlight in the Notes panel (highlighter button) and as a tooltip on the highlight.
+- Bookmarks: Click the bookmark button in the reader's toolbar; a red ribbon marks the page, the bookmark is listed in the Notes panel, and clicking it there jumps back to the page.
+- Export highlights: In the Notes panel click "Export to Notes", then "Open" in the message; Commonplace opens "<book title> (highlights)" with every highlight and note grouped by chapter.
+- Find in book: In a book press Ctrl+F and type a word (in The Prince, "Savonarola" has 3 matches); the bar counts the matches ("1 of 3", "2 of 3"), Enter goes to the next one and Shift+Enter to the previous, and the page jumps to each match.
+- Plain-text books: Add a .txt book with lines like "CHAPTER I." to the library and open it; the text has paragraphs and Contents lists each chapter.
+
+## Horologe
+- Astronomical clock: open Horologe and see a clock face whose hands and large digital readout show the same time as the cornice clock, ringed by the 24 hours in Roman numerals with a gold arc for the hours of daylight.
+- Sun for a city: on the Clock tab choose "Tokyo, Japan" under "Sun for" and see Tokyo's local time, sunrise, sunset and daylight length, with the gold arc and the sun dot moved to Tokyo's hours; the choice is still there after a reload.
+- 24-hour setting: turn the 24-hour clock off in Settings and the Horologe readout and world clocks switch to "6:21:59 AM" style at once.
+- World clocks: on the World tab type "syd" in the search field and press Enter, then add "London" and "São Paulo" the same way, and each row shows the city's local time, Today or Tomorrow, and how many hours it is ahead or behind.
+- City search: type "japan" or "sao" in the World search to find Tokyo or São Paulo, move with Up and Down and add with Enter; a city already in the list is marked "Added".
+- Reorder and remove world clocks: click the up arrow next to Tokyo and the trash next to Kolkata, reload the page, and the new order is kept and Kolkata is gone.
+- Alarm while Horologe is closed: on the Alarms tab click New alarm, type a time two minutes ahead and the label "Tea", press Enter, close Horologe, and two minutes later a "Tea" notification appears; clicking it opens Horologe on the Alarms tab.
+- Repeating alarms: click New alarm, click Mon, Wed and Fri under "Repeat on", click Set alarm, and the row reads "Mon, Wed, Fri · rings in …"; its switch turns it off and the row then says "off".
+- Ringing alarm: with Horologe open on another tab when an alarm comes due, the Alarms tab comes forward with the alarm's label, a soft chime, and Stop and Snooze 10 minutes buttons.
+- Timer: on the Timer tab click "3 min", or type 1 minute and 30 seconds and press Enter, and see the countdown, a progress bar and the end time; Pause, Resume and Reset work.
+- Timer after closing: click the "1 min" preset, close Horologe, and a minute later a "Timer done" notification appears; reopening Horologe shows "Time is up · finished at" that time.
+- Timer errors: type 0 minutes and 0 seconds, or −2 minutes, and press Enter; a plain message under the fields says what is wrong and nothing starts.
+- Stopwatch with laps: on the Stopwatch tab press Space, press L three times, press Space again, and see each lap's split and total with the fastest and slowest marked; it is still there after a reload.
+
+## Reckoner
+- Keyboard calculation: open Reckoner, type (2+3)*4 and press Enter to see 20, press Escape, then type 0.1+0.2 and press Enter to see 0.3.
+- Precedence, powers and percent: type 2+3*4 Enter to get 14, 2^3^2 Enter to get 512, and 200+10% Enter to get 220.
+- Plain-word errors: type 1/0 and press Enter to read "Can't divide by zero." under the number; Backspace fixes the calculation, which is kept.
+- Scientific functions: click Scientific, click sin, type 30 and press Enter to get 0.5; click Inv, then sin⁻¹, type 1 and press Enter to get 90; the Deg key switches to radians.
+- Factorial, roots and logarithms: in Scientific type 5, click n! and = to get 120; click sqrt, type 81, Enter for 9; click log, type 1000, Enter for 3.
+- Memory keys: after 5! = 120 click M+ (an "M" appears), click C, then MR to bring back 120; MC clears it, and the memory survives a reload.
+- Tape: do two calculations, reload the page, and both are still on the Tape; click a line to reuse its result, click its copy button to copy it, and Clear tape asks before removing everything.
+- Converter: click Converter, choose Temperature, type 100 and see 212 degrees Fahrenheit with the formula and the value in kelvins; the swap button turns the units round.
+- Renaissance corner: in Converter choose Renaissance, type 10 with From "braccia fiorentine a panno" and To "metres" to see 5.83626 metres, with a historical note for every old measure; Add to tape puts it on the tape.
+- Programmer mode: click Programmer, type FF&0F and press Enter to see HEX F, DEC 15, OCT 17 and BIN 1111; with 32-bit chosen, 7FFFFFFF+1 Enter wraps to −2147483648.
+
+## Tavola
+- Sample board: open Tavola from the App Cabinet and click "Plan for a studiolo" under Boards in Documents; two titled frames show sticky notes, text, a flowchart of shapes joined by labelled arrows and a pen sketch.
+- New board: in Tavola choose Board > New board…, type "Ideas" and press Enter; the title reads "Tavola — Ideas.tavola" and Cabinet shows Ideas.tavola in Documents.
+- Shapes and pen: press R and drag for a rectangle, O and drag for an ellipse, D and click for a diamond, P and drag for a smooth freehand line.
+- Connected arrows: draw two rectangles, press A and drag from inside the first to inside the second, press V and drag the second rectangle away; the arrow stays attached at both ends.
+- Arrow labels: double-click an arrow, type "next" and press Enter; the label sits on the middle of the arrow.
+- Sticky notes keep their text: press N, click the board, type a sentence and press Escape; the note keeps the text, and it is still there after reloading the page.
+- Text in place: double-click a shape, type and click outside (or press Enter); press T and click the board to write free text.
+- Select and edit: drag a box around shapes to select them, drag a corner handle to resize, Ctrl+D duplicates, Ctrl+C then Ctrl+V copies, Delete removes, Ctrl+] brings forward.
+- Style panel: select a rectangle and pick Lapis under Fill, Dashed and Bold in the panel at the top right; the rectangle changes at once.
+- Undo and redo: draw a shape, press Ctrl+Z and it disappears, press Ctrl+Shift+Z and it is back.
+- Pan and zoom: the hand tool (H) or a middle-button drag moves the board; + and - zoom, 0 fits everything, 1 goes to 100%, and the zoom menu offers 50%, 100% and 200%.
+- Grid and minimap: press G to turn the dot grid and snapping off and on, and drag inside the minimap at the bottom right to move around the board.
+- Pictures on the board: press I, pick a picture in Pictures and press Enter; it appears in the middle of the board.
+- Export: choose Board > Export as PNG (or Export as SVG); a picture of the whole board downloads.
+- Frames and presenting: press F and drag two frames, click Present, press Right for the next frame and Escape to stop; select three shapes and click Left or Space across in the panel to line them up.
+
+## Cantoria
+- Music library: open Cantoria from the App Cabinet and Songs lists the four seeded dances with title, artist "Studiolo Consort", album "Dances for the Studiolo" and length.
+- Artists and Folders: click Artists (or Folders) in Cantoria's sidebar and choose "Studiolo Consort" (or "Music") to see only those songs.
+- Sort and filter: click the Time column head (click again to reverse), or type "gag" in Filter songs and only "Gagliarda del Duca" stays.
+- Play and seek: double-click "Pavana La Studiola", watch the time count up, then click three quarters along the seek bar and playback jumps there.
+- Player keys: with Cantoria focused, Space pauses and plays, Right and Left jump 5 seconds, Shift+Right goes to the next song, and Shift+Left goes back to the start of the song (press it again for the previous song).
+- Shuffle and repeat: while a song plays click Shuffle and open Queue to see the rest in a new order; click Repeat to cycle Repeat all, Repeat one (shows a 1) and off.
+- Queue: right-click a song and choose Play next or Add to queue, open Queue in the sidebar, drag a row by its ⋮⋮ handle to a new place, and remove one with ×.
+- Playlists: click a song, press Shift+Down to select the next one too, choose Playlist > New playlist…, type a name and press Enter; reload the page and the playlist is still in the sidebar with both songs.
+- Edit a playlist: open it in the sidebar, drag a song by its handle to reorder, right-click a song and choose Remove from playlist, and use Rename or Delete in its header.
+- Now playing: play any song and the right panel shows its title, artist and album over bars that move with the music.
+- Open a song file: open a .wav from Cabinet (or click Play on Monochord's export toast) and it plays in Cantoria with the window title "Cantoria — <song title>".
+
+## Monochord
+- Sample song: open Monochord in the demo account, click "La Monocorda.mono" under Songs in Documents, and click Play; the playhead runs across the 16 steps as the Dorian dance plays on lute, recorder, viol, bell and tabor.
+- New song: click New, type "My tune" and press Enter; the window title reads "Monochord — My tune.mono" and the file is in Documents.
+- Step grid: click cells to set notes, drag along a row to set several at once, and click a lit cell to clear it.
+- Voices and drum: click Recorder, Viol, Bell or Lute on the left to write that voice's notes (the others show as small lozenges), and click cells in the Tabor row for the drum.
+- Mode and root: choose Mode "Phrygian" and Root "E" and the row labels change to the notes of E Phrygian.
+- Play, tempo and swing: click Play and the playhead runs across the 16 steps; change Tempo with + and − and drag Swing while it plays.
+- Mixer: while a song plays, drag a voice's slider to change its level or click its speaker to mute it; Master sets the overall level.
+- Patterns and song order: click B, set some notes, click +B so the song order reads A B, choose Song and click Play; the chips light in turn as each pattern plays.
+- Copy and clear: click Edit next to the pattern letters and choose "Copy A to C", or "Clear pattern A" and confirm.
+- Play live: with Monochord focused, press A S D F G H J K to play the eight notes of the mode in the chosen voice; Space starts and stops.
+- Autosave: set a note, wait until it says Saved, reload the page, and the song comes back with its notes, tempo and song order.
+- Changed elsewhere: open the same song in two browser tabs, change a note in the first, then change a note in the second, and the second says "This song was changed somewhere else" with Load the other version or Keep mine.
+- Export WAV: click Export WAV and a toast names "<song>.wav" in Music; click Play on the toast and Cantoria plays it under the song's name.
+
+## Diario
+- Today's page: open Diario from the App Cabinet (Work); it opens on today's date with a prompt of the day above the page and "Only you can read this journal; it is stored with your account." at the bottom.
+- Autosave: type a few sentences on today's page; within a second the status under it changes from "Unsaved changes" to "Saved", and the text is still there after a reload.
+- Mood: click one of the five faces (Heavy, Low, Even, Good, Bright) above the page; it fills with the accent colour and is saved with the entry, and clicking it again clears it.
+- Tags: type "work" in Tags and press Enter; it becomes a chip that is saved with the entry.
+- Markdown: write "# A good day" and "**lemon tree**" on the page and click Read; the heading and the bold words are shown formatted, and Write goes back to editing.
+- Past days: click the left arrow beside the date (or press Alt+Left) and write something for yesterday; the right arrow and the Today button bring you back, and the right arrow is disabled on today.
+- Heatmap: after writing on today and yesterday, "The last 26 weeks" shows two coloured squares (darker means more words); clicking a square opens that day.
+- Stats: with entries on today and yesterday, the side panel shows Entries 2, Current streak 2 days, Longest streak 2 days, Words this month, Average mood, and a 30-day mood chart with a bar for each day that has a mood.
+- Search: type a word from an entry (or "#work" for a tag) in "Search words or #tags"; the matching entries are listed with a snippet, and clicking one opens it.
+- Export: click Export, choose "Whole journal as Markdown…" or the month, and press Save; the toast names the file in /Documents, and its Open button opens it.
+- Private journal: write an entry, sign out from the Studiolo mark menu, create a new account in the same browser and open Diario; its page, heatmap and stats are empty.
+- Commonplace search: with Diario open, press Ctrl+K and type a word from an entry; the entry is listed under "Diario" with its date and a snippet.
+- Changed elsewhere: edit today's entry in a second browser while typing in the first; the first shows "This page was changed in another window" without touching your text, and "Keep mine" saves yours.
+
+## Rubrica
+- Contacts: open Rubrica from the App Cabinet (Connect); the demo account has eight contacts, with the favourites Isabella d'Este and Leonardo da Vinci first and the rest from A to Z.
+- New contact: click "New contact", type a name, an email and a phone, pick a birthday, add the group "Rome" and click "Add contact"; the contact is selected in the list and "Rome" appears under Groups.
+- Emblem: in the contact form, click one of the emblems (quill, palette, star…) next to the initials; the contact's avatar shows that emblem.
+- Edit: select a contact, click Edit, change the phone and click Save; the new number is shown and is still there after a reload.
+- Delete with Undo: select a contact and choose More → Delete; click Undo in the toast and the contact is back.
+- Favourites: click the star at the top right of a contact; it moves to the top of the list and is counted under Favourites.
+- Search: type part of a name ("leo"), an email ("cremona") or a group ("painters") in "Search contacts"; the list narrows as you type.
+- Groups: click "Painters" under Groups in the sidebar; only Leonardo da Vinci, Sandro Botticelli and Sofonisba Anguissola are listed.
+- Upcoming birthdays: click "Upcoming birthdays"; the next 60 days are listed in date order, with Caterina Sforza marked "Tomorrow" and Isabella d'Este "In 5 days".
+- People on this Studiolo: click it and every account is listed; "Write a letter" next to Lorenzo Ghiberti opens Letters with a new letter to him, and "Message" next to Bianca Visconti opens Salon in your conversation with her.
+- vCard export: select a contact, choose More → "Export as vCard…" and press Save; a .vcf with that name is written to /Documents ("Export all as vCard…" writes every contact to /Documents/Contacts.vcf).
+- vCard import: export a contact with More → "Export as vCard…", delete it, then click "Import vCard…" and double-click its .vcf; it comes back with its email, phone, birthday, notes and groups, and importing it again says it is already in your contacts.
+- Add a resident: in "People on this Studiolo" click the add-person button next to Lorenzo Ghiberti; he becomes a contact whose card has "Write a letter" and "Message".
