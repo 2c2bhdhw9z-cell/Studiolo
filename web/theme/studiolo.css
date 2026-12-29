@@ -1,0 +1,38 @@
+/* Placeholder look for the first version. The design seats replace this with the Studiolo design system. */
+:root {
+  --bg: #2a211b;
+  --panel: #f4ecdf;
+  --ink: #2b2520;
+  --muted: #7a6d60;
+  --accent: #2f5d8a;
+  --danger: #a3341f;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); }
+button { font: inherit; cursor: pointer; }
+.boot { display: grid; place-items: center; height: 100%; color: #e9dcc7; font-size: 28px; letter-spacing: .08em; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.error { color: var(--danger); }
+.signin { display: grid; place-items: center; height: 100%; }
+.signin-card { background: var(--panel); padding: 32px; border-radius: 14px; width: 340px; display: grid; gap: 10px; }
+.signin-card h1 { margin: 0; }
+.signin-mark { width: 48px; height: 48px; }
+.signin-card label { display: grid; gap: 4px; font-size: 13px; }
+.signin-card input { padding: 8px 10px; border: 1px solid #c9b9a2; border-radius: 8px; font: inherit; }
+.primary { background: var(--accent); color: white; border: 0; padding: 9px; border-radius: 8px; }
+.link { background: none; border: 0; color: var(--accent); }
+.desktop { position: relative; height: 100%; overflow: hidden; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: #1d1713; color: #e9dcc7; }
+.topbar .brand { font-weight: 600; letter-spacing: .06em; }
+.topbar .apps { display: flex; gap: 6px; flex: 1; }
+.app-button { display: flex; align-items: center; gap: 6px; background: #3a2e25; color: inherit; border: 0; padding: 4px 10px; border-radius: 6px; }
+.app-button img { width: 16px; height: 16px; }
+.window { position: absolute; display: flex; flex-direction: column; background: var(--panel); border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.4); overflow: hidden; }
+.titlebar { display: flex; align-items: center; padding: 6px 10px; background: #e5d8c4; cursor: grab; user-select: none; }
+.titlebar .title { flex: 1; font-weight: 600; font-size: 13px; }
+.titlebar .close { border: 0; background: none; font-size: 18px; line-height: 1; }
+.window-body { flex: 1; overflow: auto; }
+.welcome { padding: 20px 24px; }
