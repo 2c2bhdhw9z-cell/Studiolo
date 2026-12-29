@@ -1,0 +1,20 @@
+.welcome { padding: var(--st-space-5) var(--st-space-6) var(--st-space-4); color: var(--st-ink); max-width: 980px; }
+.welcome-head { display: flex; gap: var(--st-space-4); align-items: flex-start; }
+.welcome-mark { flex: none; margin-top: 4px; }
+.welcome h1 { margin: 0; font-family: var(--st-font-display); font-weight: 500; font-size: var(--st-text-xl); line-height: 1.2; }
+.welcome-lede { margin: var(--st-space-1) 0 0; color: var(--st-ink-2); line-height: var(--st-leading); }
+.welcome hr { margin: var(--st-space-4) 0; }
+.welcome-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--st-space-3); }
+.welcome-card { padding: var(--st-space-3) var(--st-space-4); background: var(--st-surface-2); border-radius: var(--st-radius-m); }
+.welcome-card h2, .welcome-apps-title { margin: 0 0 var(--st-space-1); font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); font-weight: 500; font-size: var(--st-text-l); color: var(--st-ink); }
+.welcome-card p { margin: 0; color: var(--st-ink-2); font-size: var(--st-text-s); line-height: var(--st-leading); }
+.welcome-apps-title { margin-top: var(--st-space-5); margin-bottom: var(--st-space-2); }
+.welcome-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--st-space-2); }
+.welcome-app { display: grid; grid-template-columns: 32px 1fr; grid-template-rows: auto auto; column-gap: var(--st-space-2); align-items: center; height: auto; min-height: 52px; padding: var(--st-space-2) var(--st-space-3); text-align: left; background: var(--st-surface); border: 1px solid var(--st-line-input); border-radius: var(--st-radius-m); cursor: pointer; }
+.welcome-app:hover { background: var(--st-surface-3); }
+.welcome-app img { grid-row: 1 / span 2; max-width: none; }
+.welcome-app-name { font-size: var(--st-text-m); color: var(--st-ink); }
+.welcome-app-sub { font-size: var(--st-text-xs); color: var(--st-ink-3); }
+.welcome-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--st-space-3); margin-top: var(--st-space-5); color: var(--st-ink-2); font-size: var(--st-text-s); }
+.welcome-muted { color: var(--st-ink-3); font-size: var(--st-text-s); }
+.welcome-version { margin: var(--st-space-2) 0 0; }

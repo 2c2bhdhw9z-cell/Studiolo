@@ -8,7 +8,28 @@ import { ContextMenu, ShortcutsCard, Toasts } from '/os/shell/overlays.js';
 import { CommandBar } from '/os/shell/commandbar.js';
 import { Window } from '/os/shell/window.js';
 import { startNotes, stopNotes } from '/os/shell/notes.js';
-import { adoptNewerLayout, closeMenu, desk, deskSize, loadLayout, resetDesk, saveLayoutOnExit, switchRoom, useStore } from '/os/shell/store.js';
+import { adoptNewerLayout, closeMenu, desk, deskSize, loadLayout, openWindow, resetDesk, saveLayoutOnExit, switchRoom, useStore } from '/os/shell/store.js';
+import { api } from '/os/api.js';
+import { findApp } from '/os/apps.js';
+
+const WELCOME_URL = '/api/data/shell/state/welcome';
+
+// A new account sees Welcome once; the server remembers that it was shown.
+async function firstRun() {
+  if (!findApp('welcome')) return;
+  try {
+    await api.get(WELCOME_URL);
+    return;
+  } catch (err) {
+    if (err.status !== 404) return;
+  }
+  try {
+    await api.put(WELCOME_URL, { shown: true, at: Date.now() });
+  } catch {
+    return;
+  }
+  if (!desk.get().wins.some((w) => w.appId === 'welcome')) openWindow('welcome');
+}
 
 export function Desktop({ user, onLock, onSignOut }) {
   const s = useStore(desk);
@@ -45,7 +66,7 @@ export function Desktop({ user, onLock, onSignOut }) {
       applyTheme(settings.get());
       if (alive) setTick((n) => n + 1);
     });
-    loadSettings().catch(() => applyTheme({})).finally(() => alive && loadLayout());
+    loadSettings().catch(() => applyTheme({})).finally(() => alive && loadLayout().then(() => alive && firstRun()));
     startNotes();
     const minute = setInterval(() => applyTheme(settings.get()), 60000);
     window.addEventListener('pagehide', saveLayoutOnExit);
