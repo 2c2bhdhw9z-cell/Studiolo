@@ -20,7 +20,7 @@
 //   POST   /api/fs/meta    { path, starred?, tags? }  -> entry
 //   GET    /api/fs/starred                       -> { entries }
 //   GET    /api/fs/usage                         -> { used, quota, trash }
-//   POST   /api/fs/send    { path, to }          -> { to: { id, username, displayName }, name, size }
+//   POST   /api/fs/send    { path, to }          -> { to: { id, username, displayName }, size }
 //          copies one of my files into their /Downloads (free name, their quota) and notifies them
 // entry = { name, path, type: "file"|"dir", size, mtime, ctime, mime, starred, tags }
 // Every change publishes `fs.changed` { op, paths, origin } (op: write, mkdir, move, copy, trash,
@@ -113,8 +113,25 @@ export default function fsRoutes(router, s) {
     const src = files.stat(ctx.user.id, from);
     if (src.type !== 'file') throw new HttpError(400, `"${src.name}" is a folder. Only files can be sent.`, 'is_dir');
     const data = files.readBuffer(ctx.user.id, src.path);
-
-    files.mkdir(target.id, '/Downloads', { parents: true });
+    // The sender learns nothing about the recipient's files: no chosen name, no folder state. A send
+    // that does not fit tells the recipient too, so nobody can quietly probe their free space.
+    const full = () => {
+      s.notify?.(target.id, {
+        title: `${ctx.user.displayName} tried to send you ${src.name}`,
+        body: 'It did not fit: your storage is full. Empty the trash or remove some files, then ask again.',
+        app: 'cabinet',
+        level: 'warning',
+      });
+      return new HttpError(413, `${target.displayName} has no room left for this file.`, 'quota');
+    };
+    const room = files.usage(target.id);
+    if (room.used + data.length > room.quota) throw full();
+    const undeliverable = () => new HttpError(409, `${target.displayName} cannot receive this file right now.`, 'undeliverable');
+    try {
+      files.mkdir(target.id, '/Downloads', { parents: true });
+    } catch {
+      throw undeliverable();
+    }
     const exists = (p) => {
       try {
         files.stat(target.id, p);
@@ -127,14 +144,14 @@ export default function fsRoutes(router, s) {
     const [stem, ext] = dot > 0 ? [src.name.slice(0, dot), src.name.slice(dot)] : [src.name, ''];
     let dest = `/Downloads/${src.name}`;
     for (let n = 2; exists(dest); n += 1) {
-      if (n > 999) throw new HttpError(409, `${target.displayName} already has too many files called "${src.name}".`, 'exists');
+      if (n > 999) throw undeliverable();
       dest = `/Downloads/${stem} (${n})${ext}`;
     }
     let entry;
     try {
       entry = files.writeBuffer(target.id, dest, data, {});
     } catch (err) {
-      if (err?.code === 'quota') throw new HttpError(413, `${target.displayName} has no room left for this file.`, 'quota');
+      if (err?.code === 'quota') throw full();
       throw err;
     }
     s.notify?.(target.id, {
@@ -143,6 +160,6 @@ export default function fsRoutes(router, s) {
       app: 'cabinet',
       action: { app: 'cabinet', args: { path: entry.path } },
     });
-    return { to: { id: target.id, username: target.username, displayName: target.displayName }, name: entry.name, size: entry.size };
+    return { to: { id: target.id, username: target.username, displayName: target.displayName }, size: entry.size };
   });
 }
