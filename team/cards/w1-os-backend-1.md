@@ -39,7 +39,7 @@ Fill in the Report section below and commit. Include the exact endpoint list as 
 Status: **done** (all P1 items, plus the P2 thumbnail route). Branch `os-backend-1/w1`.
 
 ### What I built
-- `server/routes/fs.js` (101 lines): the routes; the header comment (lines 1-26) is the contract. It also sets `services.files` so other server modules can use the file system (`files.writeBuffer(userId, '/Library/book.txt', buf)`, `readBuffer`, `list`, `mkdir`...), and seeds on `user:created`.
+- `server/routes/fs.js` (101 lines): the routes; the header comment (lines 1-25) is the contract. It also sets `services.files` so other server modules can use the file system (`files.writeBuffer(userId, '/Library/book.txt', buf)`, `readBuffer`, `list`, `mkdir`...), and seeds on `user:created`.
 - `server/lib/fs-core.js`: the file system itself (per user: `files/`, `trash/`, `tmp/`, docs `fs-meta`, `fs-trash`).
 - `server/lib/fs-paths.js`: name rules and path resolution (no `..`, no symlinks, stays inside the root).
 - `server/lib/fs-mime.js`: types; `server/lib/fs-seed.js`: starter folders, `Documents/Welcome to Studiolo.md`, `Pictures/Intarsia.svg` (my own drawing).
@@ -65,7 +65,7 @@ All need a signed-in user (401 otherwise), answer 423 while the screen is locked
 | `POST /api/fs/restore` | `{ id }` | `{ path, entry }`; makes missing parents; taken name becomes `name (restored).ext`, then `(restored 2)` |
 | `DELETE /api/fs/trash/:id` | | `{ ok }`; 404 if not in the trash |
 | `DELETE /api/fs/trash` | | `{ ok, removed }` |
-| `GET /api/fs/search?q=&path=/[&limit=50]` | | `{ query, path, entries }`; each entry adds `match: "name"|"content"` and `snippet` (null for name matches); name matches first, newest first; max 200 |
+| `GET /api/fs/search?q=&path=/[&limit=50]` | | `{ query, path, entries }`; each entry adds `match` ("name" or "content") and `snippet` (null for name matches); name matches first, newest first; max 200 |
 | `GET /api/fs/recent?limit=20` | | `{ entries }`, files only, newest first, never the trash; max 200 |
 | `POST /api/fs/meta` | `{ path, starred?, tags? }` | `entry`; tags: up to 8, each up to 32 characters, trimmed, duplicates dropped |
 | `GET /api/fs/starred` | | `{ entries }` |
