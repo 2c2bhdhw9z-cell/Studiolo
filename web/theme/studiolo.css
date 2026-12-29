@@ -1,39 +1,166 @@
 @import url("/theme/tokens.css");
-/* Placeholder look for the first version. The design seats replace this with the Studiolo design system. */
+@import url("/theme/fonts.css");
+@import url("/theme/base.css");
+@import url("/theme/walls.css");
+
+/* First-version shell classes (web/os/main.js), restyled on the tokens and LOOK.md.
+   Remove a rule here only when the shell no longer uses its class. Keep .boot. */
 :root {
-  --bg: #2a211b;
-  --panel: #f4ecdf;
-  --ink: #2b2520;
-  --muted: #7a6d60;
-  --accent: #2f5d8a;
-  --danger: #a3341f;
-  font-family: system-ui, sans-serif;
+  --bg: var(--st-wall);
+  --panel: var(--st-surface);
+  --ink: var(--st-ink);
+  --muted: var(--st-ink-2);
+  --accent: var(--st-accent);
+  --danger: var(--st-danger);
 }
-* { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--ink); }
-button { font: inherit; cursor: pointer; }
-.boot { display: grid; place-items: center; height: 100%; color: #e9dcc7; font-size: 28px; letter-spacing: .08em; }
-.muted { color: var(--muted); }
-.small { font-size: 12px; }
-.error { color: var(--danger); }
-.signin { display: grid; place-items: center; height: 100%; }
-.signin-card { background: var(--panel); padding: 32px; border-radius: 14px; width: 340px; display: grid; gap: 10px; }
-.signin-card h1 { margin: 0; }
-.signin-mark { width: 48px; height: 48px; }
-.signin-card label { display: grid; gap: 4px; font-size: 13px; }
-.signin-card input { padding: 8px 10px; border: 1px solid #c9b9a2; border-radius: 8px; font: inherit; }
-.primary { background: var(--accent); color: white; border: 0; padding: 9px; border-radius: 8px; }
-.link { background: none; border: 0; color: var(--accent); }
-.desktop { position: relative; height: 100%; overflow: hidden; }
-.topbar { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: #1d1713; color: #e9dcc7; }
-.topbar .brand { font-weight: 600; letter-spacing: .06em; }
-.topbar .apps { display: flex; gap: 6px; flex: 1; }
-.app-button { display: flex; align-items: center; gap: 6px; background: #3a2e25; color: inherit; border: 0; padding: 4px 10px; border-radius: 6px; }
-.app-button img { width: 16px; height: 16px; }
-.window { position: absolute; display: flex; flex-direction: column; background: var(--panel); border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.4); overflow: hidden; }
-.titlebar { display: flex; align-items: center; padding: 6px 10px; background: #e5d8c4; cursor: grab; user-select: none; }
-.titlebar .title { flex: 1; font-weight: 600; font-size: 13px; }
-.titlebar .close { border: 0; background: none; font-size: 18px; line-height: 1; }
+
+.boot {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--st-cornice);
+  color: var(--st-cornice-ink);
+  font-family: var(--st-font-display);
+  font-size: var(--st-text-xl);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+}
+.muted { color: var(--st-ink-2); }
+.small { font-size: var(--st-text-s); }
+.error { color: var(--st-danger); }
+
+/* Sign-in: the wall, one parchment card with the inlaid double line. */
+.signin {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--st-space-5);
+  background-color: var(--st-wall);
+  background-image: var(--st-wall-image);
+}
+.signin-card {
+  display: grid;
+  gap: var(--st-space-3);
+  width: min(360px, 100%);
+  padding: var(--st-space-6) var(--st-space-6) var(--st-space-5);
+  border-radius: var(--st-radius-m);
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-inlay-ring), var(--st-shadow-3);
+  text-align: left;
+}
+.signin-card h1 { margin: 0; font-size: var(--st-text-xxl); font-weight: 500; line-height: 1; }
+.signin-card p { margin: 0; }
+.signin-mark { width: 52px; height: 52px; margin-bottom: var(--st-space-1); }
+.signin-card label { display: grid; gap: var(--st-space-1); font-size: var(--st-text-s); color: var(--st-ink-2); }
+.signin-card input { width: 100%; }
+.primary {
+  min-height: calc(var(--st-control-h) + 4px);
+  border: 1px solid var(--st-accent);
+  border-radius: var(--st-radius-m);
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+  font-weight: 500;
+}
+.primary:hover { background: var(--st-accent-strong); }
+.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--st-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.link:hover { background: none; }
+
+/* Desktop: the wall, the cornice on top. */
+.desktop {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--st-wall);
+  background-image: var(--st-wall-image);
+}
+.topbar {
+  position: relative;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-3);
+  height: 38px;
+  padding: 0 var(--st-space-3);
+  background: var(--st-cornice);
+  color: var(--st-cornice-ink);
+  box-shadow: 0 1px 0 var(--st-inlay-light), 0 2px 0 var(--st-inlay-dark), var(--st-shadow-2);
+}
+.topbar .brand {
+  font-family: var(--st-font-display);
+  font-size: var(--st-text-l);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.14em;
+}
+.topbar .apps { display: flex; gap: var(--st-space-1); flex: 1; }
+.topbar button {
+  min-height: 28px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+}
+.topbar button:hover { background: color-mix(in srgb, var(--st-cornice-ink) 12%, transparent); }
+.topbar .user { color: color-mix(in srgb, var(--st-cornice-ink) 80%, transparent); font-size: var(--st-text-s); }
+.app-button { display: flex; align-items: center; gap: 6px; padding: 0 var(--st-space-2); border-radius: var(--st-radius-s); }
+.app-button img { width: 18px; height: 18px; }
+
+/* Window: parchment panel, fine inlaid double line, small-caps title. */
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--st-radius-m);
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-inlay-ring), var(--st-shadow-2);
+}
+.window.focused { box-shadow: var(--st-inlay-ring), var(--st-shadow-3); }
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-height: 34px;
+  padding: 0 var(--st-space-2) 0 var(--st-space-4);
+  background: var(--st-titlebar);
+  color: var(--st-titlebar-ink);
+  border-bottom: 1px solid var(--st-line);
+  cursor: grab;
+  user-select: none;
+}
+.titlebar .title {
+  flex: 1;
+  font-family: var(--st-font-display);
+  font-size: var(--st-text-l);
+  font-weight: 500;
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--st-tracking-caps);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.window:not(.focused) .titlebar .title { color: var(--st-ink-2); }
+.titlebar .close {
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--st-radius-s);
+  background: none;
+  color: var(--st-ink-2);
+  font-size: 20px;
+  line-height: 1;
+}
+.titlebar .close:hover { background: color-mix(in srgb, var(--st-danger) 14%, transparent); color: var(--st-danger); }
 .window-body { flex: 1; overflow: auto; }
-.welcome { padding: 20px 24px; }
+.welcome { padding: var(--st-space-5) var(--st-space-5); }

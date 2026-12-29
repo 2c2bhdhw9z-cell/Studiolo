@@ -1,0 +1,172 @@
+/* Studiolo base styles: reset, type, links, focus, scrollbars, native controls, tables.
+   Element rules use :where() so any class rule from the shell, the UI kit or an app wins without !important. */
+
+:where(*, *::before, *::after) { box-sizing: border-box; }
+:where(html, body) { height: 100%; }
+:where(body) {
+  margin: 0;
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-m);
+  line-height: var(--st-leading);
+  color: var(--st-ink);
+  background: var(--st-wall);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+:where(img, svg, video, canvas) { max-width: 100%; vertical-align: middle; }
+:where(p, ul, ol, dl, blockquote, figure, pre) { margin: 0 0 var(--st-space-3); }
+:where(ul, ol) { padding-left: 1.4em; }
+[hidden] { display: none !important; }
+
+/* Headings in the display face. */
+:where(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--st-space-2);
+  font-family: var(--st-font-display);
+  font-weight: 600;
+  line-height: var(--st-leading-tight);
+  color: var(--st-ink);
+  text-wrap: balance;
+}
+:where(h1) { font-size: var(--st-text-xxl); font-weight: 500; letter-spacing: -0.005em; }
+:where(h2) { font-size: var(--st-text-xl); font-weight: 500; }
+:where(h3) { font-size: var(--st-text-l); }
+:where(h4) { font-size: var(--st-text-m); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); }
+:where(h5, h6) { font-size: var(--st-text-s); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); color: var(--st-ink-2); }
+:where(small) { font-size: var(--st-text-s); }
+:where(strong, b) { font-weight: 700; }
+:where(blockquote) {
+  padding-left: var(--st-space-4);
+  border-left: 2px solid var(--st-line-strong);
+  font-family: var(--st-font-display);
+  font-style: italic;
+  font-size: var(--st-text-l);
+  color: var(--st-ink-2);
+}
+
+/* Links: pigment ink with a fine underline. */
+:where(a) {
+  color: var(--st-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--st-accent) 45%, transparent);
+}
+:where(a:hover) { text-decoration-color: currentColor; }
+
+::selection { background: var(--st-selection); color: inherit; }
+
+/* Focus: always visible for keyboard users, never for mouse clicks. */
+:where(:focus) { outline: none; }
+:where(:focus-visible) {
+  outline: 2px solid var(--st-focus);
+  outline-offset: 2px;
+  border-radius: var(--st-radius-s);
+}
+
+/* Thin themed scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: var(--st-line-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--st-line-strong);
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--st-ink-3); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Code. */
+:where(code, kbd, samp, pre) { font-family: var(--st-font-mono); font-size: 0.9em; }
+:where(code) { padding: 0.05em 0.3em; border-radius: var(--st-radius-s); background: var(--st-surface-2); }
+:where(pre) { padding: var(--st-space-3); border-radius: var(--st-radius-m); background: var(--st-surface-2); overflow: auto; line-height: 1.5; }
+:where(pre code) { padding: 0; background: none; font-size: inherit; }
+:where(kbd) {
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--st-line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--st-radius-s);
+  background: var(--st-surface-3);
+  font-size: 0.82em;
+  color: var(--st-ink-2);
+}
+
+/* The inlaid rule: walnut, maple, walnut. */
+:where(hr) {
+  height: 3px;
+  margin: var(--st-space-4) 0;
+  border: 0;
+  background: linear-gradient(var(--st-inlay-dark) 0 1px, var(--st-inlay-light) 1px 2px, var(--st-inlay-dark) 2px 3px);
+  opacity: 0.55;
+}
+
+/* Native controls. */
+:where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
+:where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--st-space-2);
+  min-height: var(--st-control-h);
+  padding: 0 var(--st-space-3);
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-radius-m);
+  background: var(--st-surface-3);
+  color: var(--st-ink);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--st-dur-1) var(--st-ease), border-color var(--st-dur-1) var(--st-ease), box-shadow var(--st-dur-1) var(--st-ease);
+}
+:where(button:hover) { background: var(--st-surface-2); }
+:where(button:active) { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12); }
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) { opacity: 0.55; cursor: not-allowed; }
+:where(button[type="submit"], button.st-primary) {
+  border-color: var(--st-accent);
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+}
+:where(button[type="submit"]:hover, button.st-primary:hover) { background: var(--st-accent-strong); }
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
+  min-height: var(--st-control-h);
+  padding: 0 var(--st-space-2);
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-radius-s);
+  background: var(--st-surface-3);
+  color: var(--st-ink);
+  transition: border-color var(--st-dur-1) var(--st-ease), box-shadow var(--st-dur-1) var(--st-ease);
+}
+:where(textarea) { padding: var(--st-space-2); line-height: var(--st-leading); resize: vertical; }
+:where(input, select, textarea):focus-visible { outline: none; border-color: var(--st-accent); box-shadow: 0 0 0 2px var(--st-accent-soft), 0 0 0 1px var(--st-accent) inset; }
+:where(input, textarea)::placeholder { color: var(--st-ink-3); opacity: 1; }
+:where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: var(--st-accent); }
+:where(label) { color: var(--st-ink-2); }
+:where(fieldset) { margin: 0 0 var(--st-space-4); padding: var(--st-space-3) var(--st-space-4); border: 1px solid var(--st-line); border-radius: var(--st-radius-m); }
+:where(legend) { padding: 0 var(--st-space-1); font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); color: var(--st-ink-2); }
+
+/* Tables: ledger style, small-caps heads, hairline rows. */
+:where(table) { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+:where(th, td) { padding: var(--st-space-2) var(--st-space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--st-line); }
+:where(th) {
+  font-family: var(--st-font-display);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--st-tracking-caps);
+  color: var(--st-ink-2);
+  border-bottom: 1px solid var(--st-line-strong);
+}
+:where(tbody tr:hover) { background: var(--st-accent-soft); }
+
+/* Small helpers the shell and apps may use. */
+.st-display { font-family: var(--st-font-display); }
+.st-smallcaps { font-family: var(--st-font-display); font-variant-caps: all-small-caps; letter-spacing: var(--st-tracking-caps); }
+.st-muted { color: var(--st-ink-2); }
+.st-faint { color: var(--st-ink-3); }
+.st-inlay { box-shadow: var(--st-inlay-ring); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

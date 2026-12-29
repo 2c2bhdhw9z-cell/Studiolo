@@ -128,4 +128,6 @@
   --st-accent-strong: color-mix(in srgb, var(--st-accent) 82%, var(--st-ink));
   --st-focus: var(--st-accent);
   --st-selection: color-mix(in srgb, var(--st-accent) 28%, transparent);
+  /* The fine inlaid double line (walnut, maple, walnut) around windows and cards. */
+  --st-inlay-ring: 0 0 0 1px var(--st-inlay-dark), 0 0 0 2px var(--st-inlay-light), 0 0 0 3px var(--st-inlay-dark);
 }
