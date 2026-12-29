@@ -142,7 +142,8 @@ export default function Docket({ win, os, args }) {
     try {
       const item = await os.api.patch(`${BASE}/tasks/${id}`, fields);
       upsertTask(item);
-      if (REMINDER_FIELDS.some((k) => k in fields) && (item.remind !== undefined && item.remind !== null && item.remind !== 'none' || prev.remind)) syncReminder(item);
+      const has = (x) => x.remind !== undefined && x.remind !== null && x.remind !== 'none'; // 0 = at the due time
+      if (REMINDER_FIELDS.some((k) => k in fields) && (has(item) || has(prev))) syncReminder(item);
       return item;
     } catch (err) {
       toast(`Could not save the task: ${err.message}`, { kind: 'error', action: { label: 'Reload', onClick: load } });
