@@ -103,7 +103,34 @@ case "$(js "$TITLES")" in *"$PGN"*) ok "Cabinet opens $PGN in Scacchi" ;; *) bad
 case "$(js "$MOVES")" in *"hxg8=N"*) ok "the replay shows the moves" ;; *) bad "replay moves: $(js "$MOVES")" ;; esac
 shot 06-opened-from-cabinet
 
-# 8. Both themes.
+# 8. Back to the current game in a fresh window; play Black against the computer; draw offer; resign; Games list.
+js "import('/os/shell/store.js').then(m=>{for(const w of m.desk.get().wins)m.closeNow(w.id);return 'ok'})" >/dev/null; sleep 1
+$AB press Control+k >/dev/null; sleep 0.6; $AB keyboard type "Scacchi" >/dev/null; sleep 0.8; $AB press Enter >/dev/null
+for i in $(seq 1 20); do [ -n "$(js "document.querySelector('.chess-board') ? 'y' : ''")" ] && break; sleep 0.5; done
+case "$(js "$MOVES")" in *"hxg8=N"*) ok "a new window resumes the current game" ;; *) bad "resume: $(js "$MOVES")" ;; esac
+clickref 'button "New game"'; sleep 0.5; clickref 'radio "The computer"'; sleep 0.2; clickref 'radio "Black"'; sleep 0.2; clickref 'button "Start"'; sleep 0.5
+if waitmoves 1; then ok "as Black, the computer opens: $(js "$MOVES")"; else bad "computer did not open: $(js "$MOVES")"; fi
+[ "$(js "document.querySelectorAll('.chess-coord')[1].textContent")" = "1" ] && ok "the board is flipped for Black" || bad "not flipped"
+shot 07-as-black
+clickref 'button "Offer a draw"'; sleep 1.5
+case "$(js "(document.querySelector('.chess-note')||{}).textContent")" in *"declines"*) ok "draw offer at the start is declined" ;; *) bad "draw: $(js "(document.querySelector('.chess-note')||{}).textContent")" ;; esac
+clickref 'button "Resign"'; sleep 0.6; clickref 'button "Resign"' ; sleep 0.2
+R=$($AB snapshot -i 2>/dev/null | grep 'button "Resign"' | tail -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2); [ -n "$R" ] && $AB click "@$R" >/dev/null 2>&1; sleep 0.8
+[ "$(js "$STATUS")" = "Black resigned — White wins" ] && ok "status: Black resigned — White wins" || bad "status after resign: $(js "$STATUS")"
+clickref 'button "Games"'; sleep 1
+GL=$(js "[...document.querySelectorAll('.chess-game-sub')].map(e=>e.textContent).join(' | ')")
+case "$GL" in *"resigned"*"checkmate"*|*"checkmate"*"resigned"*) ok "Games lists finished games: $GL" ;; *) bad "games list: $GL" ;; esac
+shot 08-games
+$AB press Escape >/dev/null; sleep 0.4
+
+# 9. A puzzle: Philidor's smothered mate.
+clickref 'button "Puzzles"'; sleep 0.8; clickref 'smothered'; sleep 0.8
+mv d5 g8; sleep 1.2
+mv h6 f7; sleep 0.6
+case "$(js "$STATUS")" in *"Solved"*|*"Checkmate"*) ok "puzzle solved: $(js "$MOVES") / $(js "$STATUS")" ;; *) bad "puzzle: $(js "$MOVES") / $(js "$STATUS")" ;; esac
+shot 09-puzzle
+
+# 10. Both themes.
 js "import('/os/sdk.js').then(()=>fetch('/api/settings',{method:'PATCH',headers:{'Content-Type':'application/json','X-Requested-With':'studiolo'},body:JSON.stringify({theme:'lamplight'})})).then(r=>r.status)" >/dev/null; sleep 1.5
 shot 07-lamplight
 js "fetch('/api/settings',{method:'PATCH',headers:{'Content-Type':'application/json','X-Requested-With':'studiolo'},body:JSON.stringify({theme:'day'})}).then(r=>r.status)" >/dev/null; sleep 1

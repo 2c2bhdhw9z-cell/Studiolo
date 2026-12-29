@@ -558,7 +558,8 @@ export default function Scacchi({ win, os, args }) {
     for (let i = 0, n = startNum; i < rep.moves.length; i += 2, n++) moveRows.push(html`<li class="chess-row"><span class="chess-num">${n}.</span>${moveBtn(i)}${moveBtn(i + 1)}</li>`);
   }
 
-  const finished = games.filter((g) => g.status === 'finished' && g.mode !== 'puzzle' && g.id !== game.id).sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0));
+  const finished = [...games.filter((g) => g.id !== game.id), ...(game.mode !== 'puzzle' ? [game] : [])]
+    .filter((g) => g.status === 'finished' && g.mode !== 'puzzle').sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0));
   const canUndo = !file && game.mode !== 'puzzle' && game.sans.length > 0 && !(game.status === 'finished' && ['resign', 'agreed', 'abandoned'].includes(game.reason))
     && !(game.mode === 'computer' && game.sans.length === 1 && rep.states[0].turn !== game.human && !thinking);
 
@@ -620,7 +621,7 @@ export default function Scacchi({ win, os, args }) {
         <${Button} size="s" icon="trophy" onClick=${() => setDialog('puzzles')}>Puzzles<//>
       </div>
       <div class="chess-foot">
-        ${game.mode === 'computer' ? html`<span>You play ${SIDE[game.human]} · ${(LEVELS[game.level] || LEVELS.journeyman).label}</span>` : game.mode === 'friend' ? html`<span>Two players, one board</span>` : html`<span>Puzzle</span>`}
+        ${file ? html`<span>${file.headers && file.headers.Date && !/\?/.test(file.headers.Date) ? `Played ${file.headers.Date.replace(/\./g, '-')}` : 'Replay'}</span>` : game.mode === 'computer' ? html`<span>You play ${SIDE[game.human]} · ${(LEVELS[game.level] || LEVELS.journeyman).label}</span>` : game.mode === 'friend' ? html`<span>Two players, one board</span>` : html`<span>Puzzle</span>`}
         <span class="chess-save">${game.mode === 'puzzle' ? '' : saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : saveState === 'saved' ? 'Saved' : ''}</span>
       </div>
     </aside>
@@ -644,7 +645,7 @@ export default function Scacchi({ win, os, args }) {
         ${finished.map((g) => { const n = playerNames(g, me); return html`<li class="chess-game">
           <button class="chess-game-open" onClick=${() => reviewSaved(g)}>
             <span class="chess-game-title">${n.w} – ${n.b}</span>
-            <span class="chess-game-sub">${resultLabel(g.result)}${g.reason ? ` · ${{ checkmate: 'checkmate', stalemate: 'stalemate', threefold: 'threefold repetition', fifty: 'fifty-move rule', insufficient: 'insufficient material', resign: 'resigned', agreed: 'draw agreed', abandoned: 'left unfinished' }[g.reason] || g.reason}` : ''} · ${Math.ceil(g.sans.length / 2)} moves · ${new Date(g.endedAt || g.startedAt).toLocaleDateString()}</span>
+            <span class="chess-game-sub">${g.reason === 'abandoned' ? 'Not finished' : `${resultLabel(g.result)}${g.reason ? ` · ${{ checkmate: 'checkmate', stalemate: 'stalemate', threefold: 'threefold repetition', fifty: 'fifty-move rule', insufficient: 'insufficient material', resign: 'resigned', agreed: 'draw agreed' }[g.reason] || g.reason}` : ''}`} · ${Math.ceil(g.sans.length / 2)} ${Math.ceil(g.sans.length / 2) === 1 ? 'move' : 'moves'} · ${new Date(g.endedAt || g.startedAt).toLocaleDateString()}</span>
           </button>
           <${IconButton} icon="export" label="Export as PGN" onClick=${() => { setDialog(null); exportPGN(g); }} />
           <${IconButton} icon="trash" label="Delete" onClick=${() => deleteSaved(g)} />
