@@ -577,13 +577,15 @@ function headTail(cmd) {
   return async (args, io, c) => {
     const fixed = args.map((a) => (/^-\d+$/.test(a) ? '-n' + a.slice(1) : a));
     const { o, rest } = getopts(cmd, fixed, '', 'n');
-    const n = o.n === undefined ? 10 : Number(o.n);
+    const fromStart = cmd === 'tail' && typeof o.n === 'string' && o.n.startsWith('+'); // tail -n +2: from line 2 on
+    const n = o.n === undefined ? 10 : Number(fromStart ? o.n.slice(1) : o.n);
     if (!Number.isInteger(n) || n < 0) throw new ShellError(`${cmd}: -n needs a whole number, like -n 5.`);
     const ins = await inputs(c, io, rest, cmd);
     ins.forEach((f, k) => {
       if (ins.length > 1) io.out((k ? '\n' : '') + `==> ${f.name} <==\n`);
       const lines = splitLines(f.text);
-      io.out(joinLines(cmd === 'head' ? lines.slice(0, n) : n ? lines.slice(-n) : []));
+      if (fromStart) io.out(joinLines(lines.slice(Math.max(0, n - 1))));
+      else io.out(joinLines(cmd === 'head' ? lines.slice(0, n) : n ? lines.slice(-n) : []));
     });
     return io.code;
   };
@@ -760,7 +762,10 @@ def('mkdir', 'mkdir [-p] folder…', 'Make folders (-p also makes the missing on
     try {
       await c.sys.fs.mkdir(c.resolve(n), !!o.p);
     } catch (err) {
-      if (o.p && err.status === 409) continue;
+      if (o.p && err.status === 409) {
+        const e = await statOrNull(c, c.resolve(n)).catch(() => null);
+        if (e && e.type === 'dir') continue;
+      }
       io.err(`mkdir: ${err.status === 404 ? `the folder above “${n}” does not exist; mkdir -p makes it too.` : why(err, n)}`);
       io.code = 1;
     }
@@ -799,12 +804,14 @@ function copyMove(cmd) {
     const destPath = c.resolve(dest);
     const destEntry = await statOrNull(c, destPath);
     const intoDir = destEntry && destEntry.type === 'dir';
+    if (dest.endsWith('/') && !intoDir) throw new ShellError(destEntry ? `${cmd}: “${dest}” is a file, not a folder.` : `${cmd}: there is no folder called “${dest}”. Make it first with mkdir.`);
     if (rest.length > 2 && !intoDir) throw new ShellError(`${cmd}: when there are several things, the last name must be a folder that exists.`);
     for (const src of rest.slice(0, -1)) {
       const from = c.resolve(src);
       try {
         const e = await c.sys.fs.stat(from);
         if (from === '/') throw new ShellError(`${cmd}: Console will not ${cmd === 'cp' ? 'copy' : 'move'} your whole home folder.`);
+        if (cmd === 'mv' && (c.state.cwd + '/').startsWith(from + '/')) throw new ShellError(`mv: “${src}” is the folder you are in (or holds it); cd out of it first.`);
         if (cmd === 'cp' && e.type === 'dir' && !o.r && !o.R) throw new ShellError(`cp: “${src}” is a folder; use cp -r to copy folders.`);
         const to = intoDir ? joinPath(destPath, baseName(from)) : destPath;
         if (to === from) throw new ShellError(`${cmd}: “${src}” is already there.`);
@@ -829,6 +836,7 @@ def('rm', 'rm [-r] [-f] path…', 'Move files to the Trash (-r for folders); Cab
     const p = c.resolve(n);
     try {
       if (p === '/') throw new ShellError('rm: Console will not move your whole home folder to the Trash.');
+      if ((c.state.cwd + '/').startsWith(p + '/')) throw new ShellError(`rm: “${n}” is the folder you are in (or holds it); cd out of it first.`);
       const e = await c.sys.fs.stat(p);
       if (e.type === 'dir' && !o.r && !o.R) throw new ShellError(`rm: “${n}” is a folder; use rm -r to move a folder to the Trash.`);
       await c.sys.fs.trash(p);

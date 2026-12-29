@@ -381,3 +381,29 @@ test('a second account sees only its own files', async () => {
   assert.match(r.blocks.map((x) => x.text).join(''), /Mine/);
   assert.match(r.blocks.find((x) => x.kind === 'err').text, /no file or folder called “a.txt”/);
 });
+
+test('review fixes: tail -n +N, cp/mv into a missing folder/, rm . and .., mkdir -p over a file', async () => {
+  let { out } = await sh('tail -n +2 Documents/notes.txt');
+  assert.equal(out, 'a\na\nc\n');
+  const sys = fakeSys(SAMPLE);
+  const s = createShell(sys);
+  let r = await s.run('mv todo.txt NewFolder/');
+  assert.match(r.blocks[0].text, /no folder called “NewFolder\/”/);
+  assert.ok(sys.store.has('/todo.txt') && !sys.store.has('/NewFolder'));
+  r = await s.run('cp todo.txt Documents/notes.txt/');
+  assert.match(r.blocks[0].text, /is a file, not a folder/);
+  await s.run('cd Documents');
+  r = await s.run('rm -r .');
+  assert.match(r.blocks[0].text, /folder you are in/);
+  r = await s.run('rm -r ..');
+  assert.match(r.blocks[0].text, /will not move your whole home/);
+  r = await s.run('mv . elsewhere');
+  assert.match(r.blocks[0].text, /folder you are in/);
+  assert.ok(sys.store.has('/Documents'));
+  // mkdir -p over a file reports the server's refusal; over a folder it stays quiet.
+  sys.fs.mkdir = async (p) => { if (sys.store.has(p)) throw Object.assign(new Error('That name is taken.'), { status: 409 }); throw Object.assign(new Error('“notes.txt” is a file, so a folder cannot go inside it.'), { status: 409 }); };
+  r = await s.run('mkdir -p notes.txt/sub');
+  assert.match(r.blocks[0].text, /is a file/);
+  r = await s.run('mkdir -p Letters');
+  assert.equal(r.blocks.length, 0);
+});
