@@ -3,7 +3,7 @@
 - Tester: os-tester-3, 08:06 to 08:50 UTC, 2026-12-29. Build: `main` at 1700172 (branch `os-tester-3/w9`), `node server/index.js` with a fresh `DATA_DIR` per app run, agent-browser at 1440x900, browser zone UTC.
 - Accounts: demo / demo, demo again in a second browser session per app, and "otto" (registered in his own session) per app.
 - Method: real mouse clicks at element centres (right button for context menus), mouse drags for pieces, thumbnails, the image and its handle, `agent-browser dblclick` for double-clicks, `agent-browser download` on Cabinet's Download menu item, and keys with `press` (one press per character for typed text). The native `<select>` menus (Scacchi Level; Proscenio Text size, Layout, Theme) were set with `agent-browser select`, the only way to pick from a native list in headless Chrome. `eval` only read state (DOM, files API) and never clicked or typed.
-- Runs: `S2.sh` (Scacchi, port 18116), `P1.sh` and `P2.sh` (Proscenio, port 18216, P2 on P1's data after a server restart), `S3.sh` and `P3.sh` (follow-ups on the same data). Scripts and logs: `/projects/sandbox/ops/os-tester-3/w9/`. Screenshots: `/projects/sandbox/ops/shots/os-tester-3/w9/` (`T*`/`U*` Scacchi, `P*` Proscenio).
+- Runs: `S2.sh` (Scacchi, port 18116), `P1.sh` and `P2.sh` (Proscenio, port 18216, P2 on P1's data after a server restart), `S3.sh`, `P3.sh` and `P4.sh` (follow-ups on the same data). Scripts and logs: `/projects/sandbox/ops/os-tester-3/w9/`. Screenshots: `/projects/sandbox/ops/shots/os-tester-3/w9/` (`T*`/`U*` Scacchi, `P*` Proscenio).
 - Discarded: `S1.sh` (my App Cabinet helper used `click @ref`, which closed the App Cabinet without opening Scacchi; a real mouse click on the tile opened it every time, D01-D04), and the end of `P1.sh` after the presenter view (my script stayed in the presenter tab). Those parts were redone in `S2.sh` and `P2.sh`/`P3.sh`.
 - `agent-browser errors` printed nothing in any session.
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right. **FAIL** = could not be done as written.
@@ -46,7 +46,7 @@
 | 10 | Duplicate and delete | PASS | P16-undo-delete | Duplicate slide put a copy of slide 1 right after it (7 slides). Delete slide removed it (6), and Ctrl+Z brought it back (7). |
 | 11 | Themes | PASS | P17-lapis, P18-parchment, P19-fresco | Lapis Night under "Theme (whole deck)" changed all 7 thumbnails and the canvas at once. Parchment and Fresco were saved too. |
 | 12 | Undo and redo | PASS | P17-lapis | With focus still on the theme menu, Ctrl+Z brought back Intarsia and Ctrl+Shift+Z brought back Lapis Night (both saved). |
-| 13 | Present | PASS | P20-present, P21-present-notes | With slide 3 selected, Present started at "1 / 7", in full screen (`document.fullscreenElement` set), 1440×900. ArrowRight gave 2, Space 3, a click 4, ArrowLeft 3. N showed the "Notes" panel and N again hid it. Escape left the show. |
+| 13 | Present | PASS | P20-present, P21-present-notes, P45-present-notes-sample | With slide 3 selected, Present started at "1 / 7", in full screen (`document.fullscreenElement` set), 1440×900. ArrowRight gave 2, Space 3, a click 4, ArrowLeft 3. N showed the "Notes" panel and N again hid it. In the sample deck, N on slide 1 showed its notes ("Welcome everyone. In the next ten minutes…"). Escape left the show. |
 | 14 | Presenter view | PASS | P31-presenter, P33-main-follows | A second window "Presenter view — Talk" showed "Slide 6 of 7", Now, Next, Notes and a timer (00:02, then 00:04). Next and ← there moved the main window's show 6/7 → 7/7 → 6/7, and slide 7's notes appeared. The main window was not in full screen (as the author says); the line does not claim it. |
 | 15 | Export HTML | PASS | P37-export-dialog, P42-export-sample, P40-context-menu, P43-downloaded-slide3 | Export ▸ HTML file… opened in Documents with the deck's name, and Save wrote it there. For the sample deck the file has 7 slides and both pictures as JPEG data URLs (1.2 MB, no server links). Cabinet > right-click ▸ Download saved the file, and opened from disk it went 1 / 7 → 2 / 7 → 3 / 7 with ArrowRight (pictures shown). |
 
@@ -69,10 +69,11 @@
 | J5s | Later moves saved (Scacchi) | PASS | T03-after-reload, T04-second-session | Every move after the first save was there after the reload and in the second session. |
 
 ## Bugs and notes (worst first)
-1. Proscenio: switching a Two columns slide to Title and text hides the right column's text. "Gubbio" is no longer on the slide (P34), though the file keeps it under `blocks.right`. I did not try switching back. The line only claims the title and left text, so it passes.
-2. Scacchi: the "Finished games" list also shows unfinished games as "Not finished" (T20). This is by design per the author, but the heading says "Finished games".
-3. Harness, not the app: `agent-browser click @ref` on the Scacchi tile (low in the App Cabinet) closed the App Cabinet without opening Scacchi (D01, D02). A real mouse click on the tile centre opened it every time (D03, T01, U04), and so did Ctrl+K.
-4. Not tried: Print or save as PDF (no lines). Fullscreen did engage for Present in the headless browser; the presenter view's main window was not full screen, as documented.
+1. Proscenio: switching a Two columns slide to Title and text hides the right column's text. "Gubbio" is no longer on the slide (P34), but the file keeps it under `blocks.right`, and switching back to Two columns shows it again (P44). Nothing is lost. The line only claims the title and left text, so it passes.
+2. Proscenio presenter view: in the headless browser the second window was 800 × 509 px, and the Next slide was cut off at the right edge with a horizontal scrollbar (P31). It is still readable, and the line passes.
+3. Scacchi: the "Finished games" list also shows unfinished games as "Not finished" (T20). This is by design per the author, but the heading says "Finished games".
+4. Harness, not the app: `agent-browser click @ref` on the Scacchi tile (low in the App Cabinet) closed the App Cabinet without opening Scacchi (D01, D02). A real mouse click on the tile centre opened it every time (D03, T01, U04), and so did Ctrl+K.
+5. Not tried: Print or save as PDF (no lines). Fullscreen did engage for Present in the headless browser; the presenter view's main window was not full screen, as documented.
 
 ## Final lines for FEATURES.md (all reproduced as written)
 
