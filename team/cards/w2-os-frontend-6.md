@@ -33,12 +33,12 @@ In the real browser on your port: click a cell and type 777 then Enter; type `=6
 Fill in the Report section below and commit: what you built, 12 to 15 proposed feature lines under `## Abacus`, known gaps, requests.
 
 ## Report
-(filled in by os-frontend-6, updated 03:28 UTC; branch `os-frontend-6/w2`)
+(filled in by os-frontend-6, final 03:30 UTC; branch `os-frontend-6/w2`)
 
 ### What I built
 All of it is in `web/apps/abacus/`, plus `tests/unit/abacus-engine.test.mjs`.
 
-- `engine.js` (about 1,100 lines, no DOM, my own code) handles parsing with Excel precedence (`-2^2` = 4, `^` left-associative, `%` postfix, `&`, all comparisons). It reads `A1`, `$A$1`, `A1:B5`, `Sheet2!A1` and `'My sheet'!A1`. It has the 36 card functions plus CONCATENATE, and the errors `#DIV/0! #REF! #NAME? #VALUE! #CYCLE! #N/A #NUM! #ERROR!`. Each workbook version is computed lazily with memoisation and cycle detection, so every dependent formula updates at once. The engine also rewrites references for copy/fill (`shiftFormula`), for inserting and deleting rows or columns (ranges grow and shrink, deleted refs become `#REF!`) and for renaming or deleting sheets. Number formats come from `Intl`. It has a CSV/TSV parser and writer. **17 unit tests** cover all of this: `node --test tests/unit/abacus-engine.test.mjs` gives 17 pass, 0 fail.
+- `engine.js` (about 1,100 lines, no DOM, my own code) handles parsing with Excel precedence (`-2^2` = 4, `^` left-associative, `%` postfix, `&`, all comparisons). It reads `A1`, `$A$1`, `A1:B5`, `Sheet2!A1` and `'My sheet'!A1`. It has the 36 card functions plus CONCATENATE, and the errors `#DIV/0! #REF! #NAME? #VALUE! #CYCLE! #N/A #NUM! #ERROR!`. Each workbook version is computed lazily with memoisation and cycle detection, so every dependent formula updates at once. The engine also rewrites references for copy/fill (`shiftFormula`), for inserting and deleting rows or columns (ranges grow and shrink, deleted refs become `#REF!`) and for renaming or deleting sheets. Number formats come from `Intl`. It has a CSV/TSV parser and writer. **18 unit tests** cover all of this: `node --test tests/unit/abacus-engine.test.mjs` gives 18 pass, 0 fail.
 - `app.js` has the following parts:
   - **Grid:** a virtual grid with at least 52 columns and 500 rows, which grows when data goes past that. Only the visible cells are in the DOM (checked: scrolled to AT494, only rows 485–500 and columns AP–AZ render). It has sticky headers, a name box (type `B3` or `A1:C5` and press Enter to jump) and a formula bar.
   - **Editing:** a hidden "keyboard sink" input sits at the active cell. Typing replaces the cell and no keystroke is lost. Enter, Tab and their Shift versions move. Arrows commit in typing mode. F2 or double-click edits inside the cell, and F2 toggles between the two modes. Escape cancels. Delete or Backspace clears the selection. Ctrl+A, Home, Ctrl+Home and PageUp/PageDown work. Clicking cells while typing a formula inserts references (point mode).
@@ -110,7 +110,7 @@ All of it is in `web/apps/abacus/`, plus `tests/unit/abacus-engine.test.mjs`.
   - A cut whose sheet was deleted is forgotten.
   - CSV save and export write numbers at full precision.
   - Leaving the page also sends edits that were waiting behind a running save.
-  - Still open: the deep-chain recursion described under Known gaps.
+  - Deep fill-down chains: each sheet is now evaluated top to bottom first, with a new 5,000-cell unit test.
 - `agent-browser errors` was empty after every run, and the console had no errors.
 
 ### Proposed feature lines
@@ -146,7 +146,7 @@ None. The engine, charts and grid are my own code, and no outside assets are use
 
 ### Known gaps
 - Charts keep their pixel position when columns or rows are resized or inserted. Their data ranges do adjust.
-- A chain of more than about 1,000 formulas that each depend on the one before (for example `=A1+1` filled down 3,000 rows) can overflow the recursive evaluator. Those cells show `#CYCLE!` instead of a value. Normal sheets are far from this.
+- Fill-down chains of any length now evaluate, because each sheet is calculated top to bottom first (a unit test covers 5,000 cells). A chain of more than about 1,000 formulas that point *downwards* (A1 `=A2+1`, A2 `=A3+1`, …) can still overflow the recursive evaluator and show `#CYCLE!`.
 - These are not supported:
   - whole-column references like `A:A`
   - named ranges and array formulas
