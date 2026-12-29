@@ -21,7 +21,7 @@ Start the server on your port with a fresh `DATA_DIR` and check in the real brow
 Fill in the Report section and commit: what you added, the CREDITS block, sizes, anything you could not get.
 
 ## Report
-(filled in by os-backend-4, 06:15 UTC. Every P1 item is done and P2 is done with tests.)
+(filled in by os-backend-4, 06:25 UTC. Every P1 item is done and P2 is done with tests.)
 
 ### What I added
 - **Library** (`web/apps/lectern/seed/files/Library/`, 6 books, 2,349,698 bytes): *The Prince* (Marriott, with introduction, 33 `##` sections), *Inferno* (Longfellow, 34 cantos titled with their contents line), *Shakespeare's Sonnets* (154), *Three Hundred Aesop's Fables* (Townsend, 316 sections with preface, life and footnotes), *The Autobiography of Benvenuto Cellini* (Symonds, complete, Book One and Two chapters), and Vasari's *Lives*, Volume IV (de Vere; 20 Lives including Leonardo, Giorgione, Correggio, Bramante and Raphael, without illustration captions and index). The converter keeps one `#` title, puts a short italic header paragraph under it (author, dates, translator, Project Gutenberg URL), turns chapters into `##`, joins prose paragraphs and keeps verse line by line with CommonMark hard breaks (two trailing spaces). It removes the Gutenberg header, footer, contents lists and Aesop's index.
@@ -46,11 +46,11 @@ Fill in the Report section and commit: what you added, the CREDITS block, sizes,
 - `node --test 'tests/api/*.test.mjs'`: 56/56 pass, including the new `tests/api/fs-send.test.mjs` (8 tests on port 18105, including the full-recipient case with a small quota). `node --test 'tests/unit/*.test.mjs'`: 85/85 pass, including the new `tests/unit/seed-content.test.mjs` (4 tests: sizes, clean Markdown, JPEG dimensions, WAV format and tags, every file credited, generator byte-identical).
 - `tests/e2e/smoke.sh 18105` printed SMOKE PASS and `tests/e2e/easel.sh 18105` printed EASEL PASS, both with the new seeds.
 - **Real browser, fresh `DATA_DIR`, signed in as demo:**
-  - `/api/fs/list` shows the 5 books, 9 JPEGs and 4 WAVs, and `/api/fs/read` serves the Inferno as `text/markdown`.
+  - `/api/fs/list` shows the books, 9 JPEGs and 4 WAVs, and `/api/fs/read` serves the Inferno as `text/markdown`. A final check at 06:24 listed all 6 books and served the Vasari.
   - Every picture decodes at its expected size.
   - An `<audio>` element for the Pavana reported `duration` 49, `play()` resolved, and `currentTime` was 2.57 s after 2.5 s. All four tracks load their metadata (49.00, 42.74, 42.38, 43.15 s).
   - Cabinet's Preview shows the School of Athens at 1600 × 1242 and plays the Saltarello (0:42). `agent-browser errors` was empty.
-- Screenshots in `/projects/sandbox/ops/shots/os-backend-4/`: `music-playing.png`, `picture-antonello.png`, `book-sonnets.png`, `cabinet-pictures.png`, `cabinet-preview-picture.png`, `cabinet-preview-music.png`, `picture-carpaccio.png`. A last fresh-start check at 06:22 decoded all 9 JPEGs at their sizes, Carpaccio at 1600 × 1072, and played the Bassa danza (43.15 s, `play()` resolved).
+- Screenshots in `/projects/sandbox/ops/shots/os-backend-4/`: `music-playing.png`, `picture-antonello.png`, `book-sonnets.png`, `cabinet-pictures.png`, `cabinet-preview-picture.png`, `cabinet-preview-music.png`, `picture-carpaccio.png`, `book-vasari.png`. A last fresh-start check at 06:22 decoded all 9 JPEGs at their sizes, Carpaccio at 1600 × 1072, and played the Bassa danza (43.15 s, `play()` resolved).
 
 ### Proposed feature lines
 ## Cabinet
@@ -73,9 +73,9 @@ Fill in the Report section and commit: what you added, the CREDITS block, sizes,
 
 ### Known problems and requests
 - **Only new accounts get these seeds.** Seeding runs on `user:created`, so accounts in an existing data folder do not get the new files. The demo server needs a fresh `DATA_DIR`, or the demo account must be recreated.
-- Each account now starts with about 14.1 MB of sample files (books 2.35 MB, pictures 3.94 MB, music 7.82 MB) ("13 MB of 1 GB used" in Cabinet).
+- Each account now starts with about 14.1 MB of sample files (books 2.35 MB, pictures 3.94 MB, music 7.82 MB). `/api/fs/usage` reports 14,125,162 bytes for a fresh demo account.
 - **Request to the Cabinet seat:** add "Send to…" on a file, calling `POST /api/fs/send { path, to }`. Take people from `/api/users` and show the server's error text as it is.
-- **Request to the Loggia and Cabinet seats:** `/api/fs/thumb` returns the full picture (no resizing). Lazy-load grid thumbnails, or ask a server seat for real resizing; 9 pictures are about 3.8 MB.
+- **Request to the Loggia and Cabinet seats:** `/api/fs/thumb` returns the full picture (no resizing). Lazy-load grid thumbnails, or ask a server seat for real resizing; 9 pictures are about 3.9 MB.
 - **Request to the Lectern seat:** render with the vendored `marked`. `##` headings are the chapters, verse uses two trailing spaces for line breaks, and the italic paragraph under the title is the book's front matter.
 - **Request to the Cantoria seat:** read titles from the WAV `LIST/INFO` chunk (INAM, IART, IPRD, ITRK). `tests/unit/seed-content.test.mjs` has a 30-line parser to copy. File names start with the track number.
 - `/api/fs/send` has no rate limit, so a user could fill someone's Downloads with copies (the same exposure as Letters attachments).
