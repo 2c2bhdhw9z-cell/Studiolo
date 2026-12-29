@@ -244,6 +244,8 @@ export const ICONS = {
   activity: g('<path d="M3 12h4l2.5-6.5 5 13 2.5-6.5h4"/>'),
   // The brand mark as a single-colour glyph: the eight-point certosina star with its boss.
   mark: g(`<path d="${star(12, 12, 9.75, 4.25)}"/>${dot(12, 12, 1.75)}`),
+  // A cupboard with two doors: the App Cabinet button and the Cabinet app.
+  cabinet: g(`<rect x="4.5" y="3.5" width="15" height="15.5" rx="1.5"/><path d="M12 3.5V19M6 19v2M18 19v2"/>${dot(9.75, 11.25, 1.25)}${dot(14.25, 11.25, 1.25)}`),
 };
 
 if (isMain(import.meta.url)) writeSet('ui', ICONS);
