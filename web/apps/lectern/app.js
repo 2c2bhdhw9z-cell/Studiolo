@@ -385,10 +385,18 @@ function Reader({ os, win, path, onShelf }) {
     };
   }, [id]);
 
+  const prefPending = useRef({});
+  function flushPrefs() {
+    clearTimeout(prefTimer.current);
+    const all = prefPending.current;
+    prefPending.current = {};
+    if (Object.keys(all).length) os.settings.set(all).catch((err) => toast(`Could not keep the setting: ${err.message}`, { kind: 'error' }));
+  }
   function setPref(k, v) {
     setPrefs((p) => ({ ...p, [k]: v }));
+    prefPending.current[KEY(k)] = v;
     clearTimeout(prefTimer.current);
-    prefTimer.current = setTimeout(() => os.settings.set(KEY(k), v).catch((err) => toast(`Could not keep the setting: ${err.message}`, { kind: 'error' })), 300);
+    prefTimer.current = setTimeout(flushPrefs, 300);
   }
 
   // ---- progress
@@ -412,7 +420,7 @@ function Reader({ os, win, path, onShelf }) {
   }
   useEffect(() => () => {
     flushSave();
-    clearTimeout(prefTimer.current);
+    flushPrefs();
   }, []);
   useEffect(() => win.onBeforeClose(async () => {
     await flushSave();
@@ -470,7 +478,8 @@ function Reader({ os, win, path, onShelf }) {
     if (!g || !book || !book.blocks.length) return;
     const n = g.f.children.length;
     let top = firstFrom(g, g.start);
-    if (top >= n || startOf(g, top) >= g.start + g.size - 1) top = Math.max(0, top - 1);
+    // Pages: the first block that starts on this page. Scroll: the block partly visible at the top.
+    if (top >= n || startOf(g, top) >= g.start + g.size - 1 || (!paged && top > 0 && startOf(g, top) > g.start + 24)) top = Math.max(0, top - 1);
     const lastIn = Math.max(top, firstFrom(g, g.start + g.size) - 1);
     const pages = pageCount(g);
     const page = paged ? Math.round(g.start / step) : 0;

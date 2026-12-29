@@ -2,7 +2,8 @@
 // A block is { type: 'h1'|'h2'|'h3'|'p'|'quote'|'li'|'hr', text, em: [[start, end]], strong: [[start, end]] }.
 // Inline marks are removed from `text`, so highlight and search offsets are plain character offsets.
 
-const CHAPTER_RE = /^(chapter|book|part|volume|letter|act|canto|stave|section)\s+([0-9]+|[ivxlcdm]+|the\s+\w+|[a-z]+(-[a-z]+)?)\b[\s.:—-]*(.*)$/i;
+const NUMBER_WORDS = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|last|final';
+const CHAPTER_RE = new RegExp(`^(chapter|book|part|volume|letter|act|canto|stave|section)\\s+([0-9]+|[ivxlcdm]+|(?:the\\s+)?(?:${NUMBER_WORDS})(?:[-\\s](?:${NUMBER_WORDS}))?)\\b[\\s.:—-]*(.*)$`, 'i');
 const NAMED_RE = /^(preface|introduction|prologue|epilogue|foreword|afterword|appendix|conclusion|postscript|dedication)\b[\s.:]*$/i;
 
 // A stable data id for a file path: two FNV-1a hashes, 17 characters.
@@ -101,8 +102,9 @@ function unshout(s) {
   if (/\p{Ll}/u.test(s) || !/\p{Lu}{2}/u.test(s)) {
     return s.replace(/^(CHAPTER|BOOK|PART|VOLUME|LETTER|ACT|CANTO|STAVE|SECTION|PREFACE|INTRODUCTION|PROLOGUE|EPILOGUE|FOREWORD|AFTERWORD|APPENDIX|CONCLUSION|POSTSCRIPT|DEDICATION)\b/, (w) => w[0] + w.slice(1).toLowerCase());
   }
-  return s.toLowerCase().split(/(\s+)/).map((w, i) => {
-    if (/^[ivxlcdm]+[.:]?$/.test(w) && w.length <= 6 && i > 0) return w.toUpperCase();
+  const words = s.toLowerCase().split(/(\s+)/);
+  return words.map((w, i) => {
+    if (i > 1 && /^(chapter|book|part|volume|letter|act|canto|stave|section)$/.test(words[i - 2]) && /^[ivxlcdm]+[.:]?$/.test(w)) return w.toUpperCase();
     if (i > 0 && SMALL.has(w)) return w;
     return w.replace(/^(\P{L}*)(\p{L})/u, (m, pre, ch) => pre + ch.toUpperCase());
   }).join('');
@@ -112,7 +114,8 @@ const nameOf = (path) => String(path || '').split('/').pop().replace(/\.[^.]+$/,
 
 function authorFrom(text) {
   const m = /^(?:by|written by|von|par|di|de)\s+(.{2,80})$/i.exec(text.trim()) || /^author\s*:\s*(.{2,80})$/i.exec(text.trim());
-  return m ? m[1].replace(/[.,;]+$/, '').trim() : '';
+  const name = m ? m[1].replace(/[.,;]+$/, '').trim() : '';
+  return /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 8 ? name : '';
 }
 
 export function parseMarkdown(src, path) {
@@ -195,10 +198,10 @@ export function parseText(src, path) {
       // "CHAPTER I." then a short title line in its own paragraph.
       const nxt = paras[j + 1];
       const own = CHAPTER_RE.exec(first);
-      const bare = !!own && !String(own[4] || '').trim();
+      const bare = !!own && !String(own[3] || '').trim();
       const shortTitle = nxt && nxt.length === 1 && nxt[0].length <= 60 && (!/[.!?,;:]$/.test(nxt[0]) || (/[!?]$/.test(nxt[0]) && nxt[0].split(/\s+/).length <= 6));
       if (p.length === 1 && bare && shortTitle && !CHAPTER_RE.test(nxt[0]) && /^[\p{Lu}"'“‘]/u.test(nxt[0])) {
-        title = `${first.replace(/[.:]+$/, '')}. ${nxt[0]}`;
+        title = `${unshout(first.replace(/[.:]+$/, ''))}. ${nxt[0]}`;
         j += 1;
       }
       blocks.push(plainBlock('h2', unshout(title)));
@@ -222,7 +225,7 @@ function finish(blocks, path, meta) {
   if (!author) {
     const from = h1 >= 0 ? h1 + 1 : 0;
     for (let j = from; j < Math.min(blocks.length, from + 4); j += 1) {
-      const a = blocks[j].text.length <= 90 ? authorFrom(blocks[j].text) : '';
+      const a = blocks[j].type === 'p' && blocks[j].text.length <= 90 ? authorFrom(blocks[j].text) : '';
       if (a) {
         author = a;
         blocks[j] = { ...blocks[j], byline: true };
