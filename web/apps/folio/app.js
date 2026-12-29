@@ -1479,6 +1479,7 @@ export default function Folio({ win, os, args }) {
 
     <${Dialog} open=${!!linkDlg} title=${linkDlg?.editing ? 'Edit link' : 'Insert link'} onClose=${() => (setLinkDlg(null), refocus())}
       footer=${html`${linkDlg?.editing && html`<${Button} variant="danger" onClick=${removeLink}>Remove link<//>`}
+        ${linkDlg?.editing && normUrl(linkDlg.href) && html`<${Button} icon="external" onClick=${() => window.open(normUrl(linkDlg.href), '_blank', 'noopener,noreferrer')}>Open link<//>`}
         <${Button} onClick=${() => (setLinkDlg(null), refocus())}>Cancel<//><${Button} variant="primary" onClick=${applyLink}>${linkDlg?.editing ? 'Save' : 'Insert'}<//>`}>
       ${linkDlg &&
       html`<form class="fo-form" onSubmit=${(e) => (e.preventDefault(), applyLink())}>
