@@ -1,0 +1,14 @@
+{
+  "id": "commonplace",
+  "name": "Commonplace",
+  "subtitle": "Notes",
+  "icon": "/theme/icons/apps/commonplace.svg",
+  "entry": "/apps/commonplace/app.js",
+  "css": "/apps/commonplace/app.css",
+  "fileTypes": [".md"],
+  "size": { "w": 1060, "h": 640 },
+  "minSize": { "w": 640, "h": 360 },
+  "single": false,
+  "category": "work",
+  "order": 20
+}
