@@ -28,7 +28,7 @@ Fill in the Report section below and commit: what you made, the contrast numbers
 
 ### What I made (all in `web/theme/`)
 - `tokens.css`: every value refined for `day` (plaster, parchment, pear and maple, walnut ink) and `lamplight` (walnut in shadow, candle-warm parchment ink). The six pigments are tuned per theme: deep pigments with parchment-white ink by day, lit pigments with walnut ink by lamplight. No token renamed. Added: `--st-text-xxl`, `--st-leading`, `--st-leading-tight`, `--st-tracking-caps`, `--st-control-h`, `--st-inlay-w`, `--st-ease`, `--st-dur-1`, `--st-dur-2`, `--st-frame`, `--st-inlay-light`, `--st-inlay-dark`, `--st-inlay-ring` (the walnut-maple-walnut double line), `--st-line-input`, `--st-shelf`, `--st-shelf-ink`, `--st-scrim`, `--st-accent-strong`, and `--st-wall-image` (in walls.css). Changed on purpose: the type scale is one step larger (`--st-text-m` is 15 px, because Alegreya Sans has a small x-height) and the radii are smaller (3/6/10 px, like woodwork). `data-theme` and `data-accent` also work on inner elements.
-- `fonts.css` + `fonts/`: 9 latin woff2 files (EB Garamond 400, 400 italic, 600; Alegreya Sans 400, 400 italic, 500, 700; IBM Plex Mono 400, 600) and the three OFL licence texts. Weight 600 in Alegreya Sans maps to Medium on purpose, which keeps it calm.
+- `fonts.css` + `fonts/`: 9 faces (EB Garamond 400, 400 italic, 600; Alegreya Sans 400, 400 italic, 500, 700; IBM Plex Mono 400, 600), each as a latin and a latin-ext woff2 with `unicode-range`, so latin-ext downloads only when a page contains such letters (checked: "Łukasz Ştefan" loaded the Alegreya Sans latin-ext file). The three OFL licence texts are included. Weight 600 in Alegreya Sans maps to Medium on purpose, which keeps it calm.
 - `base.css`: reset, body, display-face headings, links, `::selection`, `:focus-visible` ring, thin themed scrollbars, native buttons, inputs, selects, textareas, checkboxes, tables (small-caps heads), code, kbd, the inlaid `<hr>`, reduced motion. Every element rule uses `:where()`, so any class from the shell, the UI kit or an app wins without `!important`. Helpers: `.st-display`, `.st-smallcaps`, `.st-muted`, `.st-faint`, `.st-inlay`, `.st-primary`.
 - `studiolo.css`: imports tokens, fonts, base, walls in that order. The first-version shell classes are kept and restyled on the tokens (sign-in card, cornice, window, title bar). `.boot` still works.
 - `walls/`: `certosina` (default), `spina`, `cubi`, `graticola`, `intonaco`. Each has `-day.svg` and `-lamplight.svg`, plus `walls.json` with `{ id, name, description }`. `walls.css` picks the file for the current theme: `class="st-wall" data-wall="<id>"`.
@@ -81,10 +81,10 @@ The following lines need the shell and Settings to wire up themes and walls firs
 - Lamplight accents are lit pigments with dark walnut ink on them, so `--st-accent` passes AA both as a button fill and as link text in both themes.
 - `--st-focus` is the accent itself. On dark chrome (cornice, shelf) the ring uses `--st-cornice-ink` instead, because a deep day pigment does not show on walnut. `studiolo.css` already does this for `.topbar`.
 - Field borders get a new token `--st-line-input` (3:1 or more). `--st-line-strong` stays decorative, at about 2.2:1.
-- I vendored only the latin subset to keep the download small (about 210 KB for all nine faces).
+- Latin and latin-ext only, to keep the download small: about 210 KB for the latin files, and latin-ext loads on demand.
 
 ### Known problems
-- Only the latin subset is vendored. Letters outside it (for example ł, ő, ș, Greek, Cyrillic) fall back to the next font in the stack.
+- Greek and Cyrillic are not vendored. They fall back to the next font in the stack.
 - Small caps are synthesized by the browser where the font subset lacks true small capitals. They look right in the screenshots.
 - The first-version shell rules in `studiolo.css` (`.topbar`, `.window`, `.titlebar`, `.signin*`, `.app-button`, `.welcome`) should be deleted once the new shell has its own CSS. Keep `.boot`.
 
