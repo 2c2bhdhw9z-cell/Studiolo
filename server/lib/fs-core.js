@@ -80,6 +80,24 @@ function decodeEntity(all, e) {
   return n > 0 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff) ? String.fromCodePoint(n) : all;
 }
 
+/** The ">" that ends the tag opened at `lt`, skipping quoted attribute values; -1 if a quote never closes. */
+function quotedTagEnd(html, lt) {
+  let quote = '';
+  let last = '';
+  for (let j = lt + 1; j < html.length; j++) {
+    const c = html[j];
+    if (quote) {
+      if (c === quote) {
+        quote = '';
+        last = c;
+      }
+    } else if (c === '>') return j;
+    else if ((c === '"' || c === "'") && last === '=') quote = c;
+    else if (c !== ' ' && c !== '\t' && c !== '\n' && c !== '\r' && c !== '\f') last = c;
+  }
+  return -1;
+}
+
 /**
  * The words of an HTML fragment: tags dropped, block tags read as line breaks, comments, scripts
  * and styles skipped, entities decoded. One forward pass (no regex over the whole fragment), so a
@@ -88,6 +106,7 @@ function decodeEntity(all, e) {
 function htmlText(html) {
   if (typeof html !== 'string') return '';
   const out = [];
+  let quotes = true; // read quoted attribute values until one never closes, then plain ">" (stays linear)
   let i = 0;
   while (i < html.length) {
     const lt = html.indexOf('<', i);
@@ -102,7 +121,11 @@ function htmlText(html) {
       i = end + 3;
       continue;
     }
-    const gt = html.indexOf('>', lt + 1);
+    let gt = quotes ? quotedTagEnd(html, lt) : -1;
+    if (gt < 0) {
+      quotes = false;
+      gt = html.indexOf('>', lt + 1);
+    }
     if (gt < 0) {
       out.push(html.slice(lt)); // a "<" that opens no tag is text
       break;

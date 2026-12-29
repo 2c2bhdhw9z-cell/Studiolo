@@ -9,9 +9,11 @@ function checkRate(HttpError, key) {
     throw new HttpError(429, 'Too many wrong attempts. Wait a few minutes and try again.', 'rate_limited');
   }
 }
+let lastPrune = 0;
 function noteFailure(key) {
   const now = Date.now();
-  if (failures.size >= 10_000) {
+  if (failures.size >= 10_000 && now - lastPrune >= 60_000) {
+    lastPrune = now; // at most once a minute, so a full table does not cost a scan per request
     for (const [k, f] of failures) if (f.until <= now) failures.delete(k); // forget windows that are over
   }
   const f = failures.get(key);
