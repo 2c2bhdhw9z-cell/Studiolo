@@ -510,13 +510,17 @@ export default function Docket({ win, os, args }) {
     setDropHint(null);
     placeAt(d, list, i + (after ? 1 : 0));
   }
+  // Chrome decides whether a drop is accepted from dragenter when the pointer has just entered the
+  // element (dragover only follows on the next move), so both events must accept the drag.
+  const targetOver = (e, target) => {
+    if (!dragRef.current) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dropHint?.target !== target) setDropHint({ target });
+  };
   const targetProps = (target, apply) => ({
-    onDragOver: (e) => {
-      if (!dragRef.current) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      if (dropHint?.target !== target) setDropHint({ target });
-    },
+    onDragEnter: (e) => targetOver(e, target),
+    onDragOver: (e) => targetOver(e, target),
     onDragLeave: () => dropHint?.target === target && setDropHint(null),
     onDrop: (e) => {
       const d = draggedTask();
@@ -573,6 +577,7 @@ export default function Docket({ win, os, args }) {
       data-id=${t.id}
       onClick=${() => { setSelectedId(t.id); setOpenId(t.id); }}
       onContextMenu=${(e) => { setSelectedId(t.id); showContextMenu(e, taskMenu(t)); }}
+      onDragEnter=${(e) => rowDragOver(e, t)}
       onDragOver=${(e) => rowDragOver(e, t)}
       onDrop=${(e) => rowDrop(e, t)}
       ...${dragProps(t)}
@@ -742,6 +747,20 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
   const [notes, setNotes] = useState(task.notes || '');
   const [sub, setSub] = useState('');
   const editing = useRef({ title: false, notes: false });
+  const dateInput = useRef(null);
+  // A native date field reads '' while one of its parts is incomplete (validity.badInput), and a year
+  // being typed key by key passes through 0002, 0020, 0202. Save only complete dates, so typing a
+  // new date keeps the time; emptying the whole field on purpose still clears the date and time.
+  function changeDue(v) {
+    if (!v) {
+      if (dateInput.current?.validity?.badInput) return;
+      onPatch({ due: null, time: null });
+      return;
+    }
+    const year = Number(v.slice(0, 4));
+    if (!(year >= 1900 && year <= 2999)) return;
+    onPatch({ due: v });
+  }
   const timers = useRef({});
   const latest = useRef({});
   latest.current = { title, notes, onPatch, task };
@@ -797,7 +816,7 @@ function Detail({ task, lists, now, onPatch, onToggle, onDelete, onClose }) {
         onInput=${(e) => { setNotes(e.currentTarget.value); schedule('notes'); }}></textarea>
 
       <div class="dk-detail__row">
-        <${DateField} label="Due date" value=${key || ''} onChange=${(v) => onPatch(v ? { due: v } : { due: null, time: null })} />
+        <${DateField} label="Due date" value=${key || ''} inputRef=${dateInput} onChange=${changeDue} />
         <${TimeField} label="Time" value=${task.time || ''} onChange=${(v) => onPatch(v && !key ? { time: v, due: toDateKey(new Date()) } : { time: v || null })} />
       </div>
       ${(key || task.time) && html`<div class="dk-detail__quick">
