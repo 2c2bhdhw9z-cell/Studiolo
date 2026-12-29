@@ -31,10 +31,21 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 
 ### What I built
 - `server/routes/mail.js` (Letters API), `server/routes/chat.js` (Salon API), `server/lib/residents.js` (the two residents).
-- Tests: `tests/api/mail.test.mjs` (10 tests, port 18104 or `MAIL_TEST_PORT`), `tests/api/chat.test.mjs` (8 tests, port 18119 or `CHAT_TEST_PORT`), shared helpers `tests/api/lib/harness.mjs`. Whole suite `node --test "tests/**/*.test.mjs"`: 95/95 pass, files run in parallel.
+- Tests:
+  - `tests/api/mail.test.mjs`: 10 tests, port 18104 (`MAIL_TEST_PORT`).
+  - `tests/api/chat.test.mjs`: 8 tests, port 18119 (`CHAT_TEST_PORT`).
+  - `tests/api/mailchat-input.test.mjs`: sends about 1,000 malformed requests to every Letters and Salon endpoint and checks none gets a 500. Port 18120 (`MAILCHAT_TEST_PORT`).
+  - `tests/api/lib/harness.mjs`: shared helpers.
+  - The whole suite, `node --test "tests/**/*.test.mjs"` with the files running in parallel, passes 96/96 on every run except one. In that run, every test in `services.test.mjs` failed within milliseconds; it passed alone straight after and in the four full runs since. My guess is that another seat's server was on its port 18103 at the time.
 - Two independent reviews (mail, chat); all four findings fixed, each with a test: archived drafts can be edited and sent, a reaction named `valueOf` no longer gives a 500, a mention added by an edit notifies once, and the room-name error states the 40-character limit.
 - Upgrade check: I made a data dir with `main`'s server (demo plus one registered account), then started this branch on it. Both accounts got the welcome letter, General (4 unread) and Bianca's DM. A second restart doubled nothing (1 letter, 4 General messages).
-- Browser check (`agent-browser eval` as demo on a fresh data dir): inbox = 1 unread letter "Welcome to your Studiolo" from Lorenzo Ghiberti with "Studiolo guide.md"; opening it marks it read; "Save to my files" wrote `/Downloads/Studiolo guide.md`; Salon shows "Bianca Visconti" (1 unread) and "General" (5 unread). `errors` empty. Screenshot `/projects/sandbox/ops/shots/os-backend-3/demo-desktop.png` (desktop loads, no notification badge from the welcome).
+- Final browser check with the finished code, on a fresh data dir, as demo using `agent-browser eval`:
+  - The welcome letter from Lorenzo Ghiberti opens with "Dear Demo,".
+  - A letter to `nobody-here` is refused: "There is no one called "nobody-here" on this Studiolo. Check the To line."
+  - A letter to `bianca` is sent and listed in Sent.
+  - A message "Hello everyone, @bianca!" in General records the mention.
+  - `errors` is empty. Screenshot: `/projects/sandbox/ops/shots/os-backend-3/demo-final.png`.
+- First browser check (`agent-browser eval` as demo on a fresh data dir): inbox = 1 unread letter "Welcome to your Studiolo" from Lorenzo Ghiberti with "Studiolo guide.md"; opening it marks it read; "Save to my files" wrote `/Downloads/Studiolo guide.md`; Salon shows "Bianca Visconti" (1 unread) and "General" (5 unread). `errors` empty. Screenshot `/projects/sandbox/ops/shots/os-backend-3/demo-desktop.png` (desktop loads, no notification badge from the welcome).
 
 ### Residents and seeding
 - Lorenzo Ghiberti (`lorenzo`) and Bianca Visconti (`bianca`) are created at first start with 32-byte random passwords that are never stored or shown. Their ids are kept in `data/residents.json`. If someone already registered `lorenzo`, the resident becomes `lorenzo.ghiberti`. They appear in `GET /api/users` and can be written to.
