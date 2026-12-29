@@ -70,8 +70,8 @@ function formatWhen(iso, timeZone) {
 const WELCOME_GUIDE = `# A short guide to your Studiolo
 
 - **Rooms**: the tabs at the top are rooms (Study, Workshop, Library). Each keeps its own windows.
-- **Ctrl+K** opens the Commonplace bar: find apps, files and notes, or type a task in plain words.
-- **Cabinet** keeps your files; **Commonplace** your notes; **Docket** your tasks; **Almanac** your days.
+- **Ctrl+K** opens Search: find apps, files and notes from anywhere.
+- **Cabinet** keeps your files, **Commonplace** your notes, **Docket** your tasks and **Abacus** your sums.
 - **Letters** sends mail to anyone on this Studiolo; **Salon** is for chat rooms and direct messages.
 - Everything you make is saved on the server under your own account, so it is still here tomorrow, in any browser.
 `;
@@ -79,12 +79,12 @@ const WELCOME_GUIDE = `# A short guide to your Studiolo
 function welcomeBody(user) {
   return `Dear ${user.displayName},
 
-welcome to the Studiolo! I am Lorenzo Ghiberti. Bianca Visconti and I live here and keep the lamps lit.
+Welcome to the Studiolo! I am Lorenzo Ghiberti. Bianca Visconti and I live here and keep the lamps lit.
 
 This little palace is yours to work in. A few things to try first:
 
 - **Cabinet** keeps your files, **Commonplace** your notes and **Docket** your tasks.
-- Press **Ctrl+K** to open the Commonplace bar and find anything.
+- Press **Ctrl+K** to search for apps, files and notes.
 - Write to anyone here from **Letters**. They can save your attachments straight into their own files.
 - Say hello to everyone in **Salon**, in the room called General.
 
