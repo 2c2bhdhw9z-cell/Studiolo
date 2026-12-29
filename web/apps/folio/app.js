@@ -686,6 +686,61 @@ export default function Folio({ win, os, args }) {
     H.current.onSelection();
     afterEdit();
   }
+  // Font and size with only a cursor: like word processors, style the word at the cursor (or the
+  // whole paragraph when the cursor is not next to a word) and keep the cursor where it was, inside
+  // the styled text, so typing goes on in that style. An empty paragraph keeps the browser's own
+  // behaviour: the style applies to what is typed next.
+  function fontCmd(name, value) {
+    restoreSelection();
+    const s = getSelection();
+    const caret = s.rangeCount && s.isCollapsed && inEditor(s.anchorNode) ? s.getRangeAt(0) : null;
+    const el = caret && (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement);
+    const block = el?.closest(BLOCKS);
+    if (!caret || !block || block === ed || !ed.contains(block)) return cmd(name, value);
+    const before = document.createRange();
+    before.selectNodeContents(block);
+    before.setEnd(caret.startContainer, caret.startOffset);
+    const pos = before.toString().length;
+    const text = block.textContent;
+    const isWord = (ch) => !!ch && /[\p{L}\p{M}\p{N}'’]/u.test(ch);
+    let from = pos;
+    let to = pos;
+    while (from > 0 && isWord(text[from - 1])) from -= 1;
+    while (to < text.length && isWord(text[to])) to += 1;
+    if (from === to) {
+      if (!text.trim()) return cmd(name, value);
+      from = 0;
+      to = text.length;
+    }
+    const point = (at, later) => {
+      const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      let n;
+      let seen = 0;
+      let last = null;
+      while ((n = w.nextNode())) {
+        const len = n.data.length;
+        if (at < seen + len || (at === seen + len && !later && len)) return [n, at - seen];
+        seen += len;
+        last = n;
+      }
+      return last ? [last, last.data.length] : [block, block.childNodes.length];
+    };
+    const r = document.createRange();
+    r.setStart(...point(from, true));
+    r.setEnd(...point(to, false));
+    s.removeAllRanges();
+    s.addRange(r);
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand(name, false, value);
+    const back = document.createRange();
+    back.setStart(...point(pos, pos === from));
+    back.collapse(true);
+    s.removeAllRanges();
+    s.addRange(back);
+    savedRange.current = back.cloneRange();
+    H.current.onSelection();
+    afterEdit();
+  }
   function closestInEditor(sel) {
     const s = getSelection();
     let n = s.rangeCount ? s.getRangeAt(0).startContainer : null;
@@ -1417,8 +1472,8 @@ export default function Folio({ win, os, args }) {
       ${tb('redo', 'Redo (Ctrl+Shift+Z)', () => cmd('redo'))}
       <span class="fo-sep"></span>
       <${MenuButton} label=${styleLabel} items=${STYLES.map((s) => ({ label: s.label, checked: fmt.block === s.value, onClick: () => setBlock(s.value) }))} variant="quiet" size="s" align="start" class="fo-pick fo-pick-style" />
-      <${MenuButton} label=${fontLabel} items=${FONT_OPTS.map((f) => ({ label: f.label, checked: fmt.face === f.value, onClick: () => cmd('fontName', FACES[f.value]) }))} variant="quiet" size="s" align="start" class="fo-pick" />
-      <${MenuButton} label=${sizeLabel} items=${SIZE_OPTS.map((s) => ({ label: s.label, checked: fmt.size === s.value, onClick: () => cmd('fontSize', s.value) }))} variant="quiet" size="s" align="start" class="fo-pick" />
+      <${MenuButton} label=${fontLabel} items=${FONT_OPTS.map((f) => ({ label: f.label, checked: fmt.face === f.value, onClick: () => fontCmd('fontName', FACES[f.value]) }))} variant="quiet" size="s" align="start" class="fo-pick" />
+      <${MenuButton} label=${sizeLabel} items=${SIZE_OPTS.map((s) => ({ label: s.label, checked: fmt.size === s.value, onClick: () => fontCmd('fontSize', s.value) }))} variant="quiet" size="s" align="start" class="fo-pick" />
       <span class="fo-sep"></span>
       ${tb('bold', 'Bold (Ctrl+B)', () => cmd('bold'), !!fmt.bold)}
       ${tb('italic', 'Italic (Ctrl+I)', () => cmd('italic'), !!fmt.italic)}
