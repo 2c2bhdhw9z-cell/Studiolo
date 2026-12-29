@@ -96,6 +96,7 @@ test('messages arrive live; an @mention notifies; typing goes to the others; rea
   assert.equal(typing.data.userId, ben.id);
   assert.equal(typing.data.displayName, 'Ben Medici');
   assert.ok(Date.parse(typing.data.expiresAt) > Date.now());
+  assert.equal(typing.data.ttlMs, 6000);
   await sleep(150);
   assert.ok(!benLive.got.some((e) => e.type === 'chat.typing'), 'you do not see your own typing');
 

@@ -22,11 +22,11 @@
 //   DELETE /api/chat/rooms/:id/messages/:mid                  -> { ok }    (your own only)
 //   POST   /api/chat/rooms/:id/messages/:mid/react  { emoji } -> message   (adds your reaction, or takes it back)
 //   POST   /api/chat/rooms/:id/read   { seq? }      -> { roomId, readSeq, unread }  (default: everything)
-//   POST   /api/chat/rooms/:id/typing               -> { ok, expiresAt }
+//   POST   /api/chat/rooms/:id/typing               -> { ok, expiresAt, ttlMs }
 //   GET    /api/chat/search?q=[&roomId=][&limit=50] -> { query, messages: [message + roomName] } newest first
 // Events to every member: `chat.message` { roomId, message, origin }, `chat.updated` { roomId, message } or
 // { roomId, id, deleted: true }, `chat.read` { roomId, userId, seq, at }, `chat.room` { reason: created|joined|left, roomId, userId };
-// to the other members only: `chat.typing` { roomId, userId, displayName, expiresAt } (show it until expiresAt).
+// to the other members only: `chat.typing` { roomId, userId, displayName, expiresAt, ttlMs } (show it for ttlMs, 6 s).
 // An @username of a member notifies them.
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -440,8 +440,8 @@ export default function chatRoutes(router, s) {
   router.post('/api/chat/rooms/:id/typing', (ctx) => {
     const room = roomFor(ctx);
     const expiresAt = new Date(Date.now() + TYPING_MS).toISOString();
-    toMembers(room, 'chat.typing', { roomId: room.id, userId: ctx.user.id, displayName: ctx.user.displayName, expiresAt }, { except: ctx.user.id });
-    return { ok: true, expiresAt };
+    toMembers(room, 'chat.typing', { roomId: room.id, userId: ctx.user.id, displayName: ctx.user.displayName, expiresAt, ttlMs: TYPING_MS }, { except: ctx.user.id });
+    return { ok: true, expiresAt, ttlMs: TYPING_MS };
   });
 
   router.get('/api/chat/search', (ctx) => {

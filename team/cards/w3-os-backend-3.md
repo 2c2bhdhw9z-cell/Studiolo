@@ -93,12 +93,12 @@ Fill in the Report section below and commit: the exact endpoints and events as b
 - `PATCH /api/chat/rooms/:id/messages/:mid { text }` and `DELETE /api/chat/rooms/:id/messages/:mid` work on your own messages only (403 otherwise).
 - `POST /api/chat/rooms/:id/messages/:mid/react { emoji }` toggles your reaction (at most 20 different emoji per message).
 - `POST /api/chat/rooms/:id/read { seq? }` -> `{ roomId, readSeq, unread }`. With no `seq`, everything is marked read.
-- `POST /api/chat/rooms/:id/typing` -> `{ ok, expiresAt }`. Call it at most every few seconds while the person types.
+- `POST /api/chat/rooms/:id/typing` -> `{ ok, expiresAt, ttlMs }`. Call it at most every few seconds while the person types.
 - `GET /api/chat/search?q=&roomId=&limit=` -> `{ query, messages: [message + roomName, roomKind] }`, newest first, searching only rooms you belong to.
 - **Events:**
   - Sent to every member: `chat.message { roomId, message, origin }`, `chat.updated { roomId, message, origin }` (or `{ roomId, id, deleted: true }` when a message is deleted) and `chat.read { roomId, userId, seq, at }`.
   - `chat.room { reason: created|joined|left, roomId, userId }` goes to every signed-in user when a public room is created, and to the members otherwise.
-  - `chat.typing { roomId, userId, displayName, expiresAt }` goes to the other members only. Show it until `expiresAt` (6 s); there is no "stopped" event.
+  - `chat.typing { roomId, userId, displayName, expiresAt, ttlMs }` goes to the other members only. Show it for `ttlMs` (6000 ms, counted on the client's clock); there is no "stopped" event.
 - **Mentions:** `@username` of a room member notifies them with `{ title: "<name> mentioned you in #Room" (or "a direct message"), app: "salon", action: { app: "salon", args: { roomId, messageId } } }`. Non-members are never notified.
 - **Privacy:** a DM you are not in gives 404 on every route. A public room you have not joined gives 403 for reading, writing, typing and reacting. Search and events only reach members.
 
