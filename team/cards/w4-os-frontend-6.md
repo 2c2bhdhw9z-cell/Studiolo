@@ -62,7 +62,7 @@ What a person gets:
 - **Notifications.** A mention notification opens Salon at `{ roomId, messageId }`, scrolled to the message and highlighted. Tried in the browser with Salon closed, with Salon open on the same room, and with the same notification clicked twice. Opening a different room at a message uses the same code as search, which I tried in the browser. The window then keeps `{ roomId }`, so a reload reopens the last room.
 
 ### Verified in the browser (1440×900, port 18111, fresh data dir, real clicks and keys)
-Scripts are in `/projects/sandbox/ops/os-frontend-6/` (`t1.sh` to `t5.sh`). Screenshots are in `/projects/sandbox/ops/shots/os-frontend-6/`.
+The scripts are `tests/browser/salon/t1.sh` to `t6.sh`; see the README there. `t1.sh` starts from an empty data dir. Screenshots are in `/projects/sandbox/ops/shots/os-frontend-6/`.
 - **As demo** (`t01-a-general.png`, `t02-a-bianca-dm.png`): General shows the residents' messages and "please welcome Demo". Bianca's DM has 1 unread.
 - **Second account** `ana`, registered in session `os-frontend-6-b`:
   - Demo made "Workshop" with a topic through New room (`t03`, `t04`). Ana joined it through Browse rooms (`t05`).
