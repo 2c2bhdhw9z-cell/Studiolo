@@ -52,7 +52,7 @@ Fill in the Report section and commit: what you built, about 10 proposed lines u
 - Search: type a word from an entry (or "#work" for a tag) in "Search words or #tags"; the matching entries are listed with a snippet, and clicking one opens it.
 - Export: click Export, choose "Whole journal as Markdown…" or the month, and press Save; the toast names the file in /Documents, and its Open button opens it.
 - Private journal: write an entry, sign out from the Studiolo mark menu, create a new account in the same browser and open Diario; its page, heatmap and stats are empty.
-- Commonplace search: with Diario open, press Ctrl+K and type a word from an entry; the entry is listed under "Diario" and opens that day when chosen.
+- Commonplace search: with Diario open, press Ctrl+K and type a word from an entry; the entry is listed under "Diario" with its date and a snippet.
 - Changed elsewhere: edit today's entry in a second browser while typing in the first; the first shows "This page was changed in another window" without touching your text, and "Keep mine" saves yours.
 ## Rubrica
 - Contacts: open Rubrica from the App Cabinet (Connect); the demo account has eight contacts, with the favourites Isabella d'Este and Leonardo da Vinci first and the rest from A to Z.
@@ -76,7 +76,7 @@ Fill in the Report section and commit: what you built, about 10 proposed lines u
 - Both apps are `single: true`. Rubrica's window is marked dirty while the form is open.
 
 ### Also verified (`tests/e2e/diario-more.sh`, 8 checks, passed at 07:12 UTC; screenshots `diario-09-commonplace`, `diario-10-conflict`, `rubrica-15-linked`)
-- Ctrl+K lists a Diario entry under "Diario". A change from another window loads by itself when you are not typing. While you type, a notice appears and your text is left alone. The next save then shows the conflict banner, and "Keep mine" saves your text over the newer version. Rubrica's "Add to contacts" button makes a contact linked to the account, which then shows Write a letter and Message.
+- Ctrl+K lists a Diario entry under "Diario". A change from another window loads by itself when you are not typing. While you type, a notice appears and your text is left alone. The next save then shows the conflict banner, and "Keep mine" saves your text over the newer version. Rubrica's "Add to contacts" button makes a contact linked to the account, which then shows Write a letter and Message. In the contact form, Escape asks before discarding, and a second Escape keeps the typed name (tried at 07:14).
 
 ### Credits
 - Nothing new. Diario's `md.js` uses the vendored marked and DOMPurify (already in `web/vendor/`, licenses there).
