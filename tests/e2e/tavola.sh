@@ -191,6 +191,13 @@ $AB press v >/dev/null
 $AB mouse move $(at 600 400) >/dev/null; $AB mouse down middle >/dev/null; $AB mouse move $(at 560 380) >/dev/null; $AB mouse up middle >/dev/null; sleep 0.3
 V2=$(js "$VIEW")
 [ "$V1" != "$V2" ] && ok "middle-drag pans" || bad "middle-drag did not pan"
+# Space-drag: agent-browser cannot hold a key, so Space down/up are sent to the board; the drag is real.
+js "document.querySelector('.tv').dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true}))" >/dev/null
+drag 500 300 540 330 580 360; sleep 0.3
+js "document.querySelector('.tv').dispatchEvent(new KeyboardEvent('keyup',{key:' ',code:'Space',bubbles:true}))" >/dev/null
+V2S=$(js "$VIEW")
+[ "$V2" != "$V2S" ] && ok "Space-drag pans" || bad "Space-drag did not pan"
+V2="$V2S"
 # agent-browser wheels at the page corner, so the wheel events are dispatched on the board itself.
 WHEEL="(dy,ctrl)=>{const s=document.querySelector('.tv-svg');const r=s.getBoundingClientRect();s.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,ctrlKey:ctrl,clientX:r.x+300,clientY:r.y+300,bubbles:true,cancelable:true}))}"
 js "($WHEEL)(120,false)" >/dev/null; sleep 0.3
