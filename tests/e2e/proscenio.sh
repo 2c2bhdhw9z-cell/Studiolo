@@ -192,6 +192,25 @@ $AB open "$BASE/" >/dev/null; sleep 4
 clickref 'button "Export'; sleep 0.4; clickref 'menuitem "Print or save as PDF'; sleep 2
 expect "print runs and its hidden frame is cleaned up" "$(js "document.querySelector('.pr-print-frame')?'still there':'removed'")" "removed"
 
+# Change a slide's layout: text in boxes of the same name stays, the rest moves into free boxes.
+clicksel '.pr-thumb:nth-child(2) .pr-thumb__btn'; sleep 0.4
+$AB select ".pr-panel .st-field:nth-child(1) select" title-text >/dev/null; sleep 1.5
+expect "Two columns -> Title and text keeps the title and the left text" "$(saved "d.slides[1].layout+'|'+d.slides[1].blocks.title.html+'|'+d.slides[1].blocks.body.html")" "title-text|Left and right|Urbino"
+# Remove image from the panel.
+clicksel '.pr-thumb:nth-child(4) .pr-thumb__btn'; sleep 0.4
+clicksel '.pr-canvas .pr-imgbox'; sleep 0.3
+clickref 'button "Remove image'; sleep 1.5
+expect "Remove image takes it off the slide" "$(saved "d.slides[3].images.length")" "0"
+# Duplicate and delete a slide, undo the delete.
+clicksel '.pr-thumb:nth-child(1) .pr-thumb__btn'; sleep 0.3
+clickref 'button "Duplicate slide'; sleep 1.5
+expect "Duplicate makes a copy after the slide" "$(saved "d.slides.length+'|'+d.slides[1].blocks.title.html")" "7|Test deck"
+clickref 'button "Delete slide'; sleep 1.5
+expect "Delete slide removes it" "$(saved "d.slides.length+'|'+d.slides[1].blocks.title.html")" "6|Left and right"
+js "document.querySelector('.pr-app').focus(); 1" >/dev/null
+$AB press Control+z >/dev/null; sleep 1.5
+expect "Ctrl+Z brings the deleted slide back" "$(saved "d.slides.length")" "7"
+
 # Lamplight.
 js "fetch('/api/settings',{method:'PATCH',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({theme:'lamplight'})}).then(r=>r.status)" >/dev/null; sleep 1.5
 shot 11-lamplight

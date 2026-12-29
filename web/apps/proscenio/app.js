@@ -609,7 +609,7 @@ export default function Proscenio({ win, os, args }) {
     const el = document.documentElement;
     if (on && el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
     if (!on && document.fullscreenElement) {
-      S.fsShow = false;
+      S.selfExit = true;
       document.exitFullscreen().catch(() => {});
     }
   }
@@ -641,25 +641,25 @@ export default function Proscenio({ win, os, args }) {
         e.stopPropagation();
       }
     };
-    // Leaving full screen (Escape in the browser) ends the show; an exit we asked for does not.
-    const onFs = () => {
-      if (document.fullscreenElement) S.fsShow = true;
-      else if (S.fsShow) {
-        S.fsShow = false;
-        setShow(null);
-      }
-    };
     const onResize = () => bump();
     document.addEventListener('keydown', onKey, true);
-    document.addEventListener('fullscreenchange', onFs);
     window.addEventListener('resize', onResize);
     S.showKey = onKey;
     return () => {
       document.removeEventListener('keydown', onKey, true);
-      document.removeEventListener('fullscreenchange', onFs);
       window.removeEventListener('resize', onResize);
     };
   }, [!!show]);
+  // Leaving full screen with the browser's Escape ends the show; an exit we asked for (F, End show) does not.
+  useEffect(() => {
+    const onFs = () => {
+      if (document.fullscreenElement) return;
+      if (S.selfExit) S.selfExit = false;
+      else if (showRef.current) setShow(null);
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
 
   // The show is drawn into a layer on <body>, above every window.
   useLayoutEffect(() => {
