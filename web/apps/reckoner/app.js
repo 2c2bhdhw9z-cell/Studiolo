@@ -188,9 +188,7 @@ export default function Reckoner({ win, os }) {
       setFresh(false);
       return undefined;
     }
-    // Functions, constants, parentheses: after a result, a function takes the result as its argument.
-    if (/\($/.test(action) && f && e !== '') { setExpr(`${action}${e})`); setFresh(false); return undefined; }
-    if (action === '√' && f && e !== '') { setExpr(`√(${e})`); setFresh(false); return undefined; }
+    // Functions, constants, parentheses: after a result they start a new calculation (Ans recalls the result).
     setExpr((f ? '' : e) + action);
     setFresh(false);
     return undefined;
