@@ -43,7 +43,8 @@ export const pigmentOfTag = (t) => TAGS.find((x) => x.id === t)?.pigment || null
 const EXT_KIND = {
   txt: 'text', log: 'text', ini: 'text', cfg: 'text', rtf: 'text',
   md: 'markdown', markdown: 'markdown',
-  folio: 'folio', abacus: 'abacus',
+  folio: 'folio', abacus: 'abacus', tavola: 'tavola', deck: 'deck', mono: 'mono', pgn: 'pgn', coffer: 'coffer',
+  ics: 'calendar', vcf: 'contact',
   csv: 'csv', tsv: 'csv',
   png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', webp: 'image', svg: 'image', bmp: 'image', avif: 'image', ico: 'image',
   mp3: 'audio', wav: 'audio', ogg: 'audio', oga: 'audio', m4a: 'audio', flac: 'audio', aac: 'audio', opus: 'audio',
@@ -56,6 +57,8 @@ const EXT_KIND = {
 };
 const KIND_LABEL = {
   folder: 'Folder', text: 'Text', markdown: 'Markdown', folio: 'Folio document', abacus: 'Abacus sheet', csv: 'Table (CSV)',
+  tavola: 'Tavola board', deck: 'Proscenio deck', mono: 'Monochord song', pgn: 'Chess game (PGN)', coffer: 'Coffer backup',
+  calendar: 'Calendar (iCalendar)', contact: 'Contacts (vCard)',
   image: 'Picture', audio: 'Audio', video: 'Video', pdf: 'PDF document', code: 'Code', archive: 'Archive', json: 'JSON data',
 };
 
@@ -70,6 +73,10 @@ export function kindOf(e) {
   if (mime.startsWith('text/')) return 'text';
   return 'file';
 }
+// Kinds with no drawing of their own in /theme/icons/files/ use the plain file icon.
+const KIND_ICON = { pgn: 'file', coffer: 'file' };
+export const kindIcon = (kind) => KIND_ICON[kind] || kind;
+
 export function kindLabel(e) {
   const k = kindOf(e);
   if (KIND_LABEL[k]) return KIND_LABEL[k];

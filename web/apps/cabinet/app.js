@@ -8,7 +8,7 @@ import {
   confirm, prompt, toast, Dialog, ProgressBar, EmptyState, Spinner, formatBytes, formatDate, formatTime, formatRelative, cx,
 } from '/ui/index.js';
 import {
-  enc, parentOf, join, baseName, splitName, isInside, PLACES, TAGS, pigmentOfTag, kindOf, kindLabel, previewKind,
+  enc, parentOf, join, baseName, splitName, isInside, PLACES, TAGS, pigmentOfTag, kindOf, kindIcon, kindLabel, previewKind,
   freeName, uploadFile, downloadEntry, sortEntries,
 } from './util.js';
 import { Preview, PreviewPane } from './preview.js';
@@ -69,7 +69,7 @@ function useKindIcon(kind) {
 }
 
 function KindIcon({ entry, big }) {
-  const kind = kindOf(entry);
+  const kind = kindIcon(kindOf(entry));
   const ok = useKindIcon(kind);
   if (ok) return html`<img class="cab-kind" src=${`/theme/icons/files/${kind}.svg`} alt="" draggable="false" />`;
   const ext = entry.type === 'dir' ? '' : (splitName(entry.name)[1] || '').slice(1, 5);
@@ -1091,6 +1091,7 @@ export default function Cabinet({ win, os, args }) {
         ],
       },
       (loc.kind !== 'folder' || searchOn) && one && { label: 'Show in folder', onClick: () => { setSelectAfter(one.path); goFolder(parentOf(one.path)); } },
+      one && one.type === 'dir' && { label: 'Open in Console', onClick: () => os.openApp('console', { cwd: one.path }) },
       '-',
       one && { label: 'Rename', shortcut: 'F2', onClick: () => startRename(one) },
       { label: 'Duplicate', onClick: () => duplicate(list) },
@@ -1121,6 +1122,7 @@ export default function Cabinet({ win, os, args }) {
       folder && { label: 'New text file…', onClick: newTextFile },
       folder && { label: 'Upload…', onClick: () => uploadInput.current?.click() },
       folder && { label: 'Paste', shortcut: 'Ctrl+V', disabled: !clip.paths.length, onClick: () => paste() },
+      folder && { label: 'Open in Console', onClick: () => os.openApp('console', { cwd: folder }) },
       folder && '-',
       !searchOn && { label: 'Sort by', items: sortMenu() },
       !searchOn && { label: 'View', items: [
@@ -1133,6 +1135,7 @@ export default function Cabinet({ win, os, args }) {
     showContextMenu(ev, [
       { label: 'Open', onClick: () => goFolder(path) },
       { label: 'Open in new window', onClick: () => os.openApp('cabinet', { path }) },
+      { label: 'Open in Console', onClick: () => os.openApp('console', { cwd: path }) },
       { label: 'Paste here', disabled: !clip.paths.length, onClick: () => paste(path) },
     ]);
   }
