@@ -260,6 +260,7 @@ export default function Cantoria({ win, os, args }) {
   const [repeat, setRepeat] = useState('off'); // off | all | one
   const rootRef = useRef();
   const audioRef = useRef();
+  const lastPrev = useRef(0);
   const canvasRef = useRef();
   const graph = useRef(null);
   const unshuffled = useRef(null);
@@ -405,9 +406,13 @@ export default function Cantoria({ win, os, args }) {
     else if (repeat === 'all' && q.items.length) go(0, auto || !audioRef.current.paused);
     else if (auto) { setPlaying(false); audioRef.current.currentTime = 0; }
   }
+  // Past 3 seconds the first press restarts the song; a second press within 2 seconds goes back a song.
   function prev() {
     const a = audioRef.current, q = qRef.current;
-    if (a.currentTime > 3 || (q.index <= 0 && repeat !== 'all')) { a.currentTime = 0; return; }
+    const now = Date.now();
+    const twice = now - lastPrev.current < 2000;
+    lastPrev.current = now;
+    if ((a.currentTime > 3 && !twice) || (q.index <= 0 && repeat !== 'all')) { a.currentTime = 0; return; }
     go(q.index > 0 ? q.index - 1 : q.items.length - 1, !a.paused);
   }
   function seekTo(t) {
@@ -855,7 +860,7 @@ export default function Cantoria({ win, os, args }) {
 
     <footer class="cant-bar" aria-label="Player">
       <div class="cant-bar__btns">
-        <${IconButton} icon="skip-prev" label="Previous (Shift+Left)" onClick=${prev} disabled=${!curPath} class="cant-prev" />
+        <${IconButton} icon="skip-prev" label="Previous (Shift+Left). Past 3 seconds it restarts the song; press twice to go back a song" onClick=${prev} disabled=${!curPath} class="cant-prev" />
         <${IconButton} icon=${playing ? 'pause' : 'play'} variant="default" label=${playing ? 'Pause (Space)' : 'Play (Space)'} onClick=${toggle} class="cant-play" disabled=${!curPath && !songs.length} />
         <${IconButton} icon="skip-next" label="Next (Shift+Right)" onClick=${() => next()} disabled=${!curPath} class="cant-next" />
       </div>
