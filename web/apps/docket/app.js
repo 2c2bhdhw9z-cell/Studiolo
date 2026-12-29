@@ -389,7 +389,8 @@ export default function Docket({ win, os, args }) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
       const target = e.target;
       if (isTyping(target)) return;
-      if (rootRef.current && target !== document.body && !rootRef.current.contains(target)) return;
+      const root = rootRef.current;
+      if (root && target !== document.body && !root.contains(target) && !(target.contains && target.contains(root))) return;
       const s = state.current;
       const list = flatRef.current;
       const sel = list.find((t) => t.id === s.selectedId) || null;
@@ -420,6 +421,13 @@ export default function Docket({ win, os, args }) {
         requestAnimationFrame(() => rootRef.current?.querySelector('.dk-detail__title')?.focus());
       } else if (key === ' ' && sel) {
         e.preventDefault();
+        // The ticked task leaves the list (unless it is on a board), so the next one is selected.
+        if (!sel.done && s.mode !== 'board') {
+          const i = list.findIndex((t) => t.id === sel.id);
+          const after = list[i + 1] || list[i - 1];
+          setSelectedId(after ? after.id : null);
+          if (s.openId === sel.id) setOpenId(null);
+        }
         toggleDone(sel);
       } else if ((key === 'Delete' || key === 'Backspace') && sel) {
         e.preventDefault();
@@ -466,9 +474,11 @@ export default function Docket({ win, os, args }) {
     placeAt(t, list, j);
   }
 
-  const [drag, setDrag] = useState(null); // { id }
+  const [drag, setDragState] = useState(null); // { id }
+  const dragRef = useRef(null); // set synchronously: dragover can arrive before the re-render
+  const setDrag = (d) => { dragRef.current = d; setDragState(d); };
   const [dropHint, setDropHint] = useState(null); // { id, after } | { target }
-  const draggedTask = () => state.current.tasks.find((t) => t.id === drag?.id);
+  const draggedTask = () => state.current.tasks.find((t) => t.id === dragRef.current?.id);
   const dragProps = (t) => ({
     draggable: true,
     onDragStart: (e) => {
@@ -479,8 +489,10 @@ export default function Docket({ win, os, args }) {
     onDragEnd: () => { setDrag(null); setDropHint(null); },
   });
   function rowDragOver(e, t) {
-    if (!drag || drag.id === t.id || sort !== 'manual' || searching || view.kind === 'completed') return;
+    const d = dragRef.current;
+    if (!d || d.id === t.id || sort !== 'manual' || searching || view.kind === 'completed') return;
     e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
     const r = e.currentTarget.getBoundingClientRect();
     const after = e.clientY > r.top + r.height / 2;
     if (dropHint?.id !== t.id || dropHint?.after !== after) setDropHint({ id: t.id, after });
@@ -491,15 +503,17 @@ export default function Docket({ win, os, args }) {
     e.preventDefault();
     const list = flat.filter((x) => x.id !== d.id);
     const i = list.findIndex((x) => x.id === t.id);
-    const after = dropHint?.id === t.id ? dropHint.after : false;
+    const r = e.currentTarget.getBoundingClientRect();
+    const after = e.clientY > r.top + r.height / 2;
     setDrag(null);
     setDropHint(null);
     placeAt(d, list, i + (after ? 1 : 0));
   }
   const targetProps = (target, apply) => ({
     onDragOver: (e) => {
-      if (!drag) return;
+      if (!dragRef.current) return;
       e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
       if (dropHint?.target !== target) setDropHint({ target });
     },
     onDragLeave: () => dropHint?.target === target && setDropHint(null),
