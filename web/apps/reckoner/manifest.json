@@ -6,7 +6,7 @@
   "entry": "/apps/reckoner/app.js",
   "css": "/apps/reckoner/app.css",
   "fileTypes": [],
-  "size": { "w": 760, "h": 560 },
+  "size": { "w": 820, "h": 660 },
   "minSize": { "w": 420, "h": 460 },
   "single": true,
   "category": "work",

@@ -218,7 +218,8 @@ export default function Reckoner({ win, os }) {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented || isTyping(ev.target)) return;
       const k = ev.key;
       const onButton = ev.target.closest && ev.target.closest('button');
-      if (onButton && (k === 'Enter' || k === ' ')) return; // a focused key works as a button
+      // A key reached with Tab works as a button; the mode switch keeps focus after a click, so Enter still calculates there.
+      if (onButton && !onButton.matches('[role=radio]') && (k === 'Enter' || k === ' ')) return;
       let action = null;
       if (/^[0-9]$/.test(k)) action = k;
       else if (k === 'Enter' || k === '=') action = 'eq';

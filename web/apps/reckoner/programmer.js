@@ -92,7 +92,8 @@ export default function ProgrammerPane({ os, win, active, addToTape }) {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented) return;
       const t = ev.target;
       if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
-      if (t.closest && t.closest('button') && (ev.key === 'Enter' || ev.key === ' ')) return;
+      const onButton = t.closest && t.closest('button');
+      if (onButton && !onButton.matches('[role=radio]') && (ev.key === 'Enter' || ev.key === ' ')) return;
       const k = ev.key;
       let a = null;
       if (/^[0-9a-fA-F]$/.test(k)) a = k;
