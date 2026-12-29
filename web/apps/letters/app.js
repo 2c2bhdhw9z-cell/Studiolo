@@ -312,7 +312,8 @@ export default function Letters({ os, win, args }) {
     if (!win.focused) return undefined;
     const onKey = (e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
-      if (document.querySelector('.st-dialog, .st-menu, [role="dialog"], [role="menu"], [role="alertdialog"]')) return;
+      // Shell windows are role="dialog" too, so look only for modal dialogs, menus and popovers.
+      if (document.querySelector('[aria-modal="true"], [role="menu"], .st-popover')) return;
       const s = st.current;
       if (s.compose) return;
       const k = e.key;

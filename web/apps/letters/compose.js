@@ -242,7 +242,7 @@ export function Compose({ os, win, draftId, fresh, onClose }) {
   }
   function onKeyDown(e) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
-    else if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role="dialog"], [role="menu"]')) { e.preventDefault(); close(); }
+    else if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[aria-modal="true"], [role="menu"], .st-popover')) { e.preventDefault(); close(); }
   }
 
   if (failed) return html`<div class="lt-compose lt-compose--msg"><p>${failed}</p><${Button} onClick=${() => onClose({ closed: true })}>Close<//></div>`;
