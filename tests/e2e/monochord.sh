@@ -59,6 +59,10 @@ js "[...document.querySelectorAll('.mono-tempo button')].pop().setAttribute('dat
 clicksel ".mono-tempo button[data-t=plus]"; clicksel ".mono-tempo button[data-t=plus]"
 T=$(js "document.querySelector('.mono-tempo input').value"); [ "$T" = "98" ] && ok "tempo 98 after two +" || bad "tempo $T"
 
+# Mode and root: E Phrygian relabels the rows
+$AB select ".mono-mode select" phrygian >/dev/null; sleep 0.2; $AB select ".mono-root select" 4 >/dev/null; sleep 0.4
+LB=$(js "[...document.querySelectorAll('.mono-rowlabel')].slice(0,8).map(e=>e.firstChild.textContent).join(' ')")
+[ "$LB" = "E D C B A G F E" ] && ok "E Phrygian rows: $LB" || bad "rows after mode/root: $LB"
 # Play: the playhead moves
 clicksel ".mono-play"; sleep 0.6; H1=$(head); sleep 0.7; H2=$(head)
 [ "$H1" != "$H2" ] && [ "$H1" -ge 0 ] && ok "playhead moves ($H1 -> $H2)" || bad "playhead $H1 -> $H2"
