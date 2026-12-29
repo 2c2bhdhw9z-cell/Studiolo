@@ -5,7 +5,13 @@
 ## Lines that FAIL or need REWORD (exact current text)
 
 ```
-(filled in below as found)
+FAIL (57, line 68): - Preview: in Pictures double-click "Lute.svg" to see it inside Cabinet, and press Escape to close; audio and video files preview the same way.
+  What happens: double-click opens a separate window "Loggia — Lute.svg" (Loggia's viewer). Escape returns Loggia to its library; the Loggia window stays open and nothing is shown inside Cabinet. Space on the selected file does nothing.
+  Replace with: - Preview: in Pictures double-click "Lute.svg" and it opens in Loggia, the photo viewer; press Escape to go back to Loggia's library.
+
+REWORD (115, line 134): - App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
+  What happens: there is now a fifth shelf, Play (Scacchi), between Connect and System.
+  Replace with: - App Cabinet: click the App Cabinet button at the right end of the shelf to see every app on shelves by kind (Work, Create, Connect, Play, System); type to filter, choose with the arrow keys, press Enter to open, Escape to close.
 ```
 
 ## Results
@@ -27,10 +33,10 @@
 - 14 Notifications are kept: PASS (`{"items":[],"unread":0}` on a fresh account; the shape is right).
 - 15 General room: PASS (last message "Everyone, please welcome Demo, who has just moved into the Studiolo!").
 
-### Desktop (103 to 141)
+### Desktop (103 to 140)
 - Studiolo menu: PASS (About Studiolo, Keyboard shortcuts, Lock screen, Sign out).
 - Clock: PASS ("Tuesday, December 29, 2026 08:52:51 UTC", ticking).
-- App Cabinet: REWORD. The shelves are now Work, Create, Connect, **Play** (Scacchi) and System; filter "reck" + Enter opened Reckoner; Escape closes.
+- 115 App Cabinet: REWORD. The shelves are now Work, Create, Connect, **Play** (Scacchi) and System; filter "reck" + Enter opened Reckoner; Escape closes.
 - Command bar: PASS (the dialog is now called "Commonplace bar", Ctrl+K still opens it).
 - Theme from the command bar: PASS (Theme: Day, Theme: Lamplight, Theme: Auto; "theme: day" + Enter sets the Day palette).
 - Notification tray: PASS (Mark all read and Clear).
@@ -70,3 +76,26 @@
 - 78 Unknown recipient: PASS (exact message `There is no one called "nobody-here" on this Studiolo. Check the To line.`; Sent stays at 1).
 - 79 Drafts save themselves: PASS (after a reload the letter is open with subject and text; Drafts counts it).
 - 80 Reply: PASS for the start ("Re: Welcome to your Studiolo", "On Tue, 29 Dec 2026, 08:49 UTC, Lorenzo Ghiberti wrote:" above the quote). The thread view after sending was not tried.
+- 57 Preview: **FAIL**. Double-click on Lute.svg in Pictures opens "Loggia — Lute.svg" in its own window (`c-preview.png`); Escape leaves Loggia open on its library. Nothing previews inside Cabinet. Reword above.
+- 58 Grid, sort and memory: PASS (Grid, Sort > Size puts Lute.svg first; after a reload Cabinet is back in Pictures, Grid, by size; `c-grid.png`).
+- 59 Properties: PASS for Properties (Name, Location, Size 729 B, Kind Picture, Created, Modified, Tags, Starred). The Preview pane was not tried.
+
+### Desktop, more
+- 108 Your own rooms: PASS (+, "Bottega", Enter; double-click renames to "Bottega Due"; right-click: Rename room / Remove room / New room; Remove room removes it).
+- 109 Move to room: not finished (the title bar menu lists the rooms under Move to room; I did not see the window arrive).
+- 113 Lock screen: PASS (lock card with clock, still locked after a reload, "That password is not right. Try again.", demo unlocks the same desktop).
+- 129 Unpin from the shelf: PASS (Abacus leaves the shelf and is still gone after a reload).
+- 135 Desk on the wall: PASS ("Drafts" made in Cabinet > Desk shows at the top left of the wall, also in Workshop).
+- 136 Desk from the keyboard: PASS (click Drafts, Down to Ideas.txt, Up to Drafts, Enter: "Cabinet — Drafts").
+- 139 Window switcher: PASS (Alt+` brings the back window to the front; Alt+Shift+` restores the order).
+
+### Settings (141 to 154)
+- 141 Theme: PASS (Ctrl+K "Settings" Enter opens Settings; Lamplight and Day switch `data-theme` at once).
+- 144 Text size: PASS (Large: root 18.4 px, room tabs 17.25 px; Normal: 16 px / 15 px).
+
+### Folio (155 to 169)
+- 155 Sample document: PASS (6 headings, quote, 2 lists, a picture, a table, a check list; outline lists the headings).
+- 158 Character formatting: PASS (Ctrl+B, I, U, Shift+X give b, i, u, strike; Vermilion text rgb(168,54,31); Ochre highlight).
+- 159 Paragraph styles and fonts: PASS (cursor inside "room", Mono and Larger wrap the whole word and typed "QQ" goes inside it; Heading 1 from the "Body" menu adds an outline entry).
+- 161 Links: PASS (two selected words, Ctrl+Shift+K, "metmuseum.org", Enter: link to https://metmuseum.org).
+- 164 Find and replace: PASS for the counts ("1 of 8", Match case "1 of 6"). Replace all not tried.
