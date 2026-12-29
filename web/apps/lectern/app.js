@@ -113,7 +113,8 @@ function Shelf({ os, onOpen }) {
       for (const st of stats) if (st && st.type === 'file') entries.set(st.path, st);
       const list = await Promise.all([...entries.values()].map(async (e) => {
         const p = byPath.get(e.path);
-        let meta = p && p.title ? { title: p.title, author: p.author || '' } : peeks.get(`${e.path}|${e.mtime}`);
+        // Progress saved before an author was found has author "": peek the book again.
+        let meta = p && p.title && p.author ? { title: p.title, author: p.author } : peeks.get(`${e.path}|${e.mtime}`);
         if (!meta) {
           meta = await readText(e.path, 6000).then((t) => peekBook(t, e.path)).catch(() => ({ title: nameOf(e.path), author: '' }));
           peeks.set(`${e.path}|${e.mtime}`, meta);
