@@ -120,7 +120,7 @@ function Appearance({ s, set }) {
     <//>
     <p class="settings-sample" style=${{ fontSize: `calc(var(--st-text-m) * ${s.textScale || 1})` }}>A sample line: the lute lies on the desk beside the astrolabe.</p>
     <${Row} title="Reduce motion" hint="Windows and panels appear without movement.">
-      <${Switch} label="Reduce motion" checked=${!!s.reduceMotion} onChange=${(v) => set('reduceMotion', v)} />
+      <${Switch} aria-label="Reduce motion" checked=${!!s.reduceMotion} onChange=${(v) => set('reduceMotion', v)} />
     <//>
   </section>`;
 }
@@ -317,7 +317,7 @@ function DateTime({ s, set }) {
   return html`<section class="settings-section" aria-labelledby="settings-h-datetime">
     <h2 id="settings-h-datetime">Date and time</h2>
     <${Row} title="24-hour clock" hint=${`Now: ${formatTime(now, { hour24: !!s.clock24 })}`}>
-      <${Switch} label="24-hour clock" checked=${!!s.clock24} onChange=${(v) => set('clock24', v)} />
+      <${Switch} aria-label="24-hour clock" checked=${!!s.clock24} onChange=${(v) => set('clock24', v)} />
     <//>
     <${Row} title="First day of the week" hint=${`Calendars start: ${week.join(' ')}`}>
       <${Segmented} label="First day of the week" value=${start} onChange=${(v) => set('weekStart', v)} options=${[{ value: 1, label: 'Monday' }, { value: 0, label: 'Sunday' }, { value: 6, label: 'Saturday' }]} />
@@ -340,7 +340,7 @@ function Notifications({ os, s, set }) {
   return html`<section class="settings-section" aria-labelledby="settings-h-notifications">
     <h2 id="settings-h-notifications">Notifications</h2>
     <${Row} title="Do not disturb" hint="Notifications still arrive in the tray, but no message pops up on the screen.">
-      <${Switch} label="Do not disturb" checked=${!!s.dnd} onChange=${(v) => { set('dnd', v); setSent(false); }} />
+      <${Switch} aria-label="Do not disturb" checked=${!!s.dnd} onChange=${(v) => { set('dnd', v); setSent(false); }} />
     <//>
     <p class="settings-state">${s.dnd ? html`<${Icon} name="bell-off" size=${16} /> Do not disturb is on: new notifications wait quietly in the tray.` : html`<${Icon} name="bell" size=${16} /> Notifications show a message for a few seconds and stay in the tray.`}</p>
     <div class="settings-inline">
