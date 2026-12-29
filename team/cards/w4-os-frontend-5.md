@@ -46,7 +46,7 @@ Fill in the Report section and commit: the Docket fixes, 12 to 15 proposed featu
 - Forward (F and the button): "Fwd: Welcome to your Studiolo" kept "Studiolo guide.md" and started with the signature (`l-18-forward-day.png`). Signature saved in settings (`l-17-signature.png`).
 - Search "roses" → 3 results (`l-13-search.png`); E archives, Archive → Move to Inbox restores; # → Trash → Move to Inbox; J/K open next/previous; Mark unread makes it bold again; select all + Mark read (`l-21-bulk.png`); unknown recipient message (`l-19-unknown.png`); Discard asks first and deletes (`l-20-discard.png`); a draft (To carla, subject, text) reopened with every word after a reload and is in Drafts (`l-16-reloaded.png`); Write then × left no empty draft.
 - Third account `dora`: only her own welcome letter in every folder, search "garden" → 0.
-- Download returns 200 with `Content-Disposition: attachment; filename="Studiolo guide.md"`; Escape in the search field clears it and the Inbox comes back; Up/Down and J/K (also while a row checkbox has focus) open the next and previous letter (`f-06-keys.png`); Ctrl+Enter with "bianca" still typed in To sent the letter to bianca (`f-05-ctrl-enter.png`).
+- Download returns 200 with `Content-Disposition: attachment; filename="Studiolo guide.md"`; Escape in the search field clears it and the Inbox comes back; Up/Down and J/K (also while a row checkbox has focus) open the next and previous letter (`f-06-keys.png`); Ctrl+Enter with "bianca" still typed in To sent the letter to bianca (`f-05-ctrl-enter.png`); R on Lorenzo's letter opened "Re: Welcome to your Studiolo" with the caret at the top, × kept it in Drafts, reopening showed the text and Send delivered it to lorenzo (`f-07-reply-draft.png`).
 
 **Independent review** (semantic_reviewer, 04:48-04:51 UTC, saved nothing in the repo): one confirmed bug, fixed in 1be9398. A failed draft save (server away) followed by ×, Escape or closing the window closed anyway and lost the last edits; now the panel and the window stay open with a "not saved yet" toast and a "Save now" action. A possible bug it named (Ctrl+Enter while a name is still typed in To) is fixed too and was checked in the browser.
 
@@ -78,7 +78,7 @@ Corrected Docket line (drag now works; replaces "Move by drag"):
 ### Decisions
 - Letters is `single: true`, so a notification click reuses the one Letters window (the shell replaces its args); compose is therefore a panel in the reading pane, and `win.setArgs({ compose })` reopens it after a reload.
 - Search looks in every folder except the Trash (in the Trash it searches the Trash). A label view merges Inbox, Sent, Drafts and Archive (the API filters one folder at a time).
-- "Open" on an attachment saves a copy to /Downloads first (apps open files by path), so each Open adds a copy ("… (2).md").
+- "Open" on an attachment opens a copy in /Downloads (apps open files by path): it reuses a file there with the same name and size, otherwise it saves one first. Checked: two Opens left one "Studiolo guide.md".
 - The signature goes after two blank lines at the top of new letters, replies and forwards (above the quote).
 - Recipients that do not exist stay as red dashed chips but are left out of the autosave (the server rejects unknown names in drafts); Send reports them.
 - Rows show a star toggle drawn with the kit's star icon (the Unicode ★ had no glyph in the headless browser's fonts).
