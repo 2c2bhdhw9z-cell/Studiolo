@@ -7,7 +7,7 @@
 - Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh` to `h5.sh` Horologe, `r1.sh`/`r2.sh` Reckoner, `t1.sh`/`t2.sh` Tavola, matching `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/` (`h-*`, `r-*`, `t-*`).
 - Verdicts: **PASS** = reproduced as written. **REWORD** = works, but the line is not exactly right; the corrected line holds only what I reproduced. **FAIL** = could not be done as written.
 
-**Totals: 33 PASS, 5 REWORD, 0 FAIL** (Horologe 12 / 1 / 0, Reckoner 10 / 0 / 0, Tavola 11 / 4 / 0). All three apps are done.
+**Totals: 34 PASS, 4 REWORD, 0 FAIL** (Horologe 12 / 1 / 0, Reckoner 10 / 0 / 0, Tavola 12 / 3 / 0). All three apps are done.
 
 ## Horologe (w6-os-frontend-5)
 
@@ -58,7 +58,7 @@
 | 10 | Undo and redo | PASS | t15a-drawn, t15-undone, t16-redone | 1 item → Ctrl+Z 0 → Ctrl+Shift+Z 1. |
 | 11 | Pan and zoom | REWORD | t17-zoom-menu | Hand tool (H) and middle-drag moved the view; + gave 125 %, - 100 % and 80 %, 0 fit, 1 100 %; the zoom menu lists Zoom in, Zoom out, Zoom to fit, 50 %, 100 %, 200 %. **Space-drag, the wheel and Ctrl+wheel did not reach the board in this harness** (as the builder noted), so the corrected line leaves them out. |
 | 12 | Grid and minimap | PASS | t18-grid-off, t19-minimap | G removed the dot grid and a rectangle drawn then sat off the grid (663, 439.5, 74×56); G brought it back; a drag in the minimap moved the view. |
-| 13 | Pictures on the board | REWORD | t20-picker, t21-picture | I opened a picker on Pictures; clicking Lute.svg and Enter placed the picture (saved at 260,180). I did not check that it lands in the middle, so the corrected line says "on the board". |
+| 13 | Pictures on the board | PASS | t20-picker, t21-picture | I opened a picker on Pictures; clicking Lute.svg and Enter placed the lute in the middle of the visible board, selected (t21; also shows the "next" label on the middle of the arrow). |
 | 14 | Export | PASS | (t1.log) | Export as PNG downloaded Ideas.png (image/png, 135 KB); Export as SVG downloaded Ideas.svg. |
 | 15 | Frames and presenting | PASS | t22-frames, t23-present1, t24-present2, t25-three, t26-left, t26b-space | Two frames; Present "1 of 2", Right "2 of 2", Escape ended it. Three shapes selected: Left gave x 20, 20, 20; Space across spaced them. |
 
@@ -76,7 +76,7 @@
 ## Bugs found (worst first)
 1. No line failed. The worst wording problems: Tavola's Shift features (square, Shift-click, keep proportions), Space-drag and the wheel cannot be reproduced in this harness. Please try them by hand before they go back in.
 2. Cabinet shows Ideas.tavola with Kind "Text" (no Tavola kind or icon), as the builder's request for a `.tavola` file icon says.
-3. Untested parts left out of corrected lines: the second ring ten minutes after Snooze, and the picture landing in the middle.
+3. Untested parts left out of corrected lines: the second ring ten minutes after Snooze.
 
 ## Final lines for FEATURES.md (all reproduced as written)
 
@@ -121,9 +121,9 @@
 - Undo and redo: draw a shape, press Ctrl+Z and it disappears, press Ctrl+Shift+Z and it is back.
 - Pan and zoom: the hand tool (H) or a middle-button drag moves the board; + and - zoom, 0 fits everything, 1 goes to 100%, and the zoom menu offers 50%, 100% and 200%.
 - Grid and minimap: press G to turn the dot grid and snapping off and on, and drag inside the minimap at the bottom right to move around the board.
-- Pictures on the board: press I, pick a picture in Pictures and press Enter; it appears on the board.
+- Pictures on the board: press I, pick a picture in Pictures and press Enter; it appears in the middle of the board.
 - Export: choose Board > Export as PNG (or Export as SVG); a picture of the whole board downloads.
 - Frames and presenting: press F and drag two frames, click Present, press Right for the next frame and Escape to stop; select three shapes and click Left or Space across in the panel to line them up.
 ```
 
-Left out: no line is left out; all 38 are in the block, 5 of them corrected. Parts removed from corrected lines because I could not reproduce them here: the second ring ten minutes after Snooze, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel, and the picture landing in the middle.
+Left out: no line is left out; all 38 are in the block, 4 of them corrected. Parts removed from corrected lines because I could not reproduce them here: the second ring ten minutes after Snooze, Tavola's Shift features, Space-drag, the wheel and Ctrl+wheel.

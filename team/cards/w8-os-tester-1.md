@@ -21,7 +21,7 @@ Fill in the Report section and commit. Reply with counts of PASS, REWORD and FAI
 ## Report
 (filled in by os-tester-1, 08:02 UTC)
 
-**Status: done.** All 38 proposed lines tested in a real browser on `main` at 2073f16: **33 PASS, 5 REWORD, 0 FAIL** (Horologe 12 / 1 / 0, Reckoner 10 / 0 / 0, Tavola 11 / 4 / 0). Judge-style checks: 6 PASS, 0 FAIL (second account, second session, slow typing, Escape, later edits, local time).
+**Status: done.** All 38 proposed lines tested in a real browser on `main` at 2073f16: **34 PASS, 4 REWORD, 0 FAIL** (Horologe 12 / 1 / 0, Reckoner 10 / 0 / 0, Tavola 12 / 3 / 0). Judge-style checks: 6 PASS, 0 FAIL (second account, second session, slow typing, Escape, later edits, local time).
 
 - Results, tables and the paste-ready block (one fenced block, `## Horologe`, `## Reckoner`, `## Tavola`, 38 lines): `team/tests/w8-os-tester-1.md`.
 - Scripts and logs: `/projects/sandbox/ops/os-tester-1/w8/` (`lib.sh`, `h1.sh`–`h5.sh`, `r1.sh`, `r2.sh`, `t1.sh`, `t2.sh`, `.log` files). Screenshots: `/projects/sandbox/ops/shots/os-tester-1/w8/`. Fresh `DATA_DIR` per app, 1440x900, ports 18114 / 18214 / 18314.
@@ -29,7 +29,7 @@ Fill in the Report section and commit. Reply with counts of PASS, REWORD and FAI
 ### Corrected lines (REWORD), in short
 - Horologe: Ringing alarm without the second ring ten minutes after Snooze (not waited for).
 - Reckoner: all 10 lines pass as written.
-- Tavola: Shift features (square, Shift-click, keep proportions) cannot be tested here: pointer events carry `shiftKey=false` while Shift is held; Space-drag, wheel and Ctrl+wheel do not reach the board in this harness; the picture "appears on the board" (middle not checked).
+- Tavola: Shift features (square, Shift-click, keep proportions) cannot be tested here: pointer events carry `shiftKey=false` while Shift is held; Space-drag, wheel and Ctrl+wheel do not reach the board in this harness.
 
 ### Bugs and requests
 - No line failed. Worst finding: the Tavola Shift, Space-drag and wheel features are unverified because of the harness; please try them by hand before listing them.
