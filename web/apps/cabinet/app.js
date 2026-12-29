@@ -710,6 +710,58 @@ export default function Cabinet({ win, os, args }) {
     loadSide();
   }
 
+  // Folders dropped from the computer: make the same tree here (never overwriting), then upload its files.
+  async function uploadFolders(dirs, dest) {
+    const readAll = async (dirEntry) => {
+      const reader = dirEntry.createReader();
+      const out = [];
+      for (;;) {
+        const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!batch.length) return out;
+        out.push(...batch);
+      }
+    };
+    for (const d of dirs) {
+      try {
+        const name = await freeName(dest, d.name, { isDir: true });
+        const top = join(dest, name);
+        const folders = [top];
+        const files = [];
+        const walk = async (entry, at) => {
+          for (const child of await readAll(entry)) {
+            if (child.name.startsWith('.')) continue; // .DS_Store and other hidden files
+            const p = join(at, child.name);
+            if (child.isDirectory) {
+              folders.push(p);
+              await walk(child, p);
+            } else if (child.isFile) {
+              files.push({ path: p, file: await new Promise((res, rej) => child.file(res, rej)) });
+            }
+          }
+        };
+        await walk(d, top);
+        for (const f of folders) await api.post('/api/fs/mkdir', { path: f, parents: true });
+        let done = 0;
+        for (const { path, file } of files) {
+          const id = Math.random().toString(36).slice(2);
+          setUploads((u) => [...u, { id, name: path.slice(top.length - name.length), progress: 0 }]);
+          try {
+            await uploadFile(path, file, (pr) => setUploads((u) => u.map((x) => (x.id === id ? { ...x, progress: pr } : x))));
+            done++;
+          } finally {
+            setUploads((u) => u.map((x) => (x.id === id ? { ...x, progress: 1, done: true } : x)));
+            setTimeout(() => setUploads((u) => u.filter((x) => x.id !== id)), 1200);
+          }
+        }
+        toast(`Uploaded the folder “${name}” (${done} ${done === 1 ? 'file' : 'files'}).`, { kind: 'success' });
+      } catch (err) {
+        fail(new Error(`${d.name}: ${err.message}`));
+      }
+      load();
+      loadSide();
+    }
+  }
+
   // ---- drag and drop
   const hasPaths = (e) => [...(e.dataTransfer?.types || [])].includes(DRAG_TYPE);
   const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -762,11 +814,13 @@ export default function Cabinet({ win, os, args }) {
       if (paths.length) transfer(paths, dest, ev.ctrlKey || ev.metaKey ? 'copy' : 'move');
       return;
     }
+    // Entries must be read now: the browser empties dataTransfer once the drop event is over.
     const items = [...(ev.dataTransfer.items || [])];
-    const dirs = items.filter((it) => it.webkitGetAsEntry?.()?.isDirectory).length;
-    const files = [...(ev.dataTransfer.files || [])].filter((f, i) => !items[i]?.webkitGetAsEntry?.()?.isDirectory);
-    if (dirs) toast('Cabinet uploads files, not whole folders. Make the folder here and drop the files into it.', { kind: 'warning' });
+    const kinds = items.map((it) => (it.kind === 'file' ? it.webkitGetAsEntry?.() || null : null));
+    const dirs = kinds.filter((en) => en && en.isDirectory);
+    const files = [...(ev.dataTransfer.files || [])].filter((f, i) => !kinds[i]?.isDirectory);
     if (files.length) upload(files, dest);
+    if (dirs.length) uploadFolders(dirs, dest);
   }
   const windowDrop = {
     onDragOver: (ev) => {
