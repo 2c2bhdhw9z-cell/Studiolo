@@ -422,6 +422,27 @@ test('trash, restore, delete forever and empty', async () => {
   const emptied = await del(a, '/api/fs/trash');
   assert.equal(emptied.status, 200);
   assert.deepEqual((await get(a, '/api/fs/trash')).data.items, []);
+  // A long name that is taken still comes back, shortened to fit 255 bytes.
+  const long = `/Desk/a.${'x'.repeat(250)}`;
+  await write(a, long, 'first');
+  const tl1 = await post(a, '/api/fs/trash', { path: long });
+  await write(a, long, 'second');
+  const rl = await post(a, '/api/fs/restore', { id: tl1.data.id });
+  assert.equal(rl.status, 200);
+  assert.ok(Buffer.byteLength(rl.data.path.split('/').pop()) <= 255);
+  assert.match(rl.data.path, / \(restored\)/);
+  assert.equal((await read(a, rl.data.path)).text, 'first');
+  // A failed restore leaves no new folders behind.
+  await mkdir(a, '/Desk/Blocked/Inner', true);
+  await write(a, '/Desk/Blocked/Inner/f.txt', 'f');
+  const tb = await post(a, '/api/fs/trash', { path: '/Desk/Blocked/Inner/f.txt' });
+  await post(a, '/api/fs/trash', { path: '/Desk/Blocked' });
+  await write(a, '/Desk/Blocked', 'now a file');
+  const blocked = await post(a, '/api/fs/restore', { id: tb.data.id });
+  assert.equal(blocked.status, 409);
+  assert.equal(blocked.data.code, 'blocked');
+  plainSentence(blocked);
+  assert.equal((await stat(a, '/Desk/Blocked')).data.type, 'file');
   assert.equal((await post(a, '/api/fs/trash', { path: '/' })).status, 400);
   assert.equal((await post(a, '/api/fs/trash', { path: '/Desk/never-was' })).status, 404);
 });

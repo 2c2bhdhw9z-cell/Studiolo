@@ -80,10 +80,13 @@ function snippetAround(text, index, length) {
 /** "letter.md" -> "letter (restored).md", then "letter (restored 2).md", ... */
 function restoredName(name, type, n) {
   const suffix = n === 1 ? ' (restored)' : ` (restored ${n})`;
-  const ext = type === 'file' ? path.extname(name) : '';
-  let base = ext ? name.slice(0, -ext.length) : name;
-  while (base.length > 1 && Buffer.byteLength(base + suffix + ext) > MAX_NAME_BYTES) base = base.slice(0, -1);
-  return base + suffix + ext;
+  const extStr = type === 'file' ? path.extname(name) : '';
+  const base = [...(extStr ? name.slice(0, -extStr.length) : name)];
+  const ext = [...extStr];
+  const fits = () => Buffer.byteLength(base.join('') + suffix + ext.join('')) <= MAX_NAME_BYTES;
+  while (!fits() && base.length > 1) base.pop();
+  while (!fits() && ext.length > 1) ext.pop();
+  return base.join('') + suffix + ext.join('');
 }
 
 function cleanTags(tags) {
@@ -105,8 +108,8 @@ function cleanTags(tags) {
   return out;
 }
 
-/** Streams a request body into `file`, failing once more than `limit` bytes arrive. */
-function receive(req, file, limit, tooBig) {
+/** Streams a request body into `file`; `check(size, chunkBytes)` returns an error to stop it. */
+function receive(req, file, check) {
   return new Promise((resolve, reject) => {
     const out = fs.createWriteStream(file, { flags: 'wx' });
     let size = 0;
@@ -120,8 +123,10 @@ function receive(req, file, limit, tooBig) {
       reject(err);
     };
     req.on('data', (chunk) => {
+      if (done) return; // the rest of a refused upload is read and dropped, not counted
       size += chunk.length;
-      if (size > limit) fail(tooBig());
+      const err = check(size, chunk.length);
+      if (err) fail(err);
     });
     req.on('aborted', () => fail(new HttpError(400, 'The upload was cut off before it finished.', 'aborted')));
     req.on('error', fail);
@@ -137,6 +142,8 @@ function receive(req, file, limit, tooBig) {
 
 export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
   const usageCache = new Map(); // userId -> bytes in files + trash
+  const inflight = new Map(); // userId -> bytes of uploads still streaming
+  const tmpCleaned = new Set(); // users whose tmp/ was emptied by this process
 
   // ---------- per-user places ----------
   function userRoot(userId) {
@@ -150,6 +157,10 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
     if (!fs.existsSync(root)) {
       seedRoot(root);
       usageCache.delete(userId);
+    }
+    if (!tmpCleaned.has(userId)) {
+      tmpCleaned.add(userId); // uploads cut off by an earlier crash leave .part files behind
+      fs.rmSync(path.join(path.dirname(root), 'tmp'), { recursive: true, force: true });
     }
     return root;
   }
@@ -182,7 +193,8 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
     const used = usage(userId);
     return { used, quota, trash: treeSize(trashDir(userId)) };
   }
-  const quotaError = () => new HttpError(413, 'There is not enough room left in your storage (1 GB per account). Empty the trash or remove some files.', 'quota');
+  const quotaText = quota >= 1024 ** 3 ? `${Math.round((quota / 1024 ** 3) * 10) / 10} GB` : `${Math.round((quota / 1024 ** 2) * 10) / 10} MB`;
+  const quotaError = () => new HttpError(413, `There is not enough room left in your storage (${quotaText} per account). Empty the trash or remove some files.`, 'quota');
   const tooBigError = () => new HttpError(413, 'Files can be at most 50 MB.', 'too_large');
 
   // ---------- entries ----------
@@ -386,15 +398,27 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
     const loc = locate(userId, input);
     if (loc.vpath === '/') throw new HttpError(400, 'Give the file a name, for example /Desk/note.txt.', 'bad_path');
     const cur = writeChecks(loc, opts);
-    const room = quota - usage(userId) + (cur ? cur.size : 0);
+    const replaced = cur ? cur.size : 0;
+    const room = quota - usage(userId) - (inflight.get(userId) || 0) + replaced;
     const declared = Number(req.headers['content-length']);
     if (declared > MAX_FILE_BYTES) throw tooBigError();
     if (declared > room) throw quotaError();
     const tmp = path.join(store.userDir(userId, 'tmp'), `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.part`);
+    let mine = 0; // bytes this upload holds in tmp/, counted against the quota while it streams
+    const check = (size, bytes) => {
+      mine += bytes;
+      inflight.set(userId, (inflight.get(userId) || 0) + bytes);
+      if (size > MAX_FILE_BYTES) return tooBigError();
+      if (usage(userId) + inflight.get(userId) - replaced > quota) return quotaError();
+      return null;
+    };
     try {
-      await receive(req, tmp, Math.min(MAX_FILE_BYTES, Math.max(0, room)), () => (room < MAX_FILE_BYTES ? quotaError() : tooBigError()));
+      await receive(req, tmp, check);
       return finishWrite(userId, loc, tmp, opts);
     } finally {
+      const left = (inflight.get(userId) || 0) - mine;
+      if (left > 0) inflight.set(userId, left);
+      else inflight.delete(userId);
       fs.rmSync(tmp, { force: true });
     }
   }
@@ -604,15 +628,17 @@ export function createFiles({ store, events, quota = DEFAULT_QUOTA }) {
     }
     const { parts } = parsePath(item.originalPath);
     const root = ensureRoot(userId);
-    let dir = root;
     const folders = parts.slice(0, -1);
+    const missing = [];
+    let dir = root;
     for (const part of folders) {
       dir = path.join(dir, part);
-      const st = lstatOrNull(dir);
-      if (!st) fs.mkdirSync(dir);
+      const st = missing.length ? null : lstatOrNull(dir);
+      if (!st) missing.push(dir);
       else if (st.isSymbolicLink()) throw new HttpError(403, 'Links to other places are not followed.', 'link');
       else if (!st.isDirectory()) throw new HttpError(409, `It cannot go back because "${part}" is now a file.`, 'blocked');
     }
+    for (const m of missing) fs.mkdirSync(m); // only once nothing is in the way
     let name = parts[parts.length - 1];
     for (let n = 1; lstatOrNull(path.join(dir, name)); n++) name = restoredName(parts[parts.length - 1], item.type, n);
     fs.renameSync(abs, path.join(dir, name));
