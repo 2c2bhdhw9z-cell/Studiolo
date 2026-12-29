@@ -223,7 +223,8 @@ function Workbook({ os, win, path }) {
         wb = normalize(parsed);
       }
       wbRef.current = wb;
-      saver.current.mtime = st.mtime;
+      clearTimeout(saver.current.timer);
+      Object.assign(saver.current, { mtime: st.mtime, conflict: false, again: false, timer: null });
       undo.current = [];
       redo.current = [];
       setSi(wb.active || 0);
@@ -260,7 +261,7 @@ function Workbook({ os, win, path }) {
   }
   function scheduleSave() {
     const s = saver.current;
-    win.setDirty(true);
+    // The title bar stays quiet while autosave works; it says "unsaved" only when a save failed.
     setSaveState((st) => (st === 'conflict' ? st : 'unsaved'));
     clearTimeout(s.timer);
     s.timer = setTimeout(() => flush(), 700);
@@ -286,6 +287,7 @@ function Workbook({ os, win, path }) {
         s.conflict = false;
       } catch (e) {
         s.inFlight = false;
+        win.setDirty(true);
         if (e.code === 'conflict') {
           s.conflict = true;
           setSaveState('conflict');
@@ -349,6 +351,7 @@ function Workbook({ os, win, path }) {
         if (!s.timer && !s.inFlight && !live.current.editing) load();
         else {
           s.conflict = true;
+          win.setDirty(true);
           setSaveState('conflict');
         }
       }),
