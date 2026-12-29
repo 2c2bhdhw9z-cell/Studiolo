@@ -1159,7 +1159,7 @@ export default function Cabinet({ win, os, args }) {
   const back_ = hist.current.back.length > 0;
   const fwd_ = hist.current.fwd.length > 0;
 
-  return html`<div class=${cx('cab', focusedCls)} ref=${rootRef} onKeyDown=${onKeyDown}>
+  return html`<div class=${cx('cab', focusedCls)} data-win=${win.id} ref=${rootRef} onKeyDown=${onKeyDown}>
     <div class="cab-toolbar" role="toolbar" aria-label="Cabinet">
       <${Button} variant="quiet" size="s" class="cab-nav" aria-label="Back" title="Back (Alt+Left)" disabled=${!back_} onClick=${back}><${Glyph} name="chevron-right" class="cab-nav__g cab-nav__g--back" /><//>
       <${Button} variant="quiet" size="s" class="cab-nav" aria-label="Forward" title="Forward (Alt+Right)" disabled=${!fwd_} onClick=${forward}><${Glyph} name="chevron-right" class="cab-nav__g" /><//>
