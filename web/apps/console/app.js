@@ -101,6 +101,7 @@ export default function Console({ win, os, args }) {
   const [line, setLine] = useState('');
   const [cwd, setCwd] = useState(args.cwd || '/');
   const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState(null); // Ctrl+R: { q, at (history index or -1), draft }
   const inputRef = useRef(null);
   const screenRef = useRef(null);
   const measureRef = useRef(null);
@@ -286,8 +287,52 @@ export default function Console({ win, os, args }) {
     }
   }
 
+  // Ctrl+R: the latest history line at or before `from` that contains q (any case).
+  function findMatch(q, from) {
+    if (!q) return -1;
+    const h = hist.current.lines;
+    const needle = q.toLowerCase();
+    for (let i = Math.min(from, h.length - 1); i >= 0; i--) if (h[i].toLowerCase().includes(needle)) return i;
+    return -1;
+  }
+
+  function onSearchKey(e) {
+    const h = hist.current.lines;
+    const ctrl = e.ctrlKey && !e.altKey && !e.metaKey;
+    const k = e.key.toLowerCase();
+    const match = search.at >= 0 ? h[search.at] : '';
+    if (ctrl && k === 'r') {
+      e.preventDefault();
+      const at = findMatch(search.q, (search.at >= 0 ? search.at : h.length) - 1);
+      if (at >= 0) setSearch({ ...search, at });
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      setSearch(null);
+      if (!busy) run(match);
+      return;
+    }
+    if (ctrl && (k === 'c' || k === 'g')) {
+      if (String(window.getSelection?.() || '')) return;
+      e.preventDefault();
+      setSearch(null);
+      lineRef.current = '\u0000';
+      setLineAt(search.draft, search.draft.length);
+      return;
+    }
+    if (['Escape', 'Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const text = match || search.draft;
+      setSearch(null);
+      lineRef.current = '\u0000'; // force the new text and cursor in
+      setLineAt(text, text.length);
+    }
+  }
+
   function onKeyDown(e) {
     const el = e.currentTarget;
+    if (search) { onSearchKey(e); return; }
     if (e.key !== 'Tab') tabs.current = 0;
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -336,6 +381,12 @@ export default function Console({ win, os, args }) {
       setBlocks([]);
       return;
     }
+    if (ctrl && k === 'r') {
+      // Search the history (and never reload the page by accident).
+      e.preventDefault();
+      if (!busy) setSearch({ q: '', at: -1, draft: line });
+      return;
+    }
     if (ctrl && k === 'u') {
       e.preventDefault();
       const cur = el.selectionStart;
@@ -355,13 +406,17 @@ export default function Console({ win, os, args }) {
       ${blocks.map((b) => b.kind === 'cmd'
         ? html`<div class="cn-cmd" key=${b.id}><span class="cn-prompt">${b.prompt}</span> <span class="cn-typed">${b.text}</span></div>`
         : html`<pre class=${'cn-' + b.kind} key=${b.id}><${Spans} text=${b.text} spans=${b.spans} onLink=${onLink} /></pre>`)}
-      <div class="cn-cmd cn-current">
-        <label class="cn-prompt" for=${'cn-in-' + win.id}>${promptText(cwd)}</label>
-        <input id=${'cn-in-' + win.id} class="cn-input" ref=${inputRef} value=${busy ? '' : line} readOnly=${busy}
-          placeholder=${busy ? 'Working… Ctrl+C stops waiting' : ''}
-          autocomplete="off" autocapitalize="off" spellcheck=${false} aria-label="Command"
-          onInput=${(e) => { pendingCursor.current = null; lineRef.current = e.target.value; setLine(e.target.value); walk.current.pos = -1; }}
+      <div class=${'cn-cmd cn-current' + (search ? ' is-search' : '')}>
+        <label class="cn-prompt" for=${'cn-in-' + win.id}>${search ? '(history search)' : promptText(cwd)}</label>
+        <input id=${'cn-in-' + win.id} class="cn-input" ref=${inputRef} value=${search ? search.q : busy ? '' : line} readOnly=${busy && !search}
+          placeholder=${search ? 'type part of a command' : busy ? 'Working… Ctrl+C stops waiting' : ''}
+          autocomplete="off" autocapitalize="off" spellcheck=${false} aria-label=${search ? 'Search the history' : 'Command'}
+          onInput=${(e) => {
+            if (search) { const q = e.target.value; setSearch({ ...search, q, at: findMatch(q, hist.current.lines.length - 1) }); return; }
+            pendingCursor.current = null; lineRef.current = e.target.value; setLine(e.target.value); walk.current.pos = -1;
+          }}
           onKeyDown=${onKeyDown} />
+        ${search && html`<span class=${'cn-found' + (search.at < 0 && search.q ? ' is-none' : '')}>${search.at >= 0 ? hist.current.lines[search.at] : search.q ? 'nothing in the history matches' : 'Enter runs the match, Ctrl+R finds an older one, Escape edits it'}</span>`}
       </div>
       <span class="cn-measure" ref=${measureRef} aria-hidden="true">MMMMMMMMMM</span>
     </div>

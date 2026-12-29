@@ -470,7 +470,7 @@ def('help', 'help [command]', 'Show the commands, or how one command works', asy
   for (const n of names) io.out('  ' + pad(n, w) + COMMANDS[n].about + '\n');
   io.out('\nType an app id, like folio or cabinet, to open that app; apps lists them.\n');
   io.out('Shell: "quotes" and \\ escapes, | pipes, > and >> into files, < from a file, ; && ||, * and ? in paths, ~ for home, $HOME $USER $PWD $?.\n');
-  io.out('Keys: Tab completes (twice lists the choices), Up and Down walk the history, Ctrl+C abandons the line, Ctrl+L clears.\n');
+  io.out('Keys: Tab completes (twice lists the choices), Up and Down walk the history, Ctrl+R searches it, Ctrl+C abandons the line, Ctrl+L clears.\n');
   return 0;
 });
 

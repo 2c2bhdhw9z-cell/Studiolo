@@ -61,3 +61,7 @@
 .cn-lineno { color: var(--st-ink-3); }
 .cn-today { background: var(--st-accent); color: var(--st-accent-ink); border-radius: 2px; }
 .cn-measure { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; top: 0; left: 0; }
+.cn-current.is-search .cn-prompt { color: var(--st-ink-2); }
+.cn-current.is-search .cn-input { flex: 0 1 18ch; border-bottom: 1px solid var(--st-line-input); }
+.cn-found { color: var(--st-ink); flex: 1 1 20ch; min-width: 0; overflow-wrap: anywhere; }
+.cn-found.is-none { color: var(--st-ink-3); }
