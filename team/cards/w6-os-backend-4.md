@@ -44,6 +44,7 @@ Fill in the Report section and commit: what you added, the CREDITS block, sizes,
 
 ### Verified
 - `node --test 'tests/api/*.test.mjs'`: 56/56 pass, including the new `tests/api/fs-send.test.mjs` (8 tests on port 18105, including the full-recipient case with a small quota). `node --test 'tests/unit/*.test.mjs'`: 85/85 pass, including the new `tests/unit/seed-content.test.mjs` (4 tests: sizes, clean Markdown, JPEG dimensions, WAV format and tags, every file credited, generator byte-identical).
+- All 6 books were rendered with the vendored `marked` (GFM). They produce only headings, paragraphs and blank space, with no code blocks, lists or raw HTML, and verse comes out as `<br>` line breaks: 3,124 in the Inferno, 2,001 in the Sonnets and 177 in Cellini's poems.
 - `tests/e2e/smoke.sh 18105` printed SMOKE PASS and `tests/e2e/easel.sh 18105` printed EASEL PASS, both with the new seeds.
 - **Real browser, fresh `DATA_DIR`, signed in as demo:**
   - `/api/fs/list` shows the books, 9 JPEGs and 4 WAVs, and `/api/fs/read` serves the Inferno as `text/markdown`. A final check at 06:24 listed all 6 books and served the Vasari.
