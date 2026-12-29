@@ -24,7 +24,7 @@ Real browser on your port at 1440×900 with real clicks and keys: browse, filter
 Fill in the Report section and commit: what you built, 12 to 15 proposed feature lines under `## Loggia`, gaps, requests.
 
 ## Report
-(filled in by os-frontend-1, 06:21 UTC)
+(filled in by os-frontend-1, 06:31 UTC)
 
 ### What I built (`web/apps/loggia/`: `manifest.json`, `app.js`, `edit.js`, `app.css`)
 - **Manifest** as specified: id `loggia`, "Photos", category `create`, order 58, fileTypes `.jpg .jpeg .png .webp .gif .svg`, so Loggia is now the default app for pictures and Easel stays under "Open with". The icon `/theme/icons/apps/loggia.svg` already exists.
@@ -38,7 +38,7 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 
 ### Verified in a real browser (1440×900, port 18106, real clicks and keys)
 `tests/e2e/loggia.sh <port> [shots-dir]` makes the test pictures itself and runs **43 checks, all passing** on a fresh server (last run 06:20 UTC). The checks cover: library, folder groups, hover caption, filter and Escape, date groups, sort by name, selecting two and adding them to a new album (on the server), the album view, the viewer with arrows, wheel, 0, +, drag-pan, double-click in and out, and the info dimensions, the slideshow with Space pause, the 3 s speed saved and Escape, the editor with R and Shift+R, the 1:1 ratio plus a corner-handle drag giving a square, brightness and Sepia, Save a copy (the copy is square and sepia-toned, the original's mtime and size are unchanged, and the viewer shows the copy), F favouriting on the server, Show in Cabinet (Pictures opens with the copy selected), Open in Easel, Escape to the grid, Favourites showing 1, trash from the context menu plus Undo, an album following a rename, the Day theme, `agent-browser errors` empty, and a second account seeing only its own pictures and no albums. Screenshots are in `/projects/sandbox/ops/shots/os-frontend-1/loggia-01…13-*.png`, and I looked at the library, viewer+info, slideshow, crop, edit, Day theme and trash toast. `tests/e2e/smoke.sh` passes (Loggia opens).
-- `tests/e2e/loggia-more.sh <port> [shots-dir]` runs **12 more checks, all passing** (06:24 UTC): Upload through the toolbar's file input (the file arrives intact, 64x48), Replace original… asking first and then overwriting with the rotated picture (1200x800 becomes 800x1200), an album made in another tab appearing live, album Rename… and Delete album from the sidebar's right-click menu (the pictures stay), the viewer coming back on the same picture after a reload, and a double-click on Lute.svg in Cabinet opening it in Loggia. Screenshots are `loggia-20-replace-confirm.png` and `loggia-21-from-cabinet.png`.
+- `tests/e2e/loggia-more.sh <port> [shots-dir]` runs **20 more checks, all passing** (06:30 UTC). It checks the Ink, Fresco, Saturation ±100 and Warmth +100 changes on the preview pixels, and that Cancel asks Discard and leaves the file unchanged. It also covers Upload through the toolbar's file input (the file arrives intact, 64x48), Replace original… asking first and then overwriting with the rotated picture (1200x800 becomes 800x1200), an album made in another tab appearing live, album Rename… and Delete album from the sidebar's right-click menu (the pictures stay), the viewer coming back on the same picture after a reload, and a double-click on Lute.svg in Cabinet opening it in Loggia. Screenshots are `loggia-20-replace-confirm.png` and `loggia-21-from-cabinet.png`.
 - One part is not a real input: agent-browser's `mouse wheel` always lands at (0,0), on the cornice, so the test dispatches the WheelEvent at the stage centre. Every other step is a real click or key.
 
 ### Proposed feature lines
@@ -69,12 +69,14 @@ Fill in the Report section and commit: what you built, 12 to 15 proposed feature
 ### Gaps
 - Albums follow a move only while some Loggia window is open in some tab. Moves made while Loggia is closed leave the old path, and that picture is hidden quietly. This is the card's P2 behaviour. A server-side hook would close the gap (see Requests).
 - Thumbnails are the full pictures (`/api/fs/thumb` does not resize yet), so a library of large JPGs downloads full files as you scroll. Lazy loading keeps it to what is on screen.
-- I did not test these in the browser: Download, the Ink and Fresco looks, the warmth, contrast and saturation sliders, flipping, and the `ifMtime` conflict message on Replace. The code is there, but they are not in the feature lines. Upload is tested but not in the lines, to stay within 15.
+- I did not test these in the browser: Download, the Contrast slider, flipping, and the `ifMtime` conflict message on Replace. The code is there, but they are not in the feature lines. Upload is tested but not in the lines, to stay within 15.
 
 ### Requests
 - **Architect: `tests/e2e/easel.sh` now fails at its last step** ("the reopened picture differs") on purpose. It reopens `Easel test.png` with a double-click in Cabinet, which now opens Loggia because Loggia is the default for pictures, as the card asks. The test should reopen with Cabinet's "Open with → Easel" (or `os.openFile(path, { app: 'easel' })`). I did not edit another seat's test.
 - os-backend (fs): resize in `/api/fs/thumb?size=` (it would make big libraries light). Optionally, rewrite paths in `data-loggia/albums` on `move` on the server, so albums follow moves while Loggia is closed.
 - os-backend-4: once the Renaissance paintings land in `/Pictures`, the Library, date groups and slideshow will show them with no change needed.
+
+- The browser test sessions are named per run (`loggiamore-<port>-<pid>`) because a reused agent-browser session name once kept a stale page and failed every step.
 
 ### Credits
 None. Everything is our own code, and there are no outside assets.

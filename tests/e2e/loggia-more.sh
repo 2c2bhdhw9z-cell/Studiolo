@@ -9,7 +9,7 @@ PORT="${1:?usage: tests/e2e/loggia-more.sh <port> [shots-dir]}"
 SHOTS="${2:-$(dirname "$0")/../artifacts}"
 mkdir -p "$SHOTS"
 BASE="http://127.0.0.1:$PORT"
-AB="agent-browser --session loggiamore-$PORT"
+AB="agent-browser --session loggiamore-$PORT-$$"
 fail=0
 bad() { echo "FAIL: $*"; fail=1; }
 ok() { echo "ok: $*"; }
@@ -68,6 +68,29 @@ r=$($AB snapshot -i 2>/dev/null | grep -E 'button "Delete album"' | tail -1 | gr
 [ "$(js "fetch('/api/data/loggia/albums').then(r=>r.json()).then(d=>d.items.length+':'+(document.querySelectorAll('.lg-side .st-sidebar__item').length))")" = "0:2" ] && ok "Delete album asks, then removes it (pictures stay)" || bad "after delete: $(js "fetch('/api/data/loggia/albums').then(r=>r.json()).then(d=>d.items.length)")"
 [ "$(js "!!document.querySelector(\".lg-tile[data-path='/Pictures/Lute.svg']\")")" = "true" ] && ok "Lute.svg is still in the Library" || bad "Lute.svg gone"
 $AB click ".lg-tile[data-path='/Pictures/Replace me.jpg']" >/dev/null; sleep 1
+
+# Looks and sliders change the preview; Cancel asks before throwing the edits away.
+PX="(()=>{const c=document.querySelector('.lg-ed-canvas');const d=c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height*0.8),1,1).data;return d[0]+','+d[1]+','+d[2]})()"
+spread() { echo "$1" | awk -F, '{m=$1;n=$1;for(i=2;i<=3;i++){if($i>m)m=$i;if($i<n)n=$i};print m-n}'; }
+$AB press e >/dev/null; sleep 1.2; P0=$(js "$PX")
+clickref 'radio "Ink"'; sleep 0.6; P1=$(js "$PX")
+[ "$(spread "$P1")" -le 6 ] && ok "Ink turns the picture grey ($P0 -> $P1)" || bad "Ink: $P0 -> $P1"
+clickref 'radio "Fresco"'; sleep 0.6; P2=$(js "$PX")
+[ "$(spread "$P2")" -lt "$(spread "$P0")" ] && [ "$P2" != "$P0" ] && ok "Fresco softens the colours ($P0 -> $P2)" || bad "Fresco: $P0 -> $P2"
+clickref 'radio "None"'; sleep 0.4
+js "document.querySelectorAll('.lg-ed-tools input[type=range]')[2].focus();'ok'" >/dev/null; $AB press Home >/dev/null; sleep 0.6; P3=$(js "$PX")
+[ "$(spread "$P3")" -le 3 ] && ok "Saturation -100 gives grey ($P3)" || bad "saturation -100: $P3"
+$AB press End >/dev/null; sleep 0.6; P4=$(js "$PX")
+[ "$(spread "$P4")" -gt "$(spread "$P0")" ] && ok "Saturation +100 is more vivid ($P0 -> $P4)" || bad "saturation +100: $P0 -> $P4"
+clickref 'button "Reset"'; sleep 0.4
+js "document.querySelectorAll('.lg-ed-tools input[type=range]')[3].focus();'ok'" >/dev/null; $AB press End >/dev/null; sleep 0.6; P5=$(js "$PX")
+W0=$(echo "$P0" | awk -F, '{print $1-$3}'); W5=$(echo "$P5" | awk -F, '{print $1-$3}')
+[ "$W5" -gt "$W0" ] && ok "Warmth +100 warms it (red minus blue $W0 -> $W5)" || bad "warmth: $P0 -> $P5"
+clickref 'button "Cancel"'; sleep 0.6
+r=$($AB snapshot -i 2>/dev/null | grep -E 'button "Discard"' | tail -1 | grep -o 'ref=e[0-9]*' | cut -d= -f2)
+[ -n "$r" ] && { $AB click "@$r" >/dev/null; ok "Cancel asks before discarding"; } || bad "no Discard confirm"; sleep 0.8
+[ "$(js "!document.querySelector('.lg-editor') && !!document.querySelector('.lg-viewer')")" = "true" ] && ok "back in the viewer after Discard" || bad "editor still open"
+[ "$(SIZE '/Pictures/Replace me.jpg')" = "800x1200" ] && ok "the file is unchanged after Discard" || bad "file changed: $(SIZE '/Pictures/Replace me.jpg')"
 
 # The viewer comes back after a reload.
 $AB open "$BASE/" >/dev/null; sleep 6
