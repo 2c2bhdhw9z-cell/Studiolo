@@ -21,6 +21,15 @@ function setClip(mode, paths) {
   for (const fn of [...clip.subs]) fn();
 }
 
+// trash id -> the Undo toast that can still bring it back; dismissed once the item is restored or gone.
+const undoToasts = new Map();
+function dropUndo(ids) {
+  for (const id of ids) {
+    undoToasts.get(id)?.dismiss();
+    undoToasts.delete(id);
+  }
+}
+
 const DRAG_TYPE = 'application/x-studiolo-paths';
 const SORT_KEYS = [
   { key: 'name', label: 'Name' },
@@ -447,6 +456,7 @@ export default function Cabinet({ win, os, args }) {
     }
   }
   function cancelRename() {
+    renamingRef.current = null; // before focus moves, so the input's blur does not commit
     setRenaming(null);
     filesRef.current?.focus();
   }
@@ -523,10 +533,11 @@ export default function Cabinet({ win, os, args }) {
     load();
     loadSide();
     const label = items.length === 1 ? `“${items[0].name}” moved to the Trash.` : `${items.length} items moved to the Trash.`;
-    toast(label, {
+    const handle = toast(label, {
       action: {
         label: 'Undo',
         onClick: async () => {
+          dropUndo(items.map((t) => t.id));
           let back = 0;
           for (const t of items) {
             try {
@@ -543,8 +554,10 @@ export default function Cabinet({ win, os, args }) {
         },
       },
     });
+    for (const t of items) undoToasts.set(t.id, handle);
   }
   async function restore(list) {
+    dropUndo(list.map((e) => e.trashId));
     for (const e of list) {
       try {
         const res = await api.post('/api/fs/restore', { id: e.trashId });
@@ -569,6 +582,7 @@ export default function Cabinet({ win, os, args }) {
       danger: true,
     });
     if (!ok) return;
+    dropUndo(list.map((e) => e.trashId));
     for (const e of list) {
       try {
         await api.del(`/api/fs/trash/${enc(e.trashId)}`);
@@ -588,6 +602,7 @@ export default function Cabinet({ win, os, args }) {
       danger: true,
     });
     if (!ok) return;
+    dropUndo([...undoToasts.keys()]);
     try {
       const res = await api.del('/api/fs/trash');
       toast(`Trash emptied (${res.removed ?? trashCount} ${res.removed === 1 ? 'item' : 'items'}).`, { kind: 'success' });
@@ -1086,6 +1101,11 @@ export default function Cabinet({ win, os, args }) {
     return html`<span class="cab-name__text" title=${e.name}>${searchOn ? html`<${Highlight} text=${e.name} q=${query} />` : e.name}</span>`;
   }
 
+  function itemId(key) {
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
+    return `cab-${win.id}-${(h >>> 0).toString(36)}-${key.length}`;
+  }
   function itemProps(e) {
     const key = keyOf(e);
     const selected = sel.has(key);
@@ -1095,7 +1115,7 @@ export default function Cabinet({ win, os, args }) {
       'data-key': key,
       role: 'option',
       'aria-selected': selected ? 'true' : 'false',
-      id: `cab-${win.id}-${btoa(unescape(encodeURIComponent(key))).replace(/[^a-z0-9]/gi, '')}`,
+      id: itemId(key),
       class: cx('cab-item', selected && 'is-selected', cursor === key && 'is-cursor', cutSet?.has(e.path) && 'is-cut', dropTarget === e.path && dir && 'is-drop'),
       draggable: !e.trashId && !(renaming && renaming.key === key),
       onClick: (ev) => clickItem(ev, e),
@@ -1230,6 +1250,7 @@ export default function Cabinet({ win, os, args }) {
           tabindex="0"
           role="listbox"
           aria-multiselectable="true"
+          aria-activedescendant=${cursor && shown.some((e) => keyOf(e) === cursor) ? itemId(cursor) : undefined}
           aria-label=${searchOn ? 'Search results' : 'Files'}
           onContextMenu=${areaMenu}
           onPointerDown=${onFilesPointerDown}
