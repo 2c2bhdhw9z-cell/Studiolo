@@ -256,7 +256,13 @@ export default function Letters({ os, win, args }) {
     return r && r.entry;
   }
   async function openAttachment(m, a) {
-    const entry = await saveAttachment(m, a);
+    // Reuse a copy saved earlier (same name and size in /Downloads) instead of saving another one.
+    let entry = null;
+    try {
+      const r = await os.api.get('/api/fs/list?path=/Downloads');
+      entry = (r.entries || []).find((x) => x.type === 'file' && x.name === a.name && x.size === a.size) || null;
+    } catch { /* no Downloads folder yet */ }
+    if (!entry) entry = await saveAttachment(m, a);
     if (entry && entry.path && !os.openFile(entry.path)) toast(`No app opens “${a.name}”; it is in ${entry.path}.`);
   }
   function download(m, a) {
