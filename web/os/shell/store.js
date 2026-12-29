@@ -213,6 +213,7 @@ export function moveToRoom(winId, roomId) {
 let saveTimer = null;
 let lastSaved = '';
 let chain = Promise.resolve();
+let inFlight = 0;
 const num = (v, d) => (Number.isFinite(v) ? v : d);
 
 function snapshot(s) {
@@ -240,11 +241,15 @@ export function saveLayout() {
   const body = JSON.stringify(snapshot(s));
   if (body === lastSaved) return chain;
   lastSaved = body;
+  inFlight++;
   chain = chain
     .then(() => api.put(LAYOUT_URL, JSON.parse(body)))
     .catch((err) => {
       if (lastSaved === body) lastSaved = '';
       console.warn('[shell] the layout was not saved:', err.message);
+    })
+    .finally(() => {
+      inFlight--;
     });
   return chain;
 }
@@ -263,14 +268,13 @@ export function saveLayoutOnExit() {
   }
 }
 
-export async function loadLayout() {
-  let saved = null;
-  try {
-    const { items } = await api.get('/api/data/shell/state');
-    saved = (items || []).find((i) => i.id === 'layout') || null;
-  } catch (err) {
-    console.warn('[shell] could not load the saved layout:', err.message);
-  }
+async function fetchSaved() {
+  const { items } = await api.get('/api/data/shell/state');
+  return (items || []).find((i) => i.id === 'layout') || null;
+}
+
+/** Turn a saved layout into desk state (unknown apps dropped, values checked). */
+function fromSaved(saved) {
   const s = fresh();
   if (saved && Array.isArray(saved.rooms)) {
     const rooms = saved.rooms.filter((r) => r && typeof r.id === 'string' && typeof r.name === 'string' && r.name.trim()).map((r) => ({ id: r.id, name: r.name.slice(0, 32) }));
@@ -308,9 +312,43 @@ export async function loadLayout() {
   }
   s.focused = topIn(s)?.id ?? null;
   s.loaded = true;
+  return s;
+}
+
+export async function loadLayout() {
+  let saved = null;
+  try {
+    saved = await fetchSaved();
+  } catch (err) {
+    console.warn('[shell] could not load the saved layout:', err.message);
+  }
+  const s = fromSaved(saved);
   lastSaved = JSON.stringify(snapshot(s));
   for (const w of s.wins) loadAppCss(findApp(w.appId));
   desk.set(s);
+}
+
+/**
+ * Another tab or browser may have saved a newer layout: adopt it, but only when this tab has
+ * nothing of its own waiting (no pending or running save, no unsaved window, no change meanwhile).
+ */
+export async function adoptNewerLayout() {
+  const before = desk.get();
+  if (!before.loaded || saveTimer || inFlight || before.wins.some((w) => w.dirty)) return false;
+  let saved = null;
+  try {
+    saved = await fetchSaved();
+  } catch {
+    return false;
+  }
+  if (!saved || desk.get() !== before || saveTimer || inFlight) return false;
+  const next = fromSaved(saved);
+  const body = JSON.stringify(snapshot(next));
+  if (body === lastSaved) return false;
+  lastSaved = body;
+  for (const w of next.wins) loadAppCss(findApp(w.appId));
+  desk.set(next);
+  return true;
 }
 
 export function resetDesk() {

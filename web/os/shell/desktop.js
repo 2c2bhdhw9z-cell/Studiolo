@@ -7,7 +7,7 @@ import { AppCabinet, Shelf } from '/os/shell/shelf.js';
 import { CommandBar, ContextMenu, ShortcutsCard, Toasts } from '/os/shell/overlays.js';
 import { Window } from '/os/shell/window.js';
 import { startNotes, stopNotes } from '/os/shell/notes.js';
-import { closeMenu, desk, deskSize, loadLayout, resetDesk, saveLayoutOnExit, switchRoom, useStore } from '/os/shell/store.js';
+import { adoptNewerLayout, closeMenu, desk, deskSize, loadLayout, resetDesk, saveLayoutOnExit, switchRoom, useStore } from '/os/shell/store.js';
 
 export function Desktop({ user, onLock, onSignOut }) {
   const s = useStore(desk);
@@ -48,7 +48,12 @@ export function Desktop({ user, onLock, onSignOut }) {
     startNotes();
     const minute = setInterval(() => applyTheme(settings.get()), 60000);
     window.addEventListener('pagehide', saveLayoutOnExit);
+    const onBack = () => document.visibilityState === 'visible' && adoptNewerLayout();
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('focus', onBack);
     return () => {
+      document.removeEventListener('visibilitychange', onBack);
+      window.removeEventListener('focus', onBack);
       alive = false;
       offTheme();
       clearInterval(minute);
