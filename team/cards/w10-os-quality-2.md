@@ -37,7 +37,9 @@ Fill in the Report section and commit. Reply in at most 80 words.
 - Q1-3 "no limit on wrong passwords" is not right: the 11th try gets 429, and then the right password is refused too for the rest of 15 minutes. The key is the username, so anyone can lock a person out (`server/routes/auth.js:3-4,44`).
 - `/api/fs/thumb?size=256` returns the whole picture (464,793 bytes for the Dürer JPEG).
 - Salon room names are global: a second account gets 409 for a name another account used.
-- Q1-2 (Horologe "Rome"), Q1-4 (sign-out and lock order) and Q1-6 (residents not marked) are unchanged in the code. Q1-5 was not re-checked.
+- Q1-2 Horologe "Rome": still open in a UTC browser (`/projects/sandbox/ops/os-quality-2/shots/horologe-utc.png`: "ROME · Sun is up", "Local time in Rome: 10:08" beside 09:08:19).
+- Q1-5: the seeded Morning walk is stored as 07:30Z by a UTC server, so it is still in the server's zone.
+- Q1-4 (sign-out and lock order) and Q1-6 (residents not marked) are unchanged in the code.
 
 ### Requests
 - **Test seats:** `tests/e2e/easel.sh` should reopen the picture with Open with → Easel (a double-click now opens Loggia), and `tests/e2e/loggia.sh:67` should expect "Albrecht Dürer - St Jerome in his Study.jpg" first by name instead of `Astrolabe.svg`.

@@ -120,10 +120,10 @@ Items marked *(measured now)* were re-checked for this draft. The others come fr
 
 ### Open bugs
 - **Search snippets show file internals** *(measured now)*: Ctrl+K or Cabinet search for "budget" shows `…,"x":600,"y":250,"w":330,"h":58,"text":"Budget: 1,200 florins…` for `Plan for a studiolo.tavola`. The same happens for every JSON-based file (.tavola, .abacus, .folio, .deck, .mono) (`server/lib/fs-core.js:697`).
-- **Horologe calls the local clock "Rome"** when the browser's time zone has no city in its list, for example UTC (`web/apps/horologe/clock.js:65`). The hands show local time, but the dial label and "Sun for" say Rome.
+- **Horologe calls the local clock "Rome"** when the browser's time zone has no city in its list, for example UTC (`web/apps/horologe/clock.js:65`). The hands show local time, but the dial label and "Sun for" say Rome *(measured now: in a UTC browser at 09:08 the dial read "ROME · Sun is up" and "Local time in Rome: 10:08" next to the digital clock's 09:08:19)*.
 - **Sign-out and lock change the screen before the server has agreed** (found by reading `web/os/main.js:93-106`, not reproduced). If the logout request fails or the tab closes first, the cookie stays valid; if the lock request fails, the lock card is only on that screen.
 - **A sign-in lockout can be caused by anyone** *(measured now)*: after 10 wrong passwords for a username within 15 minutes, the 11th try and even the right password get 429 "Too many wrong attempts". The counter is per username, not per browser, so a stranger can keep someone signed out. (The wave 9 audit reported "no limit" after 8 tries; the limit is 10.)
-- **Sample events and tasks use the server's time zone.** In a browser far from the server's zone, the seeded "Morning walk" shows at the wrong hour (21:30 in Honolulu for a UTC server). Docket's seeded due dates are right only within about 11 hours of the server's zone.
+- **Sample events and tasks use the server's time zone.** In a browser far from the server's zone, the seeded "Morning walk" shows at the wrong hour *(measured now: a UTC server stores it as `07:30:00.000Z`, which a Honolulu browser shows at 21:30)*. Docket's seeded due dates are right only within about 11 hours of the server's zone.
 - **The sample residents look like real people.** Lorenzo Ghiberti and Bianca Visconti write to every new account and are listed under "People on this Studiolo", but nobody controls them, so replies go nowhere, and they are not marked as samples.
 - **Cantoria:** Shift+Right on the last song does nothing. **Monochord:** the App Cabinet opens a second Monochord window over an open song, and once Space right after the live keys did not start playback (not reproduced later).
 - **Lectern:** typing in Find already jumps to the next match, so the first Enter can wrap from "3 of 3" to "1 of 3".
@@ -137,7 +137,7 @@ Items marked *(measured now)* were re-checked for this draft. The others come fr
 - Accounts cannot be deleted. There is no ZIP download and there are no file versions in Cabinet. No EPUB in Lectern.
 
 ### Not in FEATURES.md yet
-- **Orrery, Vademecum and Coffer** are merged, open without errors in the smoke test and have browser scripts or builder checks, but at the time of this draft no tester had approved their lines, so they have no FEATURES section. **Welcome** has no section of its own; its first-sign-in behaviour is a Desktop line.
+- **Orrery, Vademecum and Coffer** are merged and open without errors in the smoke test; Coffer's browser script passed for this draft, and Orrery and Vademecum have their builder's browser checks, but at the time of this draft no tester had approved their lines, so they have no FEATURES section. **Welcome** has no section of its own; its first-sign-in behaviour is a Desktop line.
 
 ### What the test browser could not try
 These were left out of FEATURES.md or cut from a line because the headless test browser could not do them; they need a person at a real computer:
