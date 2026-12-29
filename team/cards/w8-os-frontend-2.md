@@ -29,7 +29,7 @@ Real browser on your port at 1440×900: the kit fix; build a deck with every lay
 Fill in the Report section and commit: the kit fixes, 12 to 15 proposed feature lines under `## Proscenio` (and a corrected kit line if any), gaps, requests.
 
 ## Report
-(filled in by os-frontend-2, 07:50 UTC)
+(filled in by os-frontend-2, 07:56 UTC)
 
 ### Kit fixes (`web/ui/`)
 - **File dialogs, focus after New folder** (`files.js`, `focusMain` before `newFolder`): the New folder prompt already took the keyboard; the bug was after it closed, when focus went back to the New folder button. Now, once the folder is made, focus goes to the save dialog's name field (base name selected, so typing replaces it and Enter saves), or to the list with the new folder selected in the open dialog. Escape or Cancel in the prompt makes nothing and leaves focus on New folder. Seen in `proscenio-09-after-new-folder.png`: inside "Talks", the name field has focus with "Test deck" selected.
@@ -47,7 +47,7 @@ Fill in the Report section and commit: the kit fixes, 12 to 15 proposed feature 
 - Seed: `seed/files/Documents/The art of the studiolo.deck`, 7 slides (Title; What a studiolo was; the Gubbio studiolo picture with caption; Urbino and Gubbio in two columns; the Machiavelli quote; Intarsia with Antonello's St Jerome; a Section close), all with notes. Both pictures come from Loggia's seed `/Pictures`.
 
 ### Verified (fresh server, port 18107, 1440×900, real clicks and keys)
-- `tests/e2e/proscenio.sh 18107 <shots>`: **39 checks, ALL PASS** (07:44). It covers the start screen and sample deck, New deck, typing in place with Ctrl+B, the Heading size (50px in Intarsia), a slide of every layout, bullets, two columns, notes, an image from Pictures moved and resized, a thumbnail dragged from 2 to 4, Alt+Up, Lapis Night, Parchment and Fresco, Ctrl+Z and Ctrl+Shift+Z, Present (ArrowRight, Space, click, ArrowLeft, N on and off, Escape), and the presenter view (slide, next, notes, timer 00:0x; ArrowLeft and Next in the second window move the main show to 6 / 6). It then reloads and finds the deck reopened, exports HTML into a new folder made in the save dialog (6 frames, picture inlined, the downloaded copy shows 2 / 6 after ArrowRight), runs print (the hidden frame is cleaned up), switches to Lamplight, and `agent-browser errors` is empty.
+- `tests/e2e/proscenio.sh 18107 <shots>`: **44 checks, ALL PASS**, twice on fresh servers (07:52 and 07:55). It covers the start screen and sample deck, New deck, typing in place with Ctrl+B, the Heading size (50px in Intarsia), a slide of every layout, bullets, two columns, notes, an image from Pictures moved and resized, a thumbnail dragged from 2 to 4, Alt+Up, Lapis Night, Parchment and Fresco, Ctrl+Z and Ctrl+Shift+Z, Present (ArrowRight, Space, click, ArrowLeft, N on and off, Escape), and the presenter view (slide, next, notes, timer 00:0x; ArrowLeft and Next in the second window move the main show to 6 / 6). It then reloads and finds the deck reopened, exports HTML into a new folder made in the save dialog (6 frames, picture inlined, the downloaded copy shows 2 / 6 after ArrowRight), runs print (the hidden frame is cleaned up), switches slide 2 from Two columns to Title and text (title kept, left text moved into the body), removes an image, duplicates and deletes a slide, brings it back with Ctrl+Z, switches to Lamplight, and `agent-browser errors` is empty. An earlier run caught the show staying open after the browser left full screen. That is fixed: the fullscreenchange listener is always on, and only exits Proscenio asks for itself are ignored.
 - `tests/e2e/smoke.sh`: SMOKE PASS (07:47; every app opens, Proscenio included).
 - Screenshots (looked at): `/projects/sandbox/ops/shots/os-frontend-2/p02-deck.png` (sample deck), `proscenio-03-image.png`, `proscenio-06-present-notes.png`, `proscenio-07-presenter.png`, `proscenio-09-after-new-folder.png`, `proscenio-11-lamplight.png`, `gallery-badges.png`.
 
@@ -59,10 +59,11 @@ Fill in the Report section and commit: the kit fixes, 12 to 15 proposed feature 
 - Text in place: click the subtitle on the slide and type, press Ctrl+B, type a word and press Ctrl+B again; the word is bold and the toolbar shows "Saved" a second later.
 - Bullets: Add slide ▸ Title and text, click the text box, press the Bullets button and type two lines with Enter between them; they show as a bulleted list.
 - Text sizes: click a slide's title and choose Heading in the Text size menu; the title changes to the theme's heading size.
-- Layouts: press Add slide and pick each of Title and text, Two columns, Image with caption, Quote and Section; each new slide has its own boxes with grey hints to type in.
-- Images: on a slide press Image, double-click a picture in Pictures; it appears on the slide, dragging it moves it and dragging its round corner handle resizes it.
+- Layouts: press Add slide and pick each of Title and text, Two columns, Image with caption, Quote and Section; each new slide has its own boxes with grey hints. On a Two columns slide, choosing Title and text under Layout keeps the title and puts the left column's text in the body.
+- Images: on a slide press Image, double-click a picture in Pictures; it appears on the slide, dragging it moves it, dragging its round corner handle resizes it, and Remove image in the right panel takes it off.
 - Speaker notes: type in Speaker notes on the right, reload the page; the deck opens again with the notes still there.
 - Reorder slides: drag a slide thumbnail down past two others and drop it; it moves there. Alt+Up moves the selected slide up one place.
+- Duplicate and delete: select a slide and press Duplicate slide; a copy appears right after it. Press Delete slide and it goes, and Ctrl+Z brings it back.
 - Themes: choose Lapis Night, Parchment or Fresco under "Theme (whole deck)"; every slide changes at once.
 - Undo and redo: change the theme, press Ctrl+Z and the old theme comes back, Ctrl+Shift+Z brings the new one back.
 - Present: press Present; the deck fills the screen from slide 1 with a "1 / 6"-style counter; ArrowRight, Space and a click go on, ArrowLeft goes back, N shows the notes over the slide and Escape leaves.
@@ -73,7 +74,7 @@ Fill in the Report section and commit: the kit fixes, 12 to 15 proposed feature 
 - File dialogs: in Proscenio choose Export ▸ HTML file…, click New folder, type Talks and press Enter, type talk and press Enter; talk.html is saved in /Documents/Talks.
 
 ### Gaps (honest)
-- Not covered by the automated test, though built and exercised by hand only through code paths: Duplicate and Delete slide (toolbar and right-click), Remove image, switching the Layout of an existing slide (text in same-named boxes is kept, and other text goes into free boxes), the conflict banner, and Text size on blocks other than the title. I left them out of the feature lines.
+- Not tested in the browser: the right-click menu on thumbnails, the conflict banner (it is the same code as Tavola's tested one), Text size on boxes other than the title, the Delete key on a selected image, and the toast's Undo button. None of these are in the feature lines.
 - Print or save as PDF: in headless Chrome the print call returns at once, so I saw no print preview. One slide per page comes from `@page { size: 1280px 720px }` and `break-after: page`, and is not checked by eye.
 - With Presenter view the main window is not full screen at first: Chrome leaves full screen when a second window opens, so the show starts as a page-filling layer and F makes it full screen on the audience screen. Plain Present goes full screen.
 - Opened from the server (`/api/fs/read`), an exported .html runs no scripts (the backend's sandbox CSP), so all slides show one under the other. A downloaded copy runs as a show.
