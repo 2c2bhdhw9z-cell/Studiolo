@@ -3,7 +3,6 @@ import { html, useEffect, useMemo, useRef, useState } from '/os/lib.js';
 import { api, clientId } from '/os/api.js';
 import {
   Button,
-  IconButton,
   SearchField,
   Segmented,
   MenuButton,
@@ -272,6 +271,28 @@ export default function Commonplace({ win, os, args }) {
     };
   }, []);
 
+  // Leaving the page (reload, sign-out, closing the tab): send the last edits with keepalive.
+  useEffect(() => {
+    const flush = () => {
+      const d = doc.current;
+      if (!d || d.text === d.saved) return;
+      const q = d.running || d.force || d.mtime == null ? '&overwrite=1' : '&ifMtime=' + d.mtime;
+      try {
+        fetch('/api/fs/write?path=' + enc(d.path) + q, {
+          method: 'PUT',
+          keepalive: true,
+          credentials: 'same-origin',
+          headers: { 'X-Requested-With': 'studiolo', 'X-Client-Id': clientId, 'Content-Type': 'text/plain;charset=utf-8' },
+          body: d.text,
+        }).catch(() => {});
+      } catch {
+        /* too big for keepalive: the debounced save already ran or will be asked about */
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+
   // Open the note the shell passed (Cabinet, the command bar), or the last one.
   useEffect(() => {
     const p = args?.path;
@@ -509,9 +530,11 @@ export default function Commonplace({ win, os, args }) {
     }
     if (d) {
       d.path = to;
-      setOpenPath(to);
-      setTitleDraft(name);
-      os.settings.set('app.commonplace.last', to).catch(() => {});
+      if (doc.current === d) {
+        setOpenPath(to);
+        setTitleDraft(name);
+        os.settings.set('app.commonplace.last', to).catch(() => {});
+      }
     }
     cache.current.delete(path);
     movePins(path, to);
@@ -559,8 +582,10 @@ export default function Commonplace({ win, os, args }) {
     }
     if (d) {
       d.path = to;
-      setOpenPath(to);
-      os.settings.set('app.commonplace.last', to).catch(() => {});
+      if (doc.current === d) {
+        setOpenPath(to);
+        os.settings.set('app.commonplace.last', to).catch(() => {});
+      }
     }
     cache.current.delete(n.path);
     movePins(n.path, to);
@@ -750,10 +775,10 @@ export default function Commonplace({ win, os, args }) {
     { id: 'italic', glyph: 'I', label: 'Italic (Ctrl+I)', run: () => wrap('*', '*', 'italic text') },
     { id: 'heading', glyph: 'H', label: 'Heading', run: () => linePrefix('## ', { heading: true }) },
     '-',
-    { id: 'bullets', glyph: '•', label: 'Bullet list', run: () => linePrefix('- ') },
-    { id: 'tasks', glyph: '☐', label: 'Checklist', run: () => linePrefix('- [ ] ') },
-    { id: 'quote', glyph: '❝', label: 'Quote', run: () => linePrefix('> ') },
-    { id: 'code', glyph: '</>', label: 'Code', run: codeTool },
+    { id: 'bullets', glyph: 'List', label: 'Bullet list', run: () => linePrefix('- ') },
+    { id: 'tasks', glyph: 'Tasks', label: 'Checklist', run: () => linePrefix('- [ ] ') },
+    { id: 'quote', glyph: 'Quote', label: 'Quote', run: () => linePrefix('> ') },
+    { id: 'code', glyph: 'Code', label: 'Code', run: codeTool },
     '-',
     { id: 'link', glyph: 'Link', label: 'Link', run: linkTool },
     { id: 'wikilink', glyph: '[[ ]]', label: 'Link to a note', run: () => wrap('[[', ']]', 'Note name') },
@@ -1083,7 +1108,7 @@ export default function Commonplace({ win, os, args }) {
                 }}
               >
                 <div class="cp-item__title">
-                  ${pinned.includes(n.path) ? html`<span class="cp-pin" title="Pinned" aria-label="Pinned">✦</span>` : null}
+                  ${pinned.includes(n.path) ? html`<span class="cp-pin" title="Pinned" role="img" aria-label="Pinned"></span>` : null}
                   <span class="cp-item__name">${n.name}</span>
                 </div>
                 <div class="cp-item__text">${words.length ? snippet(n.text, words) : excerpt(n.text) || 'Empty note'}</div>
@@ -1123,12 +1148,14 @@ export default function Commonplace({ win, os, args }) {
             }}
             onBlur=${commitTitle}
           />
-          <${IconButton}
-            icon="pin"
-            label=${isPinned(openPath) ? 'Unpin note' : 'Pin note'}
-            pressed=${isPinned(openPath)}
+          <${Button}
+            size="s"
+            variant="quiet"
+            class=${'cp-pinbtn' + (isPinned(openPath) ? ' is-on' : '')}
+            aria-pressed=${isPinned(openPath) ? 'true' : 'false'}
+            title=${isPinned(openPath) ? 'Unpin: stop keeping this note at the top' : 'Pin: keep this note at the top of the list'}
             onClick=${() => togglePin(openPath)}
-          />
+          ><span class="cp-pin" aria-hidden="true"></span>${isPinned(openPath) ? 'Pinned' : 'Pin'}<//>
           <${MenuButton} size="s" variant="quiet" align="end" label="Note actions" items=${() => noteMenu(openNoteObj)}>More<//>
         </div>
         <div class="cp-toolbar" role="toolbar" aria-label="Formatting">

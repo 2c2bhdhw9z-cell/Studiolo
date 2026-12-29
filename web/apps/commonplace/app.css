@@ -58,7 +58,9 @@
 .cp-item { flex: 1; min-width: 0; padding: var(--st-space-2) var(--st-space-3); }
 .cp-item__title { display: flex; align-items: baseline; gap: var(--st-space-1); }
 .cp-item__name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.cp-pin { color: var(--st-accent); font-size: var(--st-text-s); }
+.cp-pin { display: inline-block; flex: none; width: 7px; height: 7px; margin: 0 3px; background: var(--st-accent); transform: rotate(45deg) translateY(-1px); }
+.cp-pinbtn .cp-pin { background: transparent; box-shadow: inset 0 0 0 1.5px var(--st-ink-3); margin-right: var(--st-space-2); }
+.cp-pinbtn.is-on .cp-pin { background: var(--st-accent); box-shadow: none; }
 .cp-item__text {
   display: -webkit-box;
   overflow: hidden;
@@ -107,6 +109,7 @@
 .cp-tool--italic { font-style: italic; font-family: var(--st-font-display); }
 .cp-tool--bold { font-weight: 800; }
 .cp-tool--code, .cp-tool--wikilink { font-family: var(--st-font-mono); font-size: var(--st-text-xs); }
+.cp-tool--bullets, .cp-tool--tasks, .cp-tool--quote, .cp-tool--link { font-weight: 500; }
 .cp-toolbar__sep { width: 1px; height: 18px; margin: 0 var(--st-space-1); background: var(--st-line); }
 .cp-toolbar__spacer { flex: 1; }
 .cp-banner {

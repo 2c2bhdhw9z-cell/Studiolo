@@ -7,7 +7,7 @@ A *commonplace book* is where readers copied the passages, recipes and ideas the
 - Link a note by writing its name in double brackets: [[Ideas]], [[Torta della nonna]] or [[Reading notes - The Prince]].
 - A link to a note that does not exist yet, like [[Garden plan]], offers to create it.
 - Every note that links here is listed under **Linked from**.
-- Write a #tag anywhere and the note gathers under it on the left. #commonplace
+- Write a `#word` anywhere and the note gathers under that tag on the left. #commonplace
 
 ## Try it
 
