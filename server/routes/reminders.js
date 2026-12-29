@@ -244,6 +244,10 @@ export default function reminderRoutes(router, s) {
     }
 
     if (timing) {
+      // Turning a repeating reminder into a one-shot without a new time keeps its upcoming time.
+      if (prev && !has('at') && r.repeat === 'none' && prev.repeat !== 'none' && Number.isFinite(Date.parse(prev.at))) {
+        r.startAt = prev.at;
+      }
       let at = Date.parse(r.startAt);
       if (r.repeat !== 'none') {
         if (r.repeat === 'weekdays') {

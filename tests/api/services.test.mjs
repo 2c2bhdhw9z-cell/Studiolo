@@ -323,6 +323,11 @@ test('reminders: validation, list order, PATCH, filters and DELETE', async () =>
   const moved = await demo.patch(`/api/reminders/${later.data.id}`, { at: future(30) });
   assert.equal(moved.data.status, 'scheduled');
   assert.equal((await demo.patch(`/api/reminders/${later.data.id}`, { repeat: 'sometimes' })).status, 400);
+  // A daily reminder that started yesterday, made one-shot: it keeps its upcoming time.
+  const once = await demo.patch(`/api/reminders/${past.data.id}`, { repeat: 'none' });
+  assert.equal(once.status, 200);
+  assert.equal(once.data.at, past.data.at);
+  assert.equal(once.data.status, 'scheduled');
   assert.equal((await demo.patch('/api/reminders/r_missing', { title: 'x' })).status, 404);
 
   assert.equal((await demo.del('/api/reminders')).status, 400, 'clearing needs a ref');
