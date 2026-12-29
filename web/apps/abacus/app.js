@@ -1552,7 +1552,7 @@ function chartSeries(chart, calc, si) {
   const hasLabels = width > 1 && grid.some((line) => typeof line[0] === 'string');
   const firstData = hasLabels ? 1 : 0;
   const header = grid.length > 1 && grid[0].slice(firstData).every((v) => typeof v === 'string' || v === null) && grid[0].slice(firstData).some((v) => typeof v === 'string');
-  const body = header ? grid.slice(1) : grid;
+  const body = (header ? grid.slice(1) : grid).filter((line) => line.some((v) => v !== null && v !== ''));
   const labels = body.map((line, i) => (hasLabels ? E.formatValue(line[0], 'general', LOCALE) : String(i + 1)));
   const series = [];
   for (let c = firstData; c < width; c++)
@@ -1596,7 +1596,7 @@ function Chart({ chart, calc, si, theme, active, onMove, onResize, onDelete, onT
       ${slices}
       ${data.labels.slice(0, Math.floor(H / 18)).map(
         (l, i) => html`<g key=${'l' + i}>
-          <rect x=${legendX} y=${8 + i * 18} width="10" height="10" class="ab-chart__shape" data-theme=${theme} data-accent=${PIGMENTS[i % PIGMENTS.length]} />
+          <rect x=${legendX} y=${8 + i * 18} width="10" height="10" class="ab-chart__shape" data-theme=${theme} data-accent=${PIGMENTS[i % PIGMENTS.length]} style=${i >= PIGMENTS.length ? 'opacity:0.6' : ''} />
           <text x=${legendX + 16} y=${17 + i * 18} class="ab-chart__label">${l} ${total ? Math.round((vals[i] / total) * 100) : 0}%</text>
         </g>`,
       )}
