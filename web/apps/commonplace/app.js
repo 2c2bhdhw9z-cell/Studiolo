@@ -813,6 +813,33 @@ export default function Commonplace({ win, os, args }) {
     });
   }
 
+  // Bold (2 stars) and italic (1 star) share one run of stars around the text, so they
+  // combine (***fox***) and each one toggles off without taking the other with it.
+  function emphasis(weight, placeholder) {
+    edit((v, s, e) => {
+      let a = s;
+      let b = e;
+      // A selection that already includes its stars counts them as part of the run.
+      while (a < b && v[a] === '*') a++;
+      while (b > a && v[b - 1] === '*') b--;
+      if (a === b) { a = s; b = e; }
+      let left = 0;
+      while (a - left > 0 && v[a - left - 1] === '*') left++;
+      let right = 0;
+      while (b + right < v.length && v[b + right] === '*') right++;
+      const run = Math.min(left, right, 3);
+      if (a === b && run === 0) {
+        const marks = '*'.repeat(weight);
+        return { from: s, to: e, insert: marks + placeholder + marks, select: [s + weight, s + weight + placeholder.length] };
+      }
+      const has = weight === 2 ? run >= 2 : run === 1 || run === 3;
+      const next = has ? run - weight : run + weight;
+      const marks = '*'.repeat(next);
+      const inner = v.slice(a, b);
+      return { from: a - run, to: b + run, insert: marks + inner + marks, select: [a - run + next, a - run + next + inner.length] };
+    });
+  }
+
   function linePrefix(prefix, { heading = false } = {}) {
     edit((v, s, e) => {
       const start = v.lastIndexOf('\n', s - 1) + 1;
@@ -832,8 +859,8 @@ export default function Commonplace({ win, os, args }) {
   }
 
   const tools = [
-    { id: 'bold', glyph: 'B', label: 'Bold (Ctrl+B)', run: () => wrap('**', '**', 'bold text') },
-    { id: 'italic', glyph: 'I', label: 'Italic (Ctrl+I)', run: () => wrap('*', '*', 'italic text') },
+    { id: 'bold', glyph: 'B', label: 'Bold (Ctrl+B)', run: () => emphasis(2, 'bold text') },
+    { id: 'italic', glyph: 'I', label: 'Italic (Ctrl+I)', run: () => emphasis(1, 'italic text') },
     { id: 'heading', glyph: 'H', label: 'Heading', run: () => linePrefix('## ', { heading: true }) },
     '-',
     { id: 'bullets', glyph: 'List', label: 'Bullet list', run: () => linePrefix('- ') },
@@ -870,10 +897,10 @@ export default function Commonplace({ win, os, args }) {
     const mod = e.ctrlKey || e.metaKey;
     if (mod && !e.altKey && !e.shiftKey && (e.key === 'b' || e.key === 'B')) {
       e.preventDefault();
-      wrap('**', '**', 'bold text');
+      emphasis(2, 'bold text');
     } else if (mod && !e.altKey && !e.shiftKey && (e.key === 'i' || e.key === 'I')) {
       e.preventDefault();
-      wrap('*', '*', 'italic text');
+      emphasis(1, 'italic text');
     } else if (mod && !e.altKey && (e.key === 's' || e.key === 'S')) {
       e.preventDefault();
       if (doc.current) saveDoc(doc.current);

@@ -1,0 +1,14 @@
+{
+  "id": "easel",
+  "name": "Easel",
+  "subtitle": "Paint",
+  "icon": "/theme/icons/apps/easel.svg",
+  "entry": "/apps/easel/app.js",
+  "css": "/apps/easel/app.css",
+  "fileTypes": [".png", ".jpg", ".jpeg", ".webp"],
+  "size": { "w": 1180, "h": 720 },
+  "minSize": { "w": 720, "h": 440 },
+  "single": false,
+  "category": "create",
+  "order": 60
+}

@@ -1,0 +1,267 @@
+/* Easel: the paint app. Everything is scoped under .easel. */
+.easel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-family: var(--st-font-ui);
+  font-size: calc(var(--st-text-m) * var(--st-text-scale, 1));
+}
+.easel-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  padding: var(--st-space-1) var(--st-space-2);
+  border-bottom: 1px solid var(--st-line);
+  background: var(--st-surface);
+  flex-wrap: wrap;
+}
+.easel-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px var(--st-space-1);
+  background: var(--st-line);
+}
+.easel-spacer { flex: 1 1 auto; }
+.easel-zoom { min-width: 76px; justify-content: center; font-variant-numeric: tabular-nums; }
+
+.easel-options {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-4);
+  min-height: 44px;
+  padding: 2px var(--st-space-3);
+  border-bottom: 1px solid var(--st-line);
+  background: var(--st-surface-2);
+  flex-wrap: wrap;
+}
+.easel-options__tool {
+  font-family: var(--st-font-display);
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--st-tracking-caps);
+  font-size: calc(var(--st-text-l) * var(--st-text-scale, 1));
+  min-width: 80px;
+}
+.easel-options__note { color: var(--st-ink-2); font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); }
+.easel-options .st-field { display: flex; align-items: center; gap: var(--st-space-2); margin: 0; }
+.easel-options .st-field > label,
+.easel-options .st-field__label { margin: 0; white-space: nowrap; color: var(--st-ink-2); font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); }
+.easel-opt .st-slider { width: 190px; }
+.easel-opt-font select { min-width: 140px; }
+
+.easel-main {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.easel-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--st-space-2) var(--st-space-1);
+  border-right: 1px solid var(--st-line);
+  background: var(--st-surface);
+  overflow-y: auto;
+}
+.easel-tool[aria-pressed="true"] {
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+}
+.easel-tool[aria-pressed="true"]:hover { background: var(--st-accent-strong); color: var(--st-accent-ink); }
+
+.easel-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--st-surface-2);
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.easel-stage:focus-visible { box-shadow: inset 0 0 0 2px var(--st-focus); }
+.easel-paper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  box-shadow: var(--st-inlay-ring), var(--st-shadow-2);
+  /* The checkerboard shows through transparent pixels. */
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #d9d4cb 25%, transparent 25%, transparent 75%, #d9d4cb 75%),
+    linear-gradient(45deg, #d9d4cb 25%, transparent 25%, transparent 75%, #d9d4cb 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+.easel-view { display: block; width: 100%; height: 100%; }
+.easel-stage.is-pixels .easel-view { image-rendering: pixelated; }
+.easel-marquee {
+  position: absolute;
+  pointer-events: none;
+  outline: 1px dashed #000000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+  animation: easel-ants 0.8s steps(4) infinite;
+}
+@keyframes easel-ants { 50% { outline-color: #ffffff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); } }
+.easel-brush {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+.easel-text {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed var(--st-accent);
+  outline-offset: 2px;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  field-sizing: content;
+  min-width: 1ch;
+  box-shadow: none;
+  border-radius: 0;
+}
+.easel-text:focus { box-shadow: none; border: 0; }
+.easel-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--st-ink-2);
+  background: color-mix(in srgb, var(--st-surface-2) 70%, transparent);
+}
+
+.easel-side {
+  width: 264px;
+  flex: 0 0 264px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--st-line);
+  background: var(--st-surface-2);
+  overflow-y: auto;
+  min-height: 0;
+}
+.easel-panel { padding: var(--st-space-3); border-bottom: 1px solid var(--st-line); }
+.easel-h {
+  margin: 0 0 var(--st-space-2);
+  font-family: var(--st-font-display);
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--st-tracking-caps);
+  font-weight: 500;
+  font-size: calc(var(--st-text-s) * var(--st-text-scale, 1));
+  color: var(--st-ink-2);
+}
+.easel-label {
+  margin: var(--st-space-2) 0 var(--st-space-1);
+  font-size: calc(var(--st-text-xs) * var(--st-text-scale, 1));
+  color: var(--st-ink-3);
+}
+.easel-hint { color: var(--st-ink-3); font-size: calc(var(--st-text-xs) * var(--st-text-scale, 1)); }
+.easel-mono { font-family: var(--st-font-mono); font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); }
+.easel-current { display: flex; align-items: center; gap: var(--st-space-3); }
+.easel-current__swatch {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--st-radius-m);
+  background: var(--sw);
+  box-shadow: 0 0 0 1px var(--st-line-input);
+  cursor: pointer;
+  overflow: hidden;
+}
+.easel-current__swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+.easel-current__swatch:focus-within { outline: 2px solid var(--st-focus); outline-offset: 2px; }
+.easel-current__text { display: flex; flex-direction: column; gap: 2px; }
+.easel-swatches { display: flex; flex-wrap: wrap; gap: 5px; }
+.easel-swatch {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--st-radius-s);
+  border: 0;
+  background: var(--sw);
+  box-shadow: 0 0 0 1px var(--st-line-input);
+  cursor: pointer;
+}
+.easel-swatch:hover { transform: translateY(-1px); }
+.easel-swatch.is-on { box-shadow: 0 0 0 2px var(--st-surface-2), 0 0 0 4px var(--st-accent); }
+
+.easel-layers { flex: 1 1 auto; border-bottom: 0; }
+.easel-layerlist {
+  list-style: none;
+  margin: 0 0 var(--st-space-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.easel-layer {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-height: 40px;
+  padding: 2px var(--st-space-1);
+  border-radius: var(--st-radius-s);
+  cursor: pointer;
+}
+.easel-layer:hover { background: var(--st-accent-soft); }
+.easel-layer.is-on { background: var(--st-accent); color: var(--st-accent-ink); }
+.easel-layer.is-on .st-iconbtn, .easel-layer.is-on .easel-hint { color: var(--st-accent-ink); }
+.easel-layer.is-hidden .easel-layer__name, .easel-layer.is-hidden .easel-thumb { opacity: 0.5; }
+.easel-thumb {
+  width: 44px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #d9d4cb 25%, transparent 25%, transparent 75%, #d9d4cb 75%),
+    linear-gradient(45deg, #d9d4cb 25%, transparent 25%, transparent 75%, #d9d4cb 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+  box-shadow: 0 0 0 1px var(--st-line-input);
+}
+.easel-layer__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.easel-layerbar { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: var(--st-space-2); }
+
+.easel-status {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-4);
+  min-height: 26px;
+  padding: 0 var(--st-space-3);
+  border-top: 1px solid var(--st-line);
+  background: var(--st-surface);
+  color: var(--st-ink-2);
+  font-size: calc(var(--st-text-s) * var(--st-text-scale, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.easel-saved { color: var(--st-ink-2); }
+
+.easel-form { display: flex; flex-direction: column; gap: var(--st-space-3); min-width: 340px; }
+.easel-form__row { display: flex; gap: var(--st-space-3); }
+.easel-form__row > * { flex: 1 1 0; }
+.easel-form__hint { margin: 0; color: var(--st-ink-3); font-size: calc(var(--st-text-s) * var(--st-text-scale, 1)); }
+.easel-layer.is-on .st-iconbtn:hover { background: color-mix(in srgb, var(--st-accent-ink) 16%, transparent); color: var(--st-accent-ink); }
