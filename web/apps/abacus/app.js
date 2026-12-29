@@ -810,6 +810,10 @@ function Workbook({ os, win, path }) {
   // ----- charts -----
   function insertChart(type) {
     focusGrid();
+    if (isCsv) {
+      toast('A CSV file keeps only values. Make a workbook to keep charts.');
+      return;
+    }
     const r = norm(sel);
     if (r.r1 === r.r2 && r.c1 === r.c2) {
       toast('Select the numbers for the chart first, with their labels.');
@@ -948,7 +952,10 @@ function Workbook({ os, win, path }) {
       if (k === 'Home') {
         e.preventDefault();
         setSel({ ac: 0, ar: 0, fc: 0, fr: 0 });
-        scrollIntoView(0, 0);
+        if (scrollRef.current) {
+          scrollRef.current.scrollTop = 0;
+          scrollRef.current.scrollLeft = 0;
+        }
       }
       return;
     }
@@ -1403,7 +1410,7 @@ function Workbook({ os, win, path }) {
           ${chartsHere.map(
             (ch) => html`<${Chart} key=${ch.id} chart=${ch} calc=${calc} si=${si} theme=${theme} active=${activeChart === ch.id}
               onMove=${(e) => chartDragStart(e, ch, 'move')} onResize=${(e) => chartDragStart(e, ch, 'size')}
-              onDelete=${() => deleteChart(ch.id)} onType=${(t) => setChartType(ch.id, t)} onSelect=${() => setActiveChart(ch.id)} />`,
+              onDelete=${() => deleteChart(ch.id)} onType=${(t) => setChartType(ch.id, t)} onSelect=${() => (setActiveChart(ch.id), focusGrid())} />`,
           )}
         </div>
         <input ref=${inputRef} class=${`ab-editor${edit ? ' is-editing' : ''}`} aria-label=${`Cell ${E.cellId(sel.ac, sel.ar)}`}
