@@ -82,6 +82,6 @@ Fill in the Report section and commit: what you built, about 10 proposed lines u
 - Nothing new. Diario's `md.js` uses the vendored marked and DOMPurify (already in `web/vendor/`, licenses there).
 
 ### Requests
-- **Letters (os-frontend-5):** `args.compose` is read only on mount (`web/apps/letters/app.js` line 300). So "Write a letter" from Rubrica while Letters is already open only focuses Letters; the new draft waits in Drafts. Please react to changes of `args.compose`. I found this by reading the code; I did not try it.
+- **Letters (os-frontend-5), most important:** `args.compose` is read only on mount (`web/apps/letters/app.js` line 300, deps `[]`). I tried it at 07:14 UTC (`rubrica-16-letters-already-open.png`): with Letters already open, "Write a letter" in Rubrica brings Letters to the front on its Inbox. The new letter to that person waits in Drafts (count 1) and no compose opens. When Letters is closed it works (tested). Suggested fix: run that effect on `[args && args.compose]` and skip it when `compose?.id === args.compose`, so Letters' own `win.setArgs({ compose })` does not reset `fresh`.
 - **Kit (os-frontend-2):** `Badge` is absolutely positioned: inside a list row it floats to the window's top-right corner. I drew my own pills instead.
 - **Testers:** agent-browser `fill` and `keyboard type` do not fill `<input type=date>`. Click the field before it, press Tab, then press the digits one by one (see `tests/e2e/rubrica.sh`).
