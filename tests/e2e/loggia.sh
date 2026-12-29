@@ -135,6 +135,8 @@ clickref 'button "Save a copy'; sleep 2.5
 COPY=$(js "fetch('/api/fs/read?path='+encodeURIComponent('/Pictures/Firenze (edited).jpg')).then(r=>r.blob()).then(createImageBitmap).then(b=>b.width+'x'+b.height)")
 case "$COPY" in *x*) W=${COPY%x*}; H=${COPY#*x}; [ "$W" = "$H" ] && ok "the copy is square ($COPY)" || bad "copy is $COPY" ;; *) bad "copy unreadable: $COPY" ;; esac
 [ "$(js "fetch('/api/fs/stat?path='+encodeURIComponent('/Pictures/Firenze.jpg')).then(r=>r.json()).then(e=>e.mtime+':'+e.size)")" = "$ORIG" ] && ok "original untouched" || bad "the original changed"
+TONE=$(js "fetch('/api/fs/read?path='+encodeURIComponent('/Pictures/Firenze (edited).jpg')).then(r=>r.blob()).then(createImageBitmap).then(b=>{const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const g=c.getContext('2d');g.drawImage(b,0,0);const d=g.getImageData(8,8,1,1).data;return d[0]>d[2]+10?'warm':'cool '+d.join(',')})")
+[ "$TONE" = "warm" ] && ok "the copy is sepia-toned (the blue corner turned brown)" || bad "the copy is not sepia: $TONE"
 
 # Favourite the copy with F, then see it under Favourites.
 $AB press f >/dev/null; sleep 0.8

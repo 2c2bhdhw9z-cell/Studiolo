@@ -108,7 +108,8 @@
 .lg-app .lg-handle--s { left: 50%; top: 100%; cursor: ns-resize; }
 .lg-app .lg-handle--sw { left: 0; top: 100%; cursor: nesw-resize; }
 .lg-app .lg-handle--w { left: 0; top: 50%; cursor: ew-resize; }
-.lg-app .lg-ed-panel { width: 280px; flex: 0 0 280px; border-left: 1px solid var(--st-line); padding: var(--st-space-3) var(--st-space-4); overflow-y: auto; display: flex; flex-direction: column; gap: var(--st-space-2); }
+.lg-app .lg-ed-panel { width: 300px; flex: 0 0 300px; border-left: 1px solid var(--st-line); display: flex; flex-direction: column; min-height: 0; }
+.lg-app .lg-ed-tools { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--st-space-3) var(--st-space-4); display: flex; flex-direction: column; gap: var(--st-space-2); }
 .lg-app .lg-ed-title { margin: 0; font-family: var(--st-font-display); font-weight: 500; font-size: calc(var(--st-text-l) * var(--st-text-scale, 1)); overflow-wrap: anywhere; }
 .lg-app .lg-ed-dims { margin: 0; font-family: var(--st-font-mono); }
 .lg-app .lg-ed-section { display: flex; flex-direction: column; gap: var(--st-space-1); padding-top: var(--st-space-2); border-top: 1px solid var(--st-line); }
@@ -118,4 +119,4 @@
 .lg-app .lg-look { height: var(--st-control-h); border: 1px solid var(--st-line-input); border-radius: var(--st-radius-s); background: var(--st-surface); color: var(--st-ink); cursor: pointer; font: inherit; }
 .lg-app .lg-look:hover { background: var(--st-surface-2); }
 .lg-app .lg-look.is-on { background: var(--st-accent); color: var(--st-accent-ink); border-color: var(--st-accent); }
-.lg-app .lg-ed-actions { position: sticky; bottom: calc(-1 * var(--st-space-3)); display: flex; flex-wrap: wrap; gap: var(--st-space-2); justify-content: flex-end; margin: auto calc(-1 * var(--st-space-4)) calc(-1 * var(--st-space-3)); padding: var(--st-space-3) var(--st-space-4); border-top: 1px solid var(--st-line); background: var(--st-surface); }
+.lg-app .lg-ed-actions { flex: none; display: flex; flex-wrap: wrap; gap: var(--st-space-2); justify-content: flex-end; padding: var(--st-space-3) var(--st-space-4); border-top: 1px solid var(--st-line); background: var(--st-surface); }

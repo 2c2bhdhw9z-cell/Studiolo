@@ -244,6 +244,13 @@ export default function Loggia({ win, os, args }) {
       if (t) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest' }); } else root.current?.focus();
     });
   }
+  // After the slideshow or the editor: focus the viewer if it is open, else the grid.
+  function focusBack() {
+    requestAnimationFrame(() => {
+      const v = root.current?.querySelector('.lg-viewer');
+      (v || root.current)?.focus();
+    });
+  }
   function startShow(paths, i = 0) {
     if (!paths.length) { toast('There are no pictures to show.'); return; }
     setShow({ list: paths, i });
@@ -546,11 +553,11 @@ export default function Loggia({ win, os, args }) {
       onShow=${() => startShow(viewer.list.filter((p) => byPath.has(p)), viewer.i)} albumItems=${albumItems} hidden=${!!(show || editEntry)} />`}
     ${show && html`<${Slideshow} entries=${show.list.map((p) => byPath.get(p)).filter(Boolean)} start=${show.i} speed=${speed}
       setSpeed=${(v) => { setSpeed(v); os.settings.set('app.loggia.speed', v).catch(() => {}); }}
-      onClose=${(i) => { setShow(null); if (viewer) setViewer((v) => v && { ...v, i: Math.max(0, v.list.indexOf(show.list[i])) }); requestAnimationFrame(() => root.current?.querySelector('.lg-viewer')?.focus() || root.current?.focus()); }} />`}
+      onClose=${(i) => { setShow(null); if (viewer) setViewer((v) => v && { ...v, i: Math.max(0, v.list.indexOf(show.list[i])) }); focusBack(); }} />`}
     ${editEntry && html`<${Editor} key=${editEntry.path} entry=${editEntry} os=${os} win=${win} onClose=${(saved) => {
       setEditing(null);
       if (saved) { pendingPath.current = saved.path; loadPics(); }
-      requestAnimationFrame(() => root.current?.querySelector('.lg-viewer')?.focus() || root.current?.focus());
+      focusBack();
     }} />`}
   </div>`;
 }

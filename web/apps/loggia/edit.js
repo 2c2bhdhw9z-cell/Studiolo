@@ -322,6 +322,7 @@ export function Editor({ entry, os, win, onClose }) {
       </div>
     </div>
     <aside class="lg-ed-panel" aria-label="Edit tools">
+      <div class="lg-ed-tools">
       <h3 class="lg-ed-title">${entry.name}</h3>
       <p class="lg-muted lg-ed-dims">${dimsText}</p>
       <div class="lg-ed-section">
@@ -355,13 +356,14 @@ export function Editor({ entry, os, win, onClose }) {
             class=${'lg-look' + (st.look === l.id ? ' is-on' : '')} onClick=${() => set({ look: l.id })}>${l.label}</button>`)}
         </div>
       </div>
+      ${!canReplace && html`<p class="lg-muted lg-small">The copy is saved as PNG; ${ext.slice(1).toUpperCase()} pictures are never overwritten.</p>`}
+      </div>
       <div class="lg-ed-actions">
         <${Button} variant="quiet" disabled=${!dirty} onClick=${() => setSt(fresh())}>Reset<//>
         <${Button} onClick=${leave}>Cancel<//>
         ${canReplace && html`<${Button} variant="danger" disabled=${!dirty || busy || !img} onClick=${replace}>Replace original…<//>`}
         <${Button} variant="primary" disabled=${!dirty || busy || !img} onClick=${saveCopy}>${busy ? 'Saving…' : 'Save a copy'}<//>
       </div>
-      ${!canReplace && html`<p class="lg-muted lg-small">The copy is saved as PNG; ${ext.slice(1).toUpperCase()} pictures are never overwritten.</p>`}
     </aside>
   </div>`;
 }
