@@ -1,0 +1,14 @@
+{
+  "id": "folio",
+  "name": "Folio",
+  "subtitle": "Documents",
+  "icon": "/theme/icons/apps/folio.svg",
+  "entry": "/apps/folio/app.js",
+  "css": "/apps/folio/app.css",
+  "fileTypes": [".folio"],
+  "size": { "w": 1180, "h": 760 },
+  "minSize": { "w": 640, "h": 400 },
+  "single": false,
+  "category": "work",
+  "order": 15
+}
