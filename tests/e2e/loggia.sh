@@ -13,7 +13,7 @@ PORT="${1:?usage: tests/e2e/loggia.sh <port> [shots-dir]}"
 SHOTS="${2:-$(dirname "$0")/../artifacts}"
 mkdir -p "$SHOTS"
 BASE="http://127.0.0.1:$PORT"
-AB="agent-browser --session loggia-$PORT"
+AB="agent-browser --session loggia-$PORT-$$"
 fail=0
 bad() { echo "FAIL: $*"; fail=1; }
 ok() { echo "ok: $*"; }
@@ -191,7 +191,7 @@ errs=$($AB errors 2>&1 | grep -v -E '^\s*$|No (page )?errors')
 $AB close >/dev/null 2>&1
 
 # A second account sees only its own pictures and albums.
-AB2="agent-browser --session loggia2-$PORT"
+AB2="agent-browser --session loggia2-$PORT-$$"
 $AB2 open "$BASE/" >/dev/null && $AB2 set viewport 1440 900 >/dev/null; sleep 1
 U="lg$RANDOM"
 $AB2 eval "fetch('/api/auth/register',{method:'POST',headers:{'X-Requested-With':'studiolo','Content-Type':'application/json'},body:JSON.stringify({username:'$U',password:'loggia-pass-1',displayName:'Second'})}).then(r=>r.status)" >/dev/null
